@@ -25,7 +25,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
             <app-tabler-icon name="apps" size="20" class="text-[#3EB991] mr-3" />
             <input 
               type="text" 
-              placeholder="Search apps, AVF calculus, terminal, commands... (Cmd+Space)"
+              placeholder="Search apps, databases, files, commands... (Cmd+Space)"
               class="w-full bg-transparent p-2 text-white text-base font-light outline-none placeholder-white/40"
               [(ngModel)]="query"
               (input)="filterItems()"

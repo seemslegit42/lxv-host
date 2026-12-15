@@ -22,7 +22,8 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
 @Component({
   selector: 'app-window',
   standalone: true,
-  imports: [AgentFsExplorerComponent,
+  imports: [
+    AgentFsExplorerComponent,
     AppStoreComponent,
     WopiOfficeComponent,
     GatewayConsoleComponent,
@@ -37,7 +38,9 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
     CicdPipelineComponent,
     ProjectsManagerComponent,
     UatPortalComponent,
-    FeedbackHubComponent, TablerIconComponent],
+    FeedbackHubComponent,
+    TablerIconComponent,
+  ],
   template: `
     <div
       class="syncopated-window absolute flex flex-col overflow-hidden transition-all duration-200 bg-[#10131A]/98 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl"
@@ -73,7 +76,6 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
               <path d="M10 4v16"></path>
             </svg>
             <span class="font-display font-semibold text-xs tracking-wide text-[#F5FFFA] truncate">{{ descriptor.title }}</span>
-            <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-[#8C94A8] border border-white/10">{{ descriptor.pid }}</span>
           </div>
           
           <!-- Desktop & Mobile Window Control Buttons (Tabler Sigils) -->

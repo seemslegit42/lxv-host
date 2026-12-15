@@ -18,68 +18,68 @@ export class SearchService {
   constructor() {
     this.items.set([
       {
+        id: 'databases',
+        name: 'Databases & Tables',
+        type: 'app',
+        icon: 'database',
+        action: () =>
+          this.wm.openApp({
+            id: 'appwrite-databases',
+            name: 'Databases',
+            icon: 'database',
+            category: 'database',
+          }),
+      },
+      {
+        id: 'app-launcher',
+        name: 'Applications',
+        type: 'app',
+        icon: 'apps',
+        action: () => this.wm.openApp({ id: 'app-launcher', name: 'Applications', icon: 'apps' }),
+      },
+      {
         id: 'chat-window',
-        name: 'Sovereign AI Copilot & Chat',
+        name: 'AI Assistant',
         type: 'app',
         icon: 'message',
         action: () =>
-          this.wm.openApp({ id: 'chat-window', name: 'Sovereign AI Copilot', icon: 'chat', category: 'ai' }),
+          this.wm.openApp({ id: 'chat-window', name: 'AI Assistant', icon: 'chat', category: 'ai' }),
       },
       {
         id: 'avf',
-        name: 'Agentic Value Framework (AVF)',
+        name: 'Analytics & Insights',
         type: 'app',
         icon: 'network',
         action: () =>
           this.wm.openApp({
             id: 'agentic-value-framework',
-            name: 'Agentic Value Framework (AVF)',
+            name: 'Analytics & Insights',
             icon: 'insights',
             category: 'ai',
           }),
       },
       {
-        id: 'app-launcher',
-        name: 'Application Matrix',
-        type: 'app',
-        icon: 'apps',
-        action: () => this.wm.openApp({ id: 'app-launcher', name: 'Application Matrix', icon: 'apps' }),
-      },
-      {
         id: 'terminal',
-        name: 'Terminal & Copilot',
+        name: 'Terminal Shell',
         type: 'app',
         icon: 'terminal',
         action: () =>
           this.wm.openApp({
             id: 'terminal',
-            name: 'WebOS AI Copilot & Terminal',
+            name: 'Terminal Shell',
             icon: 'terminal',
-            category: 'ai',
-          }),
-      },
-      {
-        id: 'databases',
-        name: 'Appwrite Databases & SDK',
-        type: 'app',
-        icon: 'store',
-        action: () =>
-          this.wm.openApp({
-            id: 'appwrite-databases',
-            name: 'Appwrite Databases & SDK',
-            icon: 'storage',
-            category: 'database',
+            category: 'developer',
           }),
       },
       {
         id: 'security-audit',
-        name: 'Audit Trail & RBAC Sentinel',
+        name: 'Security & Access Logs',
         type: 'app',
         icon: 'shield',
         action: () =>
           this.wm.openApp({
             id: 'security-audit',
-            name: 'Audit Trail & RBAC Sentinel',
+            name: 'Security & Access Logs',
             icon: 'verified_user',
             category: 'security',
           }),
@@ -92,7 +92,7 @@ export class SearchService {
         action: () =>
           this.wm.openApp({
             id: 'settings',
-            name: 'Verdigris System Settings',
+            name: 'System Settings',
             icon: 'settings',
             category: 'system',
           }),

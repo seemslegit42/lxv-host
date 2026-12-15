@@ -25,9 +25,9 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
             <span class="font-medium text-[#F5FFFA]">Applications</span>
           </button>
           <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm whitespace-nowrap" (click)="openStore()">App Store</button>
-          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#3EB991]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5 whitespace-nowrap" (click)="openUatPortal()">
-            <app-tabler-icon name="clipboard-check" size="15" class="text-[#3EB991]" />
-            <span>Business UAT</span>
+          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#3EB991]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5 whitespace-nowrap" (click)="openDatabaseStudio()">
+            <app-tabler-icon name="database" size="15" class="text-[#3EB991]" />
+            <span>Databases</span>
           </button>
           <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5 whitespace-nowrap" (click)="openFeedbackHub()">
             <app-tabler-icon name="message-report" size="15" class="text-[#20B2AA]" />
@@ -48,9 +48,9 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
           [class.bg-[#FF4D6D]/15]="!backendApi.isConnected()"
           [class.border-[#FF4D6D]/40]="!backendApi.isConnected()"
           [class.text-[#FF4D6D]]="!backendApi.isConnected()"
-          [title]="backendApi.isConnected() ? 'Backend Gateway: Connected (' + backendApi.backendLatencyMs() + 'ms)' : 'Backend Gateway: Offline'">
+          [title]="backendApi.isConnected() ? 'Database Engine: Connected (' + backendApi.backendLatencyMs() + 'ms)' : 'Database Engine: Offline'">
           <span class="w-1.5 h-1.5 rounded-full" [class.bg-[#3EB991]]="backendApi.isConnected()" [class.shadow-[0_0_6px_#3EB991]]="backendApi.isConnected()" [class.bg-[#FF4D6D]]="!backendApi.isConnected()"></span>
-          <span>Gateway {{ backendApi.isConnected() ? 'Live (' + backendApi.backendLatencyMs() + 'ms)' : 'Offline' }}</span>
+          <span>Database: {{ backendApi.isConnected() ? 'Online (' + backendApi.backendLatencyMs() + 'ms)' : 'Offline' }}</span>
         </button>
 
         <div class="flex items-center space-x-1.5 text-[#F5FFFA] font-mono px-2 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10">
@@ -102,7 +102,7 @@ export class StatusbarComponent {
   openLauncher() {
     this.windowManager.openApp({
       id: 'app-launcher',
-      name: 'Application Matrix',
+      name: 'Applications',
       icon: 'apps',
     });
   }
@@ -110,7 +110,7 @@ export class StatusbarComponent {
   openStore() {
     this.windowManager.openApp({
       id: 'app-store',
-      name: 'Verdigris App Store & Catalog',
+      name: 'App Store',
       icon: 'storefront',
     });
   }
@@ -118,7 +118,7 @@ export class StatusbarComponent {
   openStudio() {
     this.windowManager.openApp({
       id: 'native-federation',
-      name: 'Native Federation Studio',
+      name: 'App Extensions',
       icon: 'hub',
     });
   }
@@ -126,7 +126,7 @@ export class StatusbarComponent {
   openDatabaseStudio() {
     this.windowManager.spawnProcess(
       'appwrite-databases',
-      'Enterprise Database Studio',
+      'Databases',
       'database',
       'AppwriteDatabasesComponent',
       'database',

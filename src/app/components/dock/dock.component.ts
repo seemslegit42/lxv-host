@@ -14,7 +14,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
         type="button"
         class="relative group w-12 h-12 rounded-xl bg-gradient-to-b from-[#222530]/90 to-[#161820]/90 hover:from-[#2A2E3D] hover:to-[#1A1C24] border border-[#3EB991]/30 hover:border-[#3EB991] flex items-center justify-center text-[#3EB991] transition-all hover:scale-110 shadow-lg shadow-[#3EB991]/10 focus:outline-none overflow-visible"
         (click)="openAppLauncher()"
-        title="Application Matrix & Launcher"
+        title="Applications"
       >
         <app-tabler-icon name="apps" size="28" strokeWidth="1.75" class="text-[#3EB991]" />
         <span class="absolute -top-8 px-2 py-1 rounded bg-[#08090C]/90 backdrop-blur-md text-[10px] font-mono text-[#F5FFFA] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow border border-white/10">Applications</span>
@@ -25,21 +25,21 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
         type="button"
         class="relative group w-12 h-12 rounded-xl bg-gradient-to-b from-[#222530]/90 to-[#161820]/90 hover:from-[#2A2E3D] hover:to-[#1A1C24] border border-[#20B2AA]/30 hover:border-[#20B2AA] flex items-center justify-center text-[#20B2AA] transition-all hover:scale-110 shadow-lg shadow-[#20B2AA]/10 focus:outline-none overflow-visible"
         (click)="openAppStore()"
-        title="App Store & Catalog"
+        title="App Store"
       >
         <app-tabler-icon name="building-store" size="28" strokeWidth="1.75" class="text-[#20B2AA]" />
         <span class="absolute -top-8 px-2 py-1 rounded bg-[#08090C]/90 backdrop-blur-md text-[10px] font-mono text-[#F5FFFA] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow border border-white/10">App Store</span>
       </button>
 
-      <!-- Native Federation Studio Button -->
+      <!-- Databases Button -->
       <button
         type="button"
-        class="relative group w-12 h-12 rounded-xl bg-gradient-to-b from-[#222530]/90 to-[#161820]/90 hover:from-[#2A2E3D] hover:to-[#1A1C24] border border-[#E0218A]/30 hover:border-[#E0218A] flex items-center justify-center text-[#E0218A] transition-all hover:scale-110 shadow-lg shadow-[#E0218A]/10 focus:outline-none overflow-visible"
-        (click)="openStudio()"
-        title="Native Federation Studio"
+        class="relative group w-12 h-12 rounded-xl bg-gradient-to-b from-[#222530]/90 to-[#161820]/90 hover:from-[#2A2E3D] hover:to-[#1A1C24] border border-[#3EB991]/30 hover:border-[#3EB991] flex items-center justify-center text-[#3EB991] transition-all hover:scale-110 shadow-lg shadow-[#3EB991]/10 focus:outline-none overflow-visible"
+        (click)="openDatabases()"
+        title="Databases"
       >
-        <app-tabler-icon name="network" size="28" strokeWidth="1.75" class="text-[#E0218A]" />
-        <span class="absolute -top-8 px-2 py-1 rounded bg-[#08090C]/90 backdrop-blur-md text-[10px] font-mono text-[#F5FFFA] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow border border-white/10">Federation Studio</span>
+        <app-tabler-icon name="database" size="28" strokeWidth="1.75" class="text-[#3EB991]" />
+        <span class="absolute -top-8 px-2 py-1 rounded bg-[#08090C]/90 backdrop-blur-md text-[10px] font-mono text-[#F5FFFA] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow border border-white/10">Databases</span>
       </button>
 
       <div class="w-px h-8 bg-white/10 mx-1"></div>
@@ -68,15 +68,18 @@ export class DockComponent {
   readonly windowManager = inject(WindowManagerService);
 
   getTablerIconName(icon: string): string {
+    if (icon === 'database' || icon === 'storage' || icon === 'dataset' || icon === 'table_chart')
+      return 'database';
     if (icon === 'terminal') return 'terminal';
     if (icon === 'settings') return 'settings';
-    if (icon === 'security' || icon === 'shield') return 'shield';
+    if (icon === 'security' || icon === 'shield' || icon === 'verified_user') return 'shield';
     if (icon === 'chat' || icon === 'message') return 'message';
-    if (icon === 'storefront') return 'store';
-    if (icon === 'hub') return 'network';
+    if (icon === 'storefront' || icon === 'store' || icon === 'building-store') return 'building-store';
+    if (icon === 'hub' || icon === 'network') return 'network';
     if (icon === 'alt_route' || icon === 'route') return 'git-branch';
     if (icon === 'clipboard-check' || icon === 'fact_check') return 'clipboard-check';
     if (icon === 'message-report' || icon === 'rate_review') return 'message-report';
+    if (icon === 'folder' || icon === 'folder_open' || icon === 'folder_special') return 'folder-open';
     if (icon === 'star') return 'star';
     return 'apps';
   }
@@ -84,7 +87,7 @@ export class DockComponent {
   openAppLauncher() {
     this.windowManager.openApp({
       id: 'app-launcher',
-      name: 'Application Matrix',
+      name: 'Applications',
       icon: 'apps',
     });
   }
@@ -92,15 +95,25 @@ export class DockComponent {
   openAppStore() {
     this.windowManager.openApp({
       id: 'app-store',
-      name: 'Verdigris App Store & Catalog',
+      name: 'App Store',
       icon: 'storefront',
     });
+  }
+
+  openDatabases() {
+    this.windowManager.spawnProcess(
+      'appwrite-databases',
+      'Databases',
+      'database',
+      'AppwriteDatabasesComponent',
+      'database',
+    );
   }
 
   openStudio() {
     this.windowManager.openApp({
       id: 'native-federation',
-      name: 'Native Federation Studio',
+      name: 'App Extensions',
       icon: 'hub',
     });
   }

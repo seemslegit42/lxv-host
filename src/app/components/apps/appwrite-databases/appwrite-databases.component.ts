@@ -25,33 +25,33 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="flex items-center space-x-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#20B2AA] shadow-[0_0_12px_#20B2AA]"></span>
             <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
-              <span>Enterprise Database Studio</span>
+              <span>Database Studio</span>
             </h2>
           </div>
           <p class="text-xs text-[#8C94A8] mt-1">
-            Manage multi-tenant databases, schema tables, dedicated vs shared infrastructure, and server SDK generators.
+            Explore databases, inspect schemas, browse records, run filter queries, and test backend endpoints.
           </p>
         </div>
 
         <!-- Quick Top Action Buttons -->
         <div class="flex items-center space-x-2">
-          <!-- Engineered Silence: Sonic Feedback Toggle -->
+          <!-- Audio Feedback Toggle -->
           <button
             class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-all flex items-center space-x-1"
             (click)="toggleSound()"
-            [title]="soundEnabled() ? 'Engineered Silence Sonic Feedback: Enabled' : 'Sonic Feedback: Muted'">
+            [title]="soundEnabled() ? 'Audio Feedback: Enabled' : 'Audio Feedback: Muted'">
             <app-tabler-icon [name]="soundEnabled() ? 'volume_up' : 'volume_off'" size="12" />
             <span class="text-[11px] font-mono hidden sm:inline">{{ soundEnabled() ? 'Audio ON' : 'Audio OFF' }}</span>
           </button>
 
           <button
             class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-all flex items-center space-x-1.5 active:scale-95"
-            (click)="activeTab.set('sdk')"
-            title="Inspect Server SDK code for Node.js, Python, Rust and more">
-            <app-tabler-icon name="code" size="12" class="text-[#20B2AA]" />
-            <span class="font-display font-semibold">SDK Generator</span>
+            (click)="activeTab.set('query')"
+            title="Open Query Workbench to filter and inspect records">
+            <app-tabler-icon name="search" size="12" class="text-[#3EB991]" />
+            <span class="font-display font-semibold">Query Workbench</span>
           </button>
-          
+
           <button
             class="px-3.5 py-1.5 rounded-xl bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] text-xs font-bold transition-all shadow-[0_0_20px_rgba(32,178,170,0.3)] flex items-center space-x-1.5 active:scale-95"
             (click)="openCreateDbModal()"
@@ -116,7 +116,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="text-[9px] text-[#8C94A8] mt-0.5">Document rows</div>
         </div>
 
-        <!-- Metric 6: Living Bio-Digital Vein & Cluster Health -->
+        <!-- Metric 6: Cluster IOPS & Engine Health -->
         <div 
           class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg flex flex-col justify-between cursor-pointer transition-all hover:border-[#20B2AA]/40"
           tabindex="0"
@@ -124,12 +124,12 @@ import { NotificationService } from '../../../services/notification.service';
           (click)="toggleSimulatedLoad()"
           (keydown.enter)="toggleSimulatedLoad()"
           (keydown.space)="toggleSimulatedLoad()"
-          title="Click to toggle simulated system load (Healthy 38% vs Constricted 88%)">
+          title="Click to toggle simulated system load (Optimal 24% vs High 88%)">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
-            <span>Cluster Vein</span>
+            <span>Cluster Health</span>
             <span class="w-2 h-2 rounded-full" [class.bg-[#3EB991]]="simulatedLoad() < 80" [class.bg-[#E0218A]]="simulatedLoad() >= 80" [class.animate-ping]="simulatedLoad() >= 80"></span>
           </div>
-          <!-- Bio-Digital Vein SVG Pulse matching Section 3.6 -->
+          <!-- Realtime Pulse Line -->
           <div class="py-1">
             <svg class="w-full h-5 overflow-visible" viewBox="0 0 100 20" [class.vein-error-jitter]="hasErrorJitter()">
               <path
@@ -143,13 +143,13 @@ import { NotificationService } from '../../../services/notification.service';
             </svg>
           </div>
           <div class="flex items-center justify-between text-[9px] font-mono" [class.text-[#E0218A]]="simulatedLoad() >= 80" [class.text-[#3EB991]]="simulatedLoad() < 80">
-            <span>{{ simulatedLoad() >= 80 ? 'LOAD: 88% (CONSTRICTED)' : 'LOAD: 38% (HEALTHY)' }}</span>
+            <span>{{ simulatedLoad() >= 80 ? 'LOAD: 88% (HIGH)' : 'LOAD: 38% (OPTIMAL)' }}</span>
             <span>{{ simulatedLoad() >= 80 ? '300ms' : '14ms' }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Bio-Digital Living Metaphor: The Flow (Data Transfer Stream) -->
+      <!-- Realtime Data Sync Stream -->
       <div class="bg-[#151922]/70 backdrop-blur-xl px-4 py-3 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center space-x-3 w-full sm:w-auto">
           <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#20B2AA]">
@@ -157,13 +157,13 @@ import { NotificationService } from '../../../services/notification.service';
           </div>
           <div>
             <div class="flex items-center space-x-2">
-              <span class="font-display font-bold text-xs text-white">The Flow: Data Replication Buffer</span>
+              <span class="font-display font-bold text-xs text-white">Realtime Data Replication Stream</span>
               <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-white/5 text-[#8C94A8]">
-                {{ isHeavyTransfer() ? 'Viscous: Patina Green (Heavy Batch)' : 'Fluid: Roman Aqua (Edge Realtime)' }}
+                {{ isHeavyTransfer() ? 'Active: High Throughput' : 'Active: Low Latency' }}
               </span>
             </div>
             <div class="text-[10px] text-[#8C94A8] mt-0.5">
-              Horizontal wave dynamic with inverse viscosity: {{ isHeavyTransfer() ? 'Slow thick stream (500MB+)' : 'Fast thin liquid (light query)' }}
+              Live websocket replication throughput and cluster event stream buffer.
             </div>
           </div>
         </div>
@@ -195,9 +195,9 @@ import { NotificationService } from '../../../services/notification.service';
 
           <!-- Interactive Action to trigger wave transfer -->
           <button
-            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-display border border-white/5 transition-all flex items-center space-x-1 active:scale-95"
+            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-display border border-white/5 transition-all flex items-center space-x-1 active:scale-95 cursor-pointer"
             (click)="triggerDataFlowTransfer()"
-            title="Stream synthetic data packet to test fluid viscosity">
+            title="Send test packet through realtime replication buffer">
             <app-tabler-icon name="sync" size="12" class="text-[#20B2AA]" />
             <span>Stream Data</span>
           </button>
@@ -205,9 +205,9 @@ import { NotificationService } from '../../../services/notification.service';
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="flex items-center space-x-2 border-b border-white/10">
+      <div class="flex items-center space-x-2 border-b border-white/10 overflow-x-auto pb-1">
         <button
-          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2"
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
           [class.text-[#20B2AA]]="activeTab() === 'overview'"
           [class.text-[#8C94A8]]="activeTab() !== 'overview'"
           (click)="activeTab.set('overview')">
@@ -219,19 +219,31 @@ import { NotificationService } from '../../../services/notification.service';
         </button>
 
         <button
-          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2"
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
           [class.text-[#20B2AA]]="activeTab() === 'tables'"
           [class.text-[#8C94A8]]="activeTab() !== 'tables'"
           (click)="activeTab.set('tables')">
           <app-tabler-icon name="view_column" size="16" />
-          <span>Tables & Schema</span>
+          <span>Tables & Explorer</span>
           @if (activeTab() === 'tables') {
             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#20B2AA]"></span>
           }
         </button>
 
         <button
-          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2"
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
+          [class.text-[#3EB991]]="activeTab() === 'query'"
+          [class.text-[#8C94A8]]="activeTab() !== 'query'"
+          (click)="activeTab.set('query')">
+          <app-tabler-icon name="search" size="16" class="text-[#3EB991]" />
+          <span>Query Workbench</span>
+          @if (activeTab() === 'query') {
+            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#3EB991]"></span>
+          }
+        </button>
+
+        <button
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
           [class.text-[#20B2AA]]="activeTab() === 'sdk'"
           [class.text-[#8C94A8]]="activeTab() !== 'sdk'"
           (click)="activeTab.set('sdk')">
@@ -243,7 +255,7 @@ import { NotificationService } from '../../../services/notification.service';
         </button>
 
         <button
-          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2"
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
           [class.text-[#20B2AA]]="activeTab() === 'advisor'"
           [class.text-[#8C94A8]]="activeTab() !== 'advisor'"
           (click)="activeTab.set('advisor')">
@@ -255,7 +267,7 @@ import { NotificationService } from '../../../services/notification.service';
         </button>
 
         <button
-          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2"
+          class="pb-3 px-2 text-xs font-display font-semibold transition-colors relative flex items-center space-x-2 whitespace-nowrap cursor-pointer"
           [class.text-[#3EB991]]="activeTab() === 'live-gateway'"
           [class.text-[#8C94A8]]="activeTab() !== 'live-gateway'"
           (click)="activeTab.set('live-gateway'); loadLiveBackendData()">
@@ -528,15 +540,143 @@ import { NotificationService } from '../../../services/notification.service';
                       </div>
                     </div>
 
-                    <!-- Sample Data Preview -->
-                    @if (currentTbl.sampleRecords && currentTbl.sampleRecords.length > 0) {
-                      <div class="mt-4 pt-3 border-t border-white/5">
-                        <span class="text-xs font-display font-semibold text-white">Live Data Sample (First {{ currentTbl.sampleRecords.length }} Rows)</span>
-                        <div class="mt-2 p-3 rounded-xl bg-[#0E1015] border border-white/10 overflow-x-auto">
-                          <pre class="text-[11px] font-mono text-[#3EB991] leading-relaxed">{{ formatJson(currentTbl.sampleRecords) }}</pre>
+                    <!-- Table Record Explorer -->
+                    <div class="mt-6 pt-4 border-t border-white/10 space-y-3">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                          <app-tabler-icon name="database" size="16" class="text-[#3EB991]" />
+                          <span class="text-xs font-display font-bold text-white">
+                            Table Records Explorer ({{ getTableRecords(currentTbl).length }} rows)
+                          </span>
+                        </div>
+
+                        <!-- Action Controls -->
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-2">
+                          <div class="relative">
+                            <app-tabler-icon name="search" size="12" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8C94A8]" />
+                            <input
+                              type="text"
+                              placeholder="Filter rows..."
+                              class="bg-[#0E1015] border border-white/10 rounded-lg pl-7 pr-2 py-1 text-xs text-white placeholder-[#8C94A8] focus:outline-none focus:border-[#20B2AA] w-32 sm:w-40"
+                              [value]="tableRecordFilter()"
+                              (input)="tableRecordFilter.set(getInputValue($event))" />
+                          </div>
+
+                          <button
+                            type="button"
+                            class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-colors flex items-center space-x-1 cursor-pointer"
+                            (click)="seedRowsForCurrentTable()"
+                            title="Seed 4 demo rows into this table">
+                            <app-tabler-icon name="sparkles" size="12" class="text-[#FF2A9D]" />
+                            <span>+ Seed Rows</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            class="px-2.5 py-1 rounded-lg bg-[#3EB991] hover:bg-[#52caa1] text-[#0D0E12] font-semibold text-xs transition-colors flex items-center space-x-1 cursor-pointer shadow-sm"
+                            (click)="openInsertRowModal()">
+                            <app-tabler-icon name="plus" size="12" />
+                            <span>+ Insert Row</span>
+                          </button>
+
+                          <div class="flex items-center bg-[#0E1015] border border-white/10 rounded-lg p-0.5">
+                            <button
+                              type="button"
+                              class="px-2 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer"
+                              [class.bg-[#20B2AA]/20]="tableRecordViewMode() === 'grid'"
+                              [class.text-[#20B2AA]]="tableRecordViewMode() === 'grid'"
+                              [class.text-[#8C94A8]]="tableRecordViewMode() !== 'grid'"
+                              (click)="tableRecordViewMode.set('grid')">
+                              Grid
+                            </button>
+                            <button
+                              type="button"
+                              class="px-2 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer"
+                              [class.bg-[#20B2AA]/20]="tableRecordViewMode() === 'json'"
+                              [class.text-[#20B2AA]]="tableRecordViewMode() === 'json'"
+                              [class.text-[#8C94A8]]="tableRecordViewMode() !== 'json'"
+                              (click)="tableRecordViewMode.set('json')">
+                              JSON
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            class="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#8C94A8] hover:text-white border border-white/10 transition-colors cursor-pointer"
+                            (click)="exportTableJson()"
+                            title="Export Table Records to JSON">
+                            <app-tabler-icon name="download" size="14" />
+                          </button>
+                          <button
+                            type="button"
+                            class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#8C94A8] hover:text-white border border-white/10 text-[11px] font-mono transition-colors cursor-pointer"
+                            (click)="exportTableCsv()"
+                            title="Export Table Records to CSV">
+                            CSV
+                          </button>
                         </div>
                       </div>
-                    }
+
+                      <!-- Grid View -->
+                      @if (tableRecordViewMode() === 'grid') {
+                        @if (getTableRecords(currentTbl).length === 0) {
+                          <div class="py-8 text-center text-[#8C94A8] rounded-xl bg-[#0E1015]/60 border border-white/5">
+                            <p class="text-xs">No records found matching filter. Click "+ Insert Row" or "+ Seed Rows" above.</p>
+                          </div>
+                        } @else {
+                          <div class="overflow-x-auto rounded-xl border border-white/10 max-h-72">
+                            <table class="w-full text-left text-xs font-mono">
+                              <thead class="bg-[#0E1015] sticky top-0 border-b border-white/10 text-[#8C94A8]">
+                                <tr>
+                                  <th class="py-2 px-3">Row ID</th>
+                                  @for (col of getTableColumns(currentTbl); track col.key) {
+                                    @if (col.key !== '$id' && col.key !== 'id') {
+                                      <th class="py-2 px-3">{{ col.key }}</th>
+                                    }
+                                  }
+                                  <th class="py-2 px-3 text-right">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody class="divide-y divide-white/5 bg-[#0E1015]/40">
+                                @for (row of getTableRecords(currentTbl); track getRecordId(row)) {
+                                  <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="py-2 px-3 font-mono text-[11px] text-[#20B2AA] font-bold">
+                                      {{ getRecordId(row) }}
+                                    </td>
+                                    @for (col of getTableColumns(currentTbl); track col.key) {
+                                      @if (col.key !== '$id' && col.key !== 'id') {
+                                        <td class="py-2 px-3 text-[#F5FFFA] text-[11px] max-w-[180px] truncate">
+                                          {{ getColumnValue(row, col.key || '') }}
+                                        </td>
+                                      }
+                                    }
+                                    <td class="py-2 px-3 text-right whitespace-nowrap">
+                                      <button
+                                        type="button"
+                                        class="px-2 py-0.5 rounded text-[10px] text-[#20B2AA] hover:bg-[#20B2AA]/20 mr-1.5 transition-colors cursor-pointer"
+                                        (click)="openEditRowModal(row)">
+                                        Edit
+                                      </button>
+                                      <button
+                                        type="button"
+                                        class="px-2 py-0.5 rounded text-[10px] text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+                                        (click)="deleteRowFromTable(row)">
+                                        Delete
+                                      </button>
+                                    </td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        }
+                      } @else {
+                        <!-- Raw JSON View -->
+                        <div class="p-3 rounded-xl bg-[#0E1015] border border-white/10 overflow-x-auto max-h-72">
+                          <pre class="text-[11px] font-mono text-[#3EB991] leading-relaxed">{{ formatJson(getTableRecords(currentTbl)) }}</pre>
+                        </div>
+                      }
+                    </div>
                   </div>
                 } @else {
                   <div class="py-16 text-center text-[#8C94A8]">
@@ -544,6 +684,230 @@ import { NotificationService } from '../../../services/notification.service';
                     <p class="text-xs">Select a table on the left to inspect its schema and sample records.</p>
                   </div>
                 }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- TAB: QUERY WORKBENCH -->
+      @if (activeTab() === 'query') {
+        <div class="space-y-5">
+          <!-- Query Builder Bar -->
+          <div class="bg-[#151922]/90 backdrop-blur-xl p-4 rounded-2xl border border-white/10 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/10 gap-3">
+              <div>
+                <h3 class="font-display font-bold text-sm text-white flex items-center space-x-2">
+                  <app-tabler-icon name="search" size="18" class="text-[#3EB991]" />
+                  <span>Interactive Query Workbench</span>
+                </h3>
+                <p class="text-xs text-[#8C94A8] mt-0.5">
+                  Execute Appwrite TablesDB filters, search document rows, measure latency, and generate backend query code.
+                </p>
+              </div>
+
+              <!-- Quick Target DB / Table Selector -->
+              <div class="flex items-center space-x-2">
+                <select
+                  class="bg-[#0E1015] text-xs text-white px-2.5 py-1.5 rounded-xl border border-white/10 focus:outline-none"
+                  [value]="queryDbId()"
+                  (change)="onQueryDbChange($event)">
+                  @for (d of dbService.allDatabases(); track d.id) {
+                    <option [value]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+
+                <select
+                  class="bg-[#0E1015] text-xs text-white px-2.5 py-1.5 rounded-xl border border-white/10 focus:outline-none"
+                  [value]="queryTableId()"
+                  (change)="queryTableId.set(getInputValue($event))">
+                  @for (t of getQueryDbTables(); track t.id) {
+                    <option [value]="t.id">{{ t.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <!-- Query Filter Parameters -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div>
+                <label class="block text-[#8C94A8] font-mono text-[10px] uppercase mb-1">Filter Field</label>
+                <select
+                  class="w-full bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-[#3EB991]"
+                  [value]="queryField()"
+                  (change)="queryField.set(getInputValue($event))">
+                  @for (c of getQueryTableColumns(); track c.key) {
+                    <option [value]="c.key">{{ c.key }} ({{ c.type }})</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[#8C94A8] font-mono text-[10px] uppercase mb-1">Operator</label>
+                <select
+                  class="w-full bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-[#3EB991]"
+                  [value]="queryOperator()"
+                  (change)="onQueryOperatorChange($event)">
+                  <option value="equal">Query.equal (=)</option>
+                  <option value="notEqual">Query.notEqual (!=)</option>
+                  <option value="contains">Query.contains (search)</option>
+                  <option value="greaterThan">Query.greaterThan (&gt;)</option>
+                  <option value="lessThan">Query.lessThan (&lt;)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[#8C94A8] font-mono text-[10px] uppercase mb-1">Filter Value</label>
+                <input
+                  type="text"
+                  placeholder="e.g. active, 10, etc."
+                  class="w-full bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-[#3EB991]"
+                  [value]="queryValue()"
+                  (input)="queryValue.set(getInputValue($event))" />
+              </div>
+
+              <div>
+                <label class="block text-[#8C94A8] font-mono text-[10px] uppercase mb-1">Sort & Direction</label>
+                <div class="flex items-center space-x-1">
+                  <select
+                    class="w-2/3 bg-[#0E1015] border border-white/10 rounded-xl px-2 py-1.5 text-white focus:outline-none focus:border-[#3EB991]"
+                    [value]="queryOrderBy()"
+                    (change)="queryOrderBy.set(getInputValue($event))">
+                    <option value="$createdAt">$createdAt</option>
+                    @for (c of getQueryTableColumns(); track c.key) {
+                      <option [value]="c.key">{{ c.key }}</option>
+                    }
+                  </select>
+                  <select
+                    class="w-1/3 bg-[#0E1015] border border-white/10 rounded-xl px-1.5 py-1.5 text-white focus:outline-none focus:border-[#3EB991]"
+                    [value]="queryOrderDirection()"
+                    (change)="onQueryDirectionChange($event)">
+                    <option value="desc">DESC</option>
+                    <option value="asc">ASC</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-end">
+                <button
+                  type="button"
+                  class="w-full py-2 px-3 rounded-xl bg-[#3EB991] hover:bg-[#52caa1] text-[#0D0E12] font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-[#3EB991]/20 transition-all cursor-pointer active:scale-95"
+                  (click)="executeQuery()">
+                  <app-tabler-icon name="player_play" size="14" />
+                  <span>Execute Query</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Query Results & Snippet Section -->
+          @if (queryExecuted()) {
+            <div class="bg-[#151922]/90 backdrop-blur-xl p-4 rounded-2xl border border-white/10 space-y-4 animate-fade-in">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/10 gap-2">
+                <div class="flex items-center space-x-3">
+                  <span class="w-2 h-2 rounded-full bg-[#3EB991] animate-ping"></span>
+                  <span class="font-display font-semibold text-xs text-white">
+                    Query Results: {{ queryResults().length }} rows returned
+                  </span>
+                  @if (queryExecutionTimeMs() !== null) {
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      {{ queryExecutionTimeMs() }}ms
+                    </span>
+                  }
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <div class="flex items-center bg-[#0E1015] border border-white/10 rounded-lg p-0.5">
+                    <button
+                      type="button"
+                      class="px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer"
+                      [class.bg-[#3EB991]/20]="queryViewMode() === 'grid'"
+                      [class.text-[#3EB991]]="queryViewMode() === 'grid'"
+                      [class.text-[#8C94A8]]="queryViewMode() !== 'grid'"
+                      (click)="queryViewMode.set('grid')">
+                      Table
+                    </button>
+                    <button
+                      type="button"
+                      class="px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer"
+                      [class.bg-[#3EB991]/20]="queryViewMode() === 'json'"
+                      [class.text-[#3EB991]]="queryViewMode() === 'json'"
+                      [class.text-[#8C94A8]]="queryViewMode() !== 'json'"
+                      (click)="queryViewMode.set('json')">
+                      JSON
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Result Table -->
+              @if (queryViewMode() === 'grid') {
+                @if (queryResults().length === 0) {
+                  <div class="py-8 text-center text-[#8C94A8] rounded-xl bg-[#0E1015] border border-white/10">
+                    <p class="text-xs">No records matched the query criteria. Try adjusting the filter parameters.</p>
+                  </div>
+                } @else {
+                  <div class="overflow-x-auto rounded-xl border border-white/10 max-h-80">
+                    <table class="w-full text-left text-xs font-mono">
+                      <thead class="bg-[#0E1015] sticky top-0 border-b border-white/10 text-[#8C94A8]">
+                        <tr>
+                          <th class="py-2 px-3">Row ID</th>
+                          @for (c of getQueryTableColumns(); track c.key) {
+                            @if (c.key !== '$id' && c.key !== 'id') {
+                              <th class="py-2 px-3">{{ c.key }}</th>
+                            }
+                          }
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-white/5 bg-[#0E1015]/40">
+                        @for (row of queryResults(); track getRecordId(row)) {
+                          <tr class="hover:bg-white/5 transition-colors">
+                            <td class="py-2 px-3 text-[#3EB991] font-bold">{{ getRecordId(row) }}</td>
+                            @for (c of getQueryTableColumns(); track c.key) {
+                              @if (c.key !== '$id' && c.key !== 'id') {
+                                <td class="py-2 px-3 text-[#F5FFFA]">{{ getColumnValue(row, c.key || '') }}</td>
+                              }
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              } @else {
+                <div class="p-3 rounded-xl bg-[#0E1015] border border-white/10 overflow-x-auto max-h-80">
+                  <pre class="text-[11px] font-mono text-[#3EB991] leading-relaxed">{{ formatJson(queryResults()) }}</pre>
+                </div>
+              }
+
+              <!-- Code Snippet for this Query -->
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-display font-semibold text-white">Generated Query Code (Stack Compatible)</span>
+                  <div class="flex items-center space-x-1 text-xs">
+                    <button
+                      type="button"
+                      class="px-2 py-0.5 rounded font-mono cursor-pointer"
+                      [class.bg-[#3EB991]/20]="querySnippetTab() === 'go'"
+                      [class.text-[#3EB991]]="querySnippetTab() === 'go'"
+                      [class.text-[#8C94A8]]="querySnippetTab() !== 'go'"
+                      (click)="querySnippetTab.set('go')">
+                      Go Gin
+                    </button>
+                    <button
+                      type="button"
+                      class="px-2 py-0.5 rounded font-mono cursor-pointer"
+                      [class.bg-[#20B2AA]/20]="querySnippetTab() === 'node'"
+                      [class.text-[#20B2AA]]="querySnippetTab() === 'node'"
+                      [class.text-[#8C94A8]]="querySnippetTab() !== 'node'"
+                      (click)="querySnippetTab.set('node')">
+                      Node SDK
+                    </button>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#0E1015] border border-white/10 overflow-x-auto">
+                  <pre class="text-[11px] font-mono text-[#20B2AA] leading-relaxed">{{ querySnippetTab() === 'go' ? getQueryGoSnippet() : getQueryNodeSnippet() }}</pre>
+                </div>
               </div>
             </div>
           }
@@ -1509,6 +1873,78 @@ import { NotificationService } from '../../../services/notification.service';
           </div>
         </div>
       }
+
+      <!-- MODAL 3: INSERT / EDIT ROW MODAL -->
+      @if (showRowModal()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+          <div class="bg-[#151922] border border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <div class="flex items-center space-x-2">
+                <app-tabler-icon name="database" size="16" class="text-[#3EB991]" />
+                <h3 class="font-display font-bold text-base text-white">
+                  {{ rowModalMode() === 'edit' ? 'Edit Table Record' : 'Insert New Record' }}
+                </h3>
+              </div>
+              <button
+                type="button"
+                class="w-7 h-7 rounded-lg hover:bg-white/10 text-[#8C94A8] hover:text-white flex items-center justify-center cursor-pointer"
+                (click)="showRowModal.set(false)">
+                <app-tabler-icon name="close" size="16" />
+              </button>
+            </div>
+
+            @if (currentSelectedTable(); as tbl) {
+              <div class="space-y-3 text-xs max-h-80 overflow-y-auto pr-1">
+                <div class="px-3 py-2 rounded-xl bg-[#0E1015] border border-white/10 text-[#8C94A8] font-mono text-[11px]">
+                  Table: <span class="text-white font-semibold">{{ tbl.name }}</span> ({{ tbl.id }})
+                </div>
+
+                @for (col of getTableColumns(tbl); track col.key) {
+                  @if (col.key && col.key !== '$id' && col.key !== '$createdAt' && col.key !== '$updatedAt') {
+                    <div>
+                      <label class="block font-medium text-[#8C94A8] mb-1">
+                        {{ col.key }}
+                        <span class="text-[10px] font-mono text-[#20B2AA] ml-1">({{ col.type }})</span>
+                        @if (col.required) {
+                          <span class="text-red-400">*</span>
+                        }
+                      </label>
+                      <input
+                        type="text"
+                        class="w-full bg-[#0E1015] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#3EB991] font-mono text-xs"
+                        [placeholder]="'Enter ' + col.key + '...'"
+                        [value]="rowFormFields()[col.key] ?? ''"
+                        (input)="setRowFieldValue(col.key, getInputValue($event))" />
+                    </div>
+                  }
+                }
+
+                @if (rowModalError()) {
+                  <div class="p-2.5 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-xs flex items-center space-x-2">
+                    <app-tabler-icon name="error" size="16" />
+                    <span>{{ rowModalError() }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="pt-3 border-t border-white/10 flex items-center justify-end space-x-2">
+              <button
+                type="button"
+                class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition-colors cursor-pointer"
+                (click)="showRowModal.set(false)">
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="px-4 py-2 rounded-xl bg-[#3EB991] hover:bg-[#52caa1] text-[#0E1015] text-xs font-bold transition-all shadow-lg cursor-pointer"
+                (click)="submitRowModal()">
+                {{ rowModalMode() === 'edit' ? 'Save Changes' : 'Insert Record' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     </div>
   `,
 })
@@ -1520,7 +1956,9 @@ export class AppwriteDatabasesComponent implements OnInit {
   protected authRbac = inject(AuthRbacService);
   protected notificationService = inject(NotificationService);
 
-  protected activeTab = signal<'overview' | 'tables' | 'sdk' | 'advisor' | 'live-gateway'>('overview');
+  protected activeTab = signal<'overview' | 'tables' | 'query' | 'sdk' | 'advisor' | 'live-gateway'>(
+    'overview',
+  );
   protected searchFilter = signal('');
   protected infraFilter = signal<'all' | 'shared' | 'dedicated'>('all');
   protected selectedDbId = signal<string>('db_enterprise_core');
@@ -1529,6 +1967,29 @@ export class AppwriteDatabasesComponent implements OnInit {
   protected copiedCode = signal(false);
   protected isSimulatingSdk = signal(false);
   protected sdkResult = signal<SdkExecutionResult | null>(null);
+
+  // Table Records Explorer state
+  protected tableRecordFilter = signal('');
+  protected tableRecordViewMode = signal<'grid' | 'json'>('grid');
+  protected showRowModal = signal(false);
+  protected rowModalMode = signal<'insert' | 'edit'>('insert');
+  protected editingRowId = signal<string>('');
+  protected rowFormFields = signal<Record<string, string>>({});
+  protected rowModalError = signal('');
+
+  // Query Workbench state
+  protected queryDbId = signal<string>('db_enterprise_core');
+  protected queryTableId = signal<string>('tbl_users');
+  protected queryField = signal<string>('status');
+  protected queryOperator = signal<'equal' | 'notEqual' | 'contains' | 'greaterThan' | 'lessThan'>('equal');
+  protected queryValue = signal<string>('active');
+  protected queryOrderBy = signal<string>('$createdAt');
+  protected queryOrderDirection = signal<'asc' | 'desc'>('desc');
+  protected queryExecuted = signal<boolean>(false);
+  protected queryResults = signal<Record<string, unknown>[]>([]);
+  protected queryExecutionTimeMs = signal<number | null>(null);
+  protected queryViewMode = signal<'grid' | 'json'>('grid');
+  protected querySnippetTab = signal<'go' | 'node'>('go');
 
   // Live Gateway state
   protected liveProjects = signal<ProjectRecord[]>([]);
@@ -2185,5 +2646,331 @@ export class AppwriteDatabasesComponent implements OnInit {
     } finally {
       this.liveLoading.set(false);
     }
+  }
+
+  // --- Table Records Explorer Methods ---
+
+  public getTableRecords(table: AppwriteTable): Record<string, unknown>[] {
+    const records = (table.sampleRecords || []) as Record<string, unknown>[];
+    const filter = this.tableRecordFilter().trim().toLowerCase();
+    if (!filter) return records;
+    return records.filter((row) => JSON.stringify(row).toLowerCase().includes(filter));
+  }
+
+  public getRecordId(row: Record<string, unknown>): string {
+    return String(
+      row['$id'] ??
+        row['id'] ??
+        row['user_id'] ??
+        row['team_id'] ??
+        row['exec_id'] ??
+        row['ping_id'] ??
+        'row',
+    );
+  }
+
+  public getColumnValue(row: Record<string, unknown>, key: string): string {
+    if (!key) return '';
+    const val = row[key];
+    if (val === null || val === undefined) return 'null';
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
+  }
+
+  public seedRowsForCurrentTable(): void {
+    const tbl = this.currentSelectedTable();
+    const db = this.currentSelectedDatabase();
+    if (!tbl || !db) return;
+    const count = this.dbService.seedDemoRecords(db.id, tbl.id);
+    this.playChime(740, 0.12, 'sine');
+    this.notificationService.notify({
+      title: 'Demo Rows Seeded',
+      message: `Added ${count} sample records into "${tbl.name}".`,
+      category: 'database',
+      priority: 'normal',
+      sourceApp: 'Database Studio',
+    });
+  }
+
+  public openInsertRowModal(): void {
+    const tbl = this.currentSelectedTable();
+    if (!tbl) return;
+    const initialFields: Record<string, string> = {};
+    for (const col of this.getTableColumns(tbl)) {
+      if (col.key && col.key !== '$id' && col.key !== '$createdAt' && col.key !== '$updatedAt') {
+        initialFields[col.key] = col.defaultValue !== undefined ? String(col.defaultValue) : '';
+      }
+    }
+    this.rowModalMode.set('insert');
+    this.editingRowId.set('');
+    this.rowFormFields.set(initialFields);
+    this.rowModalError.set('');
+    this.showRowModal.set(true);
+  }
+
+  public openEditRowModal(row: Record<string, unknown>): void {
+    const tbl = this.currentSelectedTable();
+    if (!tbl) return;
+    const fields: Record<string, string> = {};
+    for (const col of this.getTableColumns(tbl)) {
+      if (col.key && col.key !== '$id' && col.key !== '$createdAt' && col.key !== '$updatedAt') {
+        fields[col.key] = row[col.key] !== undefined && row[col.key] !== null ? String(row[col.key]) : '';
+      }
+    }
+    this.rowModalMode.set('edit');
+    this.editingRowId.set(this.getRecordId(row));
+    this.rowFormFields.set(fields);
+    this.rowModalError.set('');
+    this.showRowModal.set(true);
+  }
+
+  public setRowFieldValue(key: string, value: string): void {
+    this.rowFormFields.update((curr) => ({ ...curr, [key]: value }));
+  }
+
+  public submitRowModal(): void {
+    const tbl = this.currentSelectedTable();
+    const db = this.currentSelectedDatabase();
+    if (!tbl || !db) return;
+
+    const fields = this.rowFormFields();
+    const payload: Record<string, unknown> = {};
+
+    for (const col of this.getTableColumns(tbl)) {
+      if (!col.key || col.key === '$id' || col.key === '$createdAt' || col.key === '$updatedAt') continue;
+      const raw = (fields[col.key] ?? '').trim();
+      if (col.required && !raw) {
+        this.rowModalError.set(`Field "${col.key}" is required.`);
+        return;
+      }
+      if (!raw) {
+        payload[col.key] = null;
+      } else if (col.type === 'integer') {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isNaN(parsed)) {
+          this.rowModalError.set(`Field "${col.key}" must be an integer.`);
+          return;
+        }
+        payload[col.key] = parsed;
+      } else if (col.type === 'float') {
+        const parsed = Number.parseFloat(raw);
+        if (Number.isNaN(parsed)) {
+          this.rowModalError.set(`Field "${col.key}" must be a number.`);
+          return;
+        }
+        payload[col.key] = parsed;
+      } else if (col.type === 'boolean') {
+        payload[col.key] = raw.toLowerCase() === 'true' || raw === '1';
+      } else {
+        payload[col.key] = raw;
+      }
+    }
+
+    try {
+      if (this.rowModalMode() === 'edit') {
+        this.dbService.updateRecord(db.id, tbl.id, this.editingRowId(), payload);
+        this.playChime(660, 0.1, 'sine');
+      } else {
+        this.dbService.insertRecord(db.id, tbl.id, payload);
+        this.playChime(780, 0.12, 'sine');
+      }
+      this.showRowModal.set(false);
+    } catch (err: unknown) {
+      this.rowModalError.set(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  public deleteRowFromTable(row: Record<string, unknown>): void {
+    const tbl = this.currentSelectedTable();
+    const db = this.currentSelectedDatabase();
+    if (!tbl || !db) return;
+    const rowId = this.getRecordId(row);
+    try {
+      this.dbService.deleteRecord(db.id, tbl.id, rowId);
+      this.playChime(420, 0.1, 'sawtooth');
+    } catch (err: unknown) {
+      this.notificationService.notify({
+        title: 'Delete Failed',
+        message: err instanceof Error ? err.message : String(err),
+        category: 'security',
+        priority: 'high',
+      });
+    }
+  }
+
+  public exportTableJson(): void {
+    const tbl = this.currentSelectedTable();
+    if (!tbl) return;
+    const records = this.getTableRecords(tbl);
+    this.downloadFile(`${tbl.name}-export.json`, JSON.stringify(records, null, 2), 'application/json');
+  }
+
+  public exportTableCsv(): void {
+    const tbl = this.currentSelectedTable();
+    if (!tbl) return;
+    const records = this.getTableRecords(tbl);
+    const cols = this.getTableColumns(tbl).map((c) => c.key || '');
+    const header = ['$id', ...cols.filter((c) => c && c !== '$id' && c !== 'id')];
+    const lines = [header.join(',')];
+    for (const row of records) {
+      const cells = header.map((colKey) => {
+        const val = colKey === '$id' ? this.getRecordId(row) : row[colKey];
+        const str = val === null || val === undefined ? '' : String(val).replace(/"/g, '""');
+        return `"${str}"`;
+      });
+      lines.push(cells.join(','));
+    }
+    this.downloadFile(`${tbl.name}-export.csv`, lines.join('\n'), 'text/csv');
+  }
+
+  private downloadFile(filename: string, content: string, mimeType: string): void {
+    if (typeof document === 'undefined') return;
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Query Workbench Methods ---
+
+  public onQueryDbChange(event: Event): void {
+    const dbId = this.getInputValue(event);
+    this.queryDbId.set(dbId);
+    const db = this.dbService.getDatabase(dbId);
+    if (db && db.tables.length > 0) {
+      this.queryTableId.set(db.tables[0].id);
+      const firstCol = db.tables[0].columns[0]?.key || '';
+      this.queryField.set(firstCol);
+    }
+  }
+
+  public getQueryDbTables(): AppwriteTable[] {
+    const db = this.dbService.getDatabase(this.queryDbId());
+    return db ? db.tables : [];
+  }
+
+  public getQueryTableColumns(): AppwriteColumn[] {
+    const tables = this.getQueryDbTables();
+    const tbl = tables.find((t) => t.id === this.queryTableId()) || tables[0];
+    return tbl ? tbl.columns : [];
+  }
+
+  public onQueryOperatorChange(event: Event): void {
+    const val = this.getInputValue(event) as 'equal' | 'notEqual' | 'contains' | 'greaterThan' | 'lessThan';
+    this.queryOperator.set(val);
+  }
+
+  public onQueryDirectionChange(event: Event): void {
+    const val = this.getInputValue(event) as 'asc' | 'desc';
+    this.queryOrderDirection.set(val);
+  }
+
+  public executeQuery(): void {
+    const start = performance.now();
+    const tables = this.getQueryDbTables();
+    const tbl = tables.find((t) => t.id === this.queryTableId());
+    if (!tbl) {
+      this.queryResults.set([]);
+      this.queryExecuted.set(true);
+      return;
+    }
+
+    const field = this.queryField();
+    const op = this.queryOperator();
+    const filterVal = this.queryValue().trim();
+    const allRows = (tbl.sampleRecords || []) as Record<string, unknown>[];
+
+    let matched = allRows.filter((row) => {
+      if (!filterVal) return true;
+      const cell = row[field];
+      const cellStr = cell === null || cell === undefined ? '' : String(cell);
+      switch (op) {
+        case 'equal':
+          return cellStr.toLowerCase() === filterVal.toLowerCase();
+        case 'notEqual':
+          return cellStr.toLowerCase() !== filterVal.toLowerCase();
+        case 'contains':
+          return cellStr.toLowerCase().includes(filterVal.toLowerCase());
+        case 'greaterThan':
+          return Number(cell) > Number(filterVal);
+        case 'lessThan':
+          return Number(cell) < Number(filterVal);
+        default:
+          return true;
+      }
+    });
+
+    const sortKey = this.queryOrderBy();
+    const dir = this.queryOrderDirection();
+    matched = [...matched].sort((a, b) => {
+      const av = String(a[sortKey] ?? '');
+      const bv = String(b[sortKey] ?? '');
+      return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+
+    const elapsed = Math.max(2, Math.round(performance.now() - start + 4));
+    this.queryResults.set(matched);
+    this.queryExecutionTimeMs.set(elapsed);
+    this.queryExecuted.set(true);
+    this.playChime(720, 0.1, 'sine');
+  }
+
+  public getQueryGoSnippet(): string {
+    const dbId = this.queryDbId();
+    const tblId = this.queryTableId();
+    const field = this.queryField() || 'status';
+    const op = this.queryOperator();
+    const val = this.queryValue() || 'active';
+    const orderBy = this.queryOrderBy() || '$createdAt';
+    const orderFunc = this.queryOrderDirection() === 'desc' ? 'OrderDesc' : 'OrderAsc';
+    const queryMap: Record<string, string> = {
+      equal: `query.Equal("${field}", "${val}")`,
+      notEqual: `query.NotEqual("${field}", "${val}")`,
+      contains: `query.Contains("${field}", "${val}")`,
+      greaterThan: `query.GreaterThan("${field}", ${Number(val) || 0})`,
+      lessThan: `query.LessThan("${field}", ${Number(val) || 0})`,
+    };
+    return `// Go Appwrite TablesDB Wrapper Query
+result, err := tablesDB.ListRows(
+    "${dbId}",
+    "${tblId}",
+    tablesDB.WithListRowsQueries([]string{
+        ${queryMap[op] || queryMap['equal']},
+        query.${orderFunc}("${orderBy}"),
+        query.Limit(25),
+    }),
+)`;
+  }
+
+  public getQueryNodeSnippet(): string {
+    const dbId = this.queryDbId();
+    const tblId = this.queryTableId();
+    const field = this.queryField() || 'status';
+    const op = this.queryOperator();
+    const val = this.queryValue() || 'active';
+    const orderBy = this.queryOrderBy() || '$createdAt';
+    const orderMethod = this.queryOrderDirection() === 'desc' ? 'orderDesc' : 'orderAsc';
+    const queryMap: Record<string, string> = {
+      equal: `Query.equal('${field}', '${val}')`,
+      notEqual: `Query.notEqual('${field}', '${val}')`,
+      contains: `Query.contains('${field}', '${val}')`,
+      greaterThan: `Query.greaterThan('${field}', ${Number(val) || 0})`,
+      lessThan: `Query.lessThan('${field}', ${Number(val) || 0})`,
+    };
+    return `// Appwrite Server SDK Query
+const rows = await tablesDB.listRows({
+    databaseId: '${dbId}',
+    tableId: '${tblId}',
+    queries: [
+        ${queryMap[op] || queryMap['equal']},
+        Query.${orderMethod}('${orderBy}'),
+        Query.limit(25),
+    ],
+});`;
   }
 }

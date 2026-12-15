@@ -735,6 +735,213 @@ export class AppwriteDatabaseService {
     return recordWithId;
   }
 
+  public updateRecord(
+    databaseId: string,
+    tableId: string,
+    recordId: string,
+    updates: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const permCheck = this.authRbac.checkPermission('database:manage');
+    if (!permCheck.allowed) {
+      throw new Error(permCheck.reason || 'Permission denied to update records.');
+    }
+
+    const db = this.getDatabase(databaseId);
+    if (!db) throw new Error(`Database '${databaseId}' not found.`);
+    const table = db.tables.find((t: AppwriteTable) => t.id === tableId);
+    if (!table) throw new Error(`Table '${tableId}' not found.`);
+
+    // Strip immutable columns per Master Engineering Rules
+    const sanitized = { ...updates };
+    delete sanitized['$id'];
+    delete sanitized['$createdAt'];
+    delete sanitized['$updatedAt'];
+    delete sanitized['createdBy'];
+    delete sanitized['teamId'];
+
+    let updatedRecord: Record<string, unknown> | null = null;
+
+    this.databasesState.update((list) =>
+      list.map((d) => {
+        if (d.id === databaseId) {
+          return {
+            ...d,
+            tables: d.tables.map((t: AppwriteTable) => {
+              if (t.id === tableId) {
+                const samples = ((t.sampleRecords || []) as Record<string, unknown>[]).map((r) => {
+                  if (
+                    r['$id'] === recordId ||
+                    r['id'] === recordId ||
+                    r['user_id'] === recordId ||
+                    r['team_id'] === recordId
+                  ) {
+                    updatedRecord = {
+                      ...r,
+                      ...sanitized,
+                      $updatedAt: new Date().toISOString(),
+                    };
+                    return updatedRecord;
+                  }
+                  return r;
+                });
+                return { ...t, sampleRecords: samples };
+              }
+              return t;
+            }),
+          };
+        }
+        return d;
+      }),
+    );
+
+    if (!updatedRecord) {
+      throw new Error(`Record with ID '${recordId}' not found in table '${tableId}'.`);
+    }
+
+    this.auditService.logEvent({
+      action: 'APPWRITE_RECORD_UPDATED',
+      category: AuditCategory.DATABASE,
+      severity: AuditSeverity.INFO,
+      status: 'success',
+      targetEntity: `${databaseId}:${tableId}:${recordId}`,
+      details: `Updated record in table "${table.name}".`,
+    });
+
+    return updatedRecord;
+  }
+
+  public deleteRecord(databaseId: string, tableId: string, recordId: string): boolean {
+    const permCheck = this.authRbac.checkPermission('database:manage');
+    if (!permCheck.allowed) {
+      throw new Error(permCheck.reason || 'Permission denied to delete records.');
+    }
+
+    let deleted = false;
+    this.databasesState.update((list) =>
+      list.map((d) => {
+        if (d.id === databaseId) {
+          return {
+            ...d,
+            tables: d.tables.map((t: AppwriteTable) => {
+              if (t.id === tableId) {
+                const currentSamples = (t.sampleRecords || []) as Record<string, unknown>[];
+                const beforeLen = currentSamples.length;
+                const filtered = currentSamples.filter(
+                  (r) =>
+                    r['$id'] !== recordId &&
+                    r['id'] !== recordId &&
+                    r['user_id'] !== recordId &&
+                    r['team_id'] !== recordId,
+                );
+                if (filtered.length < beforeLen) {
+                  deleted = true;
+                }
+                return {
+                  ...t,
+                  sampleRecords: filtered,
+                  recordsCount: Math.max(0, (t.recordsCount || 0) - (deleted ? 1 : 0)),
+                };
+              }
+              return t;
+            }),
+            totalRecords: Math.max(0, (d.totalRecords || 0) - (deleted ? 1 : 0)),
+          };
+        }
+        return d;
+      }),
+    );
+
+    if (deleted) {
+      this.auditService.logEvent({
+        action: 'APPWRITE_RECORD_DELETED',
+        category: AuditCategory.DATABASE,
+        severity: AuditSeverity.WARNING,
+        status: 'success',
+        targetEntity: `${databaseId}:${tableId}:${recordId}`,
+        details: `Deleted record '${recordId}' from table '${tableId}'.`,
+      });
+    }
+
+    return deleted;
+  }
+
+  public seedDemoRecords(databaseId: string, tableId: string): number {
+    const db = this.getDatabase(databaseId);
+    if (!db) return 0;
+    const table = db.tables.find((t: AppwriteTable) => t.id === tableId);
+    if (!table) return 0;
+
+    const newRows: Record<string, unknown>[] = [];
+    const timestamp = new Date().toISOString();
+
+    for (let i = 1; i <= 4; i++) {
+      const row: Record<string, unknown> = {
+        $id: `row_${crypto.randomUUID().slice(0, 8)}`,
+        $createdAt: timestamp,
+        createdBy: `usr_demo_${i}`,
+        teamId: i % 2 === 0 ? 'team_engineering' : 'team_product',
+      };
+
+      for (const col of table.columns) {
+        const key = col.key || col.name;
+        if (
+          !key ||
+          key === 'id' ||
+          key === '$id' ||
+          key === '$createdAt' ||
+          key === 'createdBy' ||
+          key === 'teamId'
+        ) {
+          continue;
+        }
+        if (col.type === 'string') {
+          if (key.includes('email')) {
+            row[key] = `user${i}@verdigris.cloud`;
+          } else if (key.includes('role')) {
+            row[key] = i === 1 ? 'administrator' : i === 2 ? 'developer' : 'analyst';
+          } else if (key.includes('status')) {
+            row[key] = 'active';
+          } else {
+            row[key] = `${key}_${i}`;
+          }
+        } else if (col.type === 'integer' || col.type === 'float') {
+          row[key] = Math.round(10 + Math.random() * 90);
+        } else if (col.type === 'boolean') {
+          row[key] = i % 2 === 0;
+        } else if (col.type === 'datetime') {
+          row[key] = timestamp;
+        } else {
+          row[key] = col.defaultValue ?? `val_${i}`;
+        }
+      }
+      newRows.push(row);
+    }
+
+    this.databasesState.update((list) =>
+      list.map((d) => {
+        if (d.id === databaseId) {
+          return {
+            ...d,
+            tables: d.tables.map((t: AppwriteTable) => {
+              if (t.id === tableId) {
+                return {
+                  ...t,
+                  sampleRecords: [...newRows, ...(t.sampleRecords || [])].slice(0, 50),
+                  recordsCount: (t.recordsCount || 0) + newRows.length,
+                };
+              }
+              return t;
+            }),
+            totalRecords: (d.totalRecords || 0) + newRows.length,
+          };
+        }
+        return d;
+      }),
+    );
+
+    return newRows.length;
+  }
+
   public generateServerSdkSnippet(language: string, config: SdkCodeConfig): string {
     const ep = config.endpoint || 'https://cloud.appwrite.io/v1';
     const proj = config.projectId || 'verdigris-cloud-os';

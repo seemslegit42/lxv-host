@@ -30,10 +30,10 @@ export interface AppLauncherItem {
         <div>
           <h2 class="font-['Comfortaa'] text-2xl font-bold text-[#F5FFFA] flex items-center space-x-2.5">
             <app-tabler-icon name="apps" size="24" class="text-[#3EB991]" />
-            <span>Application Matrix</span>
+            <span>Applications</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1 font-light">
-            Sovereign workspace launcher for system kernels, local tools, and Native Federation micro-frontends.
+            Workspace applications, database studio, files, and system tools.
           </p>
         </div>
       </header>
@@ -46,7 +46,7 @@ export interface AppLauncherItem {
           <input
             type="search"
             [formControl]="searchControl"
-            placeholder="Search applications, micro-frontends, or services..."
+            placeholder="Search applications, tools, or files..."
             class="w-full pl-9 pr-4 py-2 rounded-lg bg-[#0D0E12] border border-white/10 text-xs text-[#F5FFFA] placeholder-[#8C94A8]/60 focus:outline-none focus:border-[#3EB991] focus:ring-1 focus:ring-[#3EB991]/50 transition-all font-['Lexend']"
           />
         </div>
@@ -145,7 +145,7 @@ export interface AppLauncherItem {
         <div class="flex items-center space-x-3">
           <span class="flex items-center space-x-1">
             <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
-            <span>Angular 22 Native Federation Host</span>
+            <span>Verdigris Desktop • Ready</span>
           </span>
           <span class="hidden sm:inline-block">•</span>
           <span class="hidden sm:inline-block font-mono">Port 3000</span>
@@ -174,161 +174,149 @@ export class AppLauncherComponent {
     { id: 'all', label: 'All', icon: 'grid_view' },
     { id: 'productivity', label: 'Productivity', icon: 'work' },
     { id: 'database', label: 'Databases', icon: 'storage' },
-    { id: 'security', label: 'Security & RBAC', icon: 'shield' },
-    { id: 'ai', label: 'AI & Copilot', icon: 'psychology' },
-    { id: 'developer', label: 'Dev Tools', icon: 'code' },
-    { id: 'federated', label: 'Federated MFEs', icon: 'hub' },
+    { id: 'security', label: 'Security & Access', icon: 'shield' },
+    { id: 'ai', label: 'AI Assistant', icon: 'psychology' },
+    { id: 'developer', label: 'Developer Tools', icon: 'code' },
+    { id: 'federated', label: 'Extensions', icon: 'hub' },
   ];
 
   // Base core catalogue
   private readonly coreApps: AppLauncherItem[] = [
     {
-      id: 'chat-window',
-      name: 'Sovereign AI Copilot',
-      category: 'ai',
-      icon: 'chat',
-      description:
-        'Autonomous conversational assistant powered by Blades and Gemini with live streaming typewriter animation.',
-      version: 'v1.1.0',
-      componentName: 'ChatWindowComponent',
-    },
-    {
-      id: 'agentic-value-framework',
-      name: 'Agentic Value Framework (AVF)',
-      category: 'ai',
-      icon: 'insights',
-      description:
-        'The autonomous enterprise revenue calculus: goal-oriented UAV tracking, compounding intelligence engine, and ROIC analytics.',
-      version: 'v1.0.0',
-      componentName: 'AgenticValueFrameworkComponent',
-    },
-    {
       id: 'appwrite-databases',
-      name: 'Appwrite Databases & SDK',
+      name: 'Databases & Tables',
       category: 'database',
       icon: 'storage',
       description:
-        'Multi-tenant database engine, TablesDB schema inspector, and Server SDK code generator for 11 environments.',
+        'Manage multi-tenant databases, explore table records, run queries, and generate server SDK code.',
       version: 'v2.4.0',
       componentName: 'AppwriteDatabasesComponent',
     },
     {
       id: 'projects-manager',
-      name: 'Enterprise Projects Manager',
+      name: 'Projects & Workspaces',
       category: 'database',
       icon: 'folder_special',
-      description:
-        'Authoritative project records with team-based tenant isolation, reactive forms, and strict immutability checks.',
+      description: 'Manage projects, workspace records, team assignees, and delivery milestones.',
       version: 'v1.0.0',
       componentName: 'ProjectsManagerComponent',
     },
     {
-      id: 'security-audit',
-      name: 'Audit Trail & RBAC Sentinel',
-      category: 'security',
-      icon: 'verified_user',
-      description:
-        'Immutable forensic audit trail, multi-role RBAC access matrix, and cryptographic compliance.',
-      version: 'v2.4.0',
-      componentName: 'SecurityAuditComponent',
-    },
-    {
       id: 'agentfs-explorer',
-      name: 'OS File Explorer & Document Manager',
+      name: 'Files & Documents',
       category: 'productivity',
       icon: 'folder_open',
       description:
-        'Advanced OS File Explorer for viewing, editing, and saving document files, markdown, code, and SQLite VFS inodes directly.',
+        'OS file explorer for viewing, editing, and managing document files, markdown, and assets.',
       version: 'v2.4.0',
       componentName: 'AgentFsExplorerComponent',
     },
     {
+      id: 'chat-window',
+      name: 'AI Assistant',
+      category: 'ai',
+      icon: 'chat',
+      description:
+        'Conversational AI assistant powered by Gemini for writing, code generation, and task automation.',
+      version: 'v1.1.0',
+      componentName: 'ChatWindowComponent',
+    },
+    {
+      id: 'agentic-value-framework',
+      name: 'Analytics & Insights',
+      category: 'ai',
+      icon: 'insights',
+      description: 'Key performance indicators, ROI analytics, and operational efficiency insights.',
+      version: 'v1.0.0',
+      componentName: 'AgenticValueFrameworkComponent',
+    },
+    {
+      id: 'security-audit',
+      name: 'Security & Access Logs',
+      category: 'security',
+      icon: 'verified_user',
+      description: 'System audit trail, role-based access review, and security compliance events.',
+      version: 'v2.4.0',
+      componentName: 'SecurityAuditComponent',
+    },
+    {
       id: 'wopi-office',
-      name: 'WOPI Office Suite',
+      name: 'Office Documents',
       category: 'productivity',
       icon: 'description',
-      description:
-        'Collaborative document, spreadsheet, and slide editor with real-time locks and CheckFileInfo protocol.',
+      description: 'Collaborative document, spreadsheet, and slide editor with real-time saving.',
       version: 'v2026.4',
       componentName: 'WopiOfficeComponent',
     },
     {
       id: 'gateway-console',
-      name: 'Control Plane & Gateway',
+      name: 'Cloud Services & Gateway',
       category: 'system',
       icon: 'dns',
-      description:
-        'Go API gateway orchestrator, Appwrite IAM token verification, and per-tenant libSQL routing.',
+      description: 'Monitor backend API services, routing health, and system connectivity.',
       version: 'v1.8.2',
       componentName: 'GatewayConsoleComponent',
     },
     {
       id: 'terminal',
-      name: 'WebOS AI Copilot & Terminal',
-      category: 'ai',
+      name: 'Terminal Shell',
+      category: 'developer',
       icon: 'terminal',
-      description:
-        'Interactive CLI shell and Gemini AI assistant for running automated enterprise operations.',
+      description: 'Interactive command-line terminal and shell environment for system operations.',
       version: 'v3.0.1',
       componentName: 'TerminalComponent',
     },
     {
       id: 'app-store',
-      name: 'Verdigris App Store',
+      name: 'App Store',
       category: 'system',
       icon: 'storefront',
-      description:
-        'Dynamic micro-frontend marketplace, W3C import map manager, and remote component registration.',
+      description: 'Explore and install additional workspace applications and extensions.',
       version: 'v2.4.0',
       componentName: 'AppStoreComponent',
     },
     {
       id: 'native-federation',
-      name: 'Native Federation Studio',
+      name: 'App Extensions Studio',
       category: 'developer',
       icon: 'hub',
-      description:
-        'Manage remote micro-frontends, probe endpoints, and inspect Angular ApplicationBuilder federation chunks.',
+      description: 'Manage modular applications, remote plugins, and runtime micro-frontends.',
       version: 'v22.2.0',
       componentName: 'RemoteContainerComponent',
     },
     {
       id: 'cicd-pipeline',
-      name: 'GitLab CI/CD & Pipeline',
+      name: 'Deployments & Releases',
       category: 'developer',
       icon: 'alt_route',
-      description:
-        'GitLab Flow continuous integration with Bun, Biome, Lefthook, Go builds, and staging deployment.',
+      description: 'Continuous integration pipelines, build status, and automated deployment checks.',
       version: 'v2.5.0',
       componentName: 'CicdPipelineComponent',
     },
     {
       id: 'uat-portal',
-      name: 'Business Acceptance (UAT)',
+      name: 'Release Checklist',
       category: 'productivity',
       icon: 'fact_check',
-      description:
-        'Plain-language acceptance checklist and release sign-off portal designed for business stakeholders.',
+      description: 'Quality assurance checklist and acceptance verification before release sign-off.',
       version: 'v1.0.0',
       componentName: 'UatPortalComponent',
     },
     {
       id: 'feedback-hub',
-      name: 'Feedback & API Strategy Hub',
+      name: 'User Feedback',
       category: 'productivity',
       icon: 'rate_review',
-      description:
-        'Collect user ratings and feedback with automated NLP categorization, triage backlog scoring, and external API health monitoring.',
+      description: 'Submit ratings, user feedback, and review feature request backlogs.',
       version: 'v1.0.0',
       componentName: 'FeedbackHubComponent',
     },
     {
       id: 'settings',
-      name: 'Verdigris System Settings',
+      name: 'System Settings',
       category: 'system',
       icon: 'settings',
-      description:
-        'Configure syncopated UI rhythm cadence, window boundaries, audio synthesizer, and haptic feedback.',
+      description: 'Customize appearance, window behavior, audio preferences, and desktop notifications.',
       version: 'v2.4.0',
       componentName: 'SettingsComponent',
     },
