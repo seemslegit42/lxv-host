@@ -3,16 +3,12 @@
  * Data Transfer Objects for gateway security API
  */
 
-import type { Result, ApplicationError, PaginatedResponse, ApiResponse } from '../../common/dtos/base.js';
 import type {
   ProtectedResourceMetadata,
-  VerifiedIdentity,
   TokenValidationResult,
-  TokenValidationError,
   RateLimitConfig,
   RateLimitResult,
   SSRFCheckResult,
-  SSRFError,
   GatewayConfig,
   JWKS,
 } from '../../../domain/gateway/index.js';

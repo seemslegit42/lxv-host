@@ -5,14 +5,7 @@
 
 import type {
   GatewaySecurityEngine,
-  ProtectedResourceMetadata,
-  VerifiedIdentity,
-  TokenValidationResult,
-  RateLimitConfig,
-  RateLimitResult,
-  SSRFCheckResult,
   GatewayConfig,
-  JWKS,
 } from '../../../domain/gateway/index.js';
 import type {
   TokenValidationRequest,
@@ -110,7 +103,7 @@ export class GatewayApplicationServiceImpl implements GatewayApplicationService 
     request: SSRFValidationRequest,
   ): Promise<Result<SSRFValidationResponse, ApplicationError>> {
     try {
-      const result = this.engine.validateOutboundUrl(request.targetUrl, request.allowLoopback);
+      const result = this.engine.validateOutboundUrl(request.targetUrl, request.allowLoopback ?? false);
       return { ok: true, value: result };
     } catch (error) {
       return {

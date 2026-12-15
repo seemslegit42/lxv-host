@@ -7,11 +7,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { loadRemoteModule } from '@angular-architects/native-federation';
 import { RemoteDefinition } from '../models/webos.models';
-import { SRIValidatorService, type SRIResult } from './sri-validator.service';
+import { SRIValidatorService } from './sri-validator.service';
 import { VersionResolverService } from './version-resolver.service';
-import type { VersionResolutionResult } from '../../domain/federation/index.js';
 import { DependencyPoolManager } from './dependency-pool-manager.service';
-import { NFEventRegistryService, type NFEventRegistry, type NFRemoteRegistration, type NFEventType } from './nf-event-registry.service';
+import { NFEventRegistryService } from './nf-event-registry.service';
 import { BunFederationSSRService, type SSRRemoteConfig } from './bun-federation-ssr.service';
 
 export type { RemoteDefinition } from '../models/webos.models';
@@ -140,7 +139,10 @@ export class NativeFederationService {
       // Hydrate remote configs
       const remoteConfigs = localStorage.getItem(STORAGE_KEY_REMOTE_CONFIGS);
       if (remoteConfigs) {
-        const parsed = JSON.parse(remoteConfigs) as Record<string, any>;
+        const parsed = JSON.parse(remoteConfigs) as Record<
+          string,
+          Partial<RemoteDefinition> & { remoteEntry?: string }
+        >;
         for (const [name, config] of Object.entries(parsed)) {
           this.registerRemote({
             remoteName: name,
@@ -215,7 +217,7 @@ export class NativeFederationService {
   private persistRemoteConfigs(): void {
     if (typeof window === 'undefined') return;
 
-    const configs: Record<string, any> = {};
+    const configs: Record<string, Partial<RemoteDefinition>> = {};
     for (const remote of this.remotes()) {
       configs[remote.name] = {
         name: remote.name,
@@ -223,8 +225,8 @@ export class NativeFederationService {
         exposedModule: remote.exposedModule,
         description: remote.description,
         version: remote.version,
-        integrityDigest: (remote as any).integrityDigest,
-        sharedDependencies: (remote as any).sharedDependencies,
+        integrityDigest: remote.integrityDigest,
+        sharedDependencies: remote.sharedDependencies,
       };
     }
 
@@ -286,7 +288,7 @@ export class NativeFederationService {
 
     try {
       // Validate SRI before loading if integrity provided
-      if (remoteConfig && (remoteConfig as any)?.integrityDigest && remoteConfig.remoteEntry) {
+      if (remoteConfig?.integrityDigest && remoteConfig.remoteEntry) {
         const sriResult = await this.sriValidator.validateRemoteEntry(remoteConfig.remoteEntry);
         if (!sriResult.valid) {
           const error = `SRI validation failed for ${options.remoteName}: ${sriResult.error}`;
@@ -466,9 +468,9 @@ export class NativeFederationService {
       remote.description || 'Dynamic Remote Micro-Frontend',
       {
         version: remote.version,
-        integrityDigest: (remote as any).integrityDigest,
-        sharedDependencies: (remote as any).sharedDependencies,
-        exposedModules: (remote as any).exposedModules,
+        integrityDigest: remote.integrityDigest,
+        sharedDependencies: remote.sharedDependencies,
+        exposedModules: remote.exposedModules,
       },
     );
   }
@@ -525,11 +527,11 @@ export class NativeFederationService {
     return this.remotes().map(r => {
       return {
         name: r.name,
-        version: (r as any).version ?? '1.0.0',
+        version: r.version ?? '1.0.0',
         url: r.url,
-        integrity: (r as any).integrityDigest ?? '',
+        integrity: r.integrityDigest ?? '',
         exposedModules: { './Component': r.exposedModule },
-        sharedDependencies: (r as any).sharedDependencies ?? {},
+        sharedDependencies: r.sharedDependencies ?? {},
       };
     });
   }
@@ -538,17 +540,15 @@ export class NativeFederationService {
    * Initialize Bun SSR service (call during server startup)
    */
   async initializeBunSSR(): Promise<void> {
-    const remotes = this.getBunSSRRemotes();
     const sharedDeps: Record<string, { version: string; singleton: boolean }> = {};
 
     // Collect all shared dependencies
     for (const remote of this.remotes()) {
-      const deps = (remote as any).sharedDependencies;
+      const deps = remote.sharedDependencies;
       if (deps) {
         for (const [name, config] of Object.entries(deps)) {
-          const depConfig = config as { version: string; singleton: boolean };
           if (!sharedDeps[name]) {
-            sharedDeps[name] = { version: depConfig.version, singleton: depConfig.singleton };
+            sharedDeps[name] = { version: config.version, singleton: config.singleton };
           }
         }
       }
@@ -571,7 +571,7 @@ export class NativeFederationService {
   async subscribeToRemoteEvents(
     remoteName: string,
     eventType: string,
-    callback: (payload: any) => void | Promise<void>
+    callback: (payload: unknown) => void | Promise<void>
   ): Promise<() => void> {
     return this.eventRegistry.subscribe(remoteName, eventType, callback);
   }
@@ -579,7 +579,7 @@ export class NativeFederationService {
   /**
    * Publish event to a remote
    */
-  async publishToRemote(remoteName: string, eventType: string, payload: any): Promise<void> {
+  async publishToRemote(remoteName: string, eventType: string, payload: unknown): Promise<void> {
     await this.eventRegistry.publish(remoteName, eventType, payload);
   }
 
@@ -602,10 +602,10 @@ export class NativeFederationService {
    */
   async validateRemoteSRI(remoteName: string) {
     const remoteConfig = this.getRemoteConfig(remoteName);
-    if (!remoteConfig || !(remoteConfig as any).integrityDigest) {
+    if (!remoteConfig?.integrityDigest) {
       return { valid: true, entryValid: true, chunkResults: [] };
     }
 
-    return this.sriValidator.validateRemoteEntry((remoteConfig as any).remoteEntry || remoteConfig.url);
+    return this.sriValidator.validateRemoteEntry(remoteConfig.remoteEntry || remoteConfig.url);
   }
 }

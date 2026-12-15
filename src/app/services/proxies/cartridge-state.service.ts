@@ -5,7 +5,6 @@
 
 import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { ApiClientService } from './api-client.service';
-import type { PaginatedResponse } from './api-client.service';
 
 export interface CartridgeDescriptor {
   cartridgeId: string;
@@ -67,7 +66,7 @@ export class CartridgeStateService {
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
   private readonly _selectedCartridge = signal<CartridgeDetail | null>(null);
-  private readonly _healthReports = signal<Map<string, any>>(new Map());
+  private readonly _healthReports = signal<Map<string, CartridgeHealthReport>>(new Map());
 
   // Public computed signals
   readonly cartridges = computed(() => this._cartridges());
@@ -96,7 +95,7 @@ export class CartridgeStateService {
 
     try {
       const response = await this.api.cartridges
-        .list({
+        .list<CartridgeDescriptor>({
           state: params?.state,
           page: params?.page,
           pageSize: params?.pageSize,
@@ -118,10 +117,9 @@ export class CartridgeStateService {
 
   async loadCartridgeDetail(cartridgeId: string): Promise<void> {
     try {
-      const response = await this.api.cartridges.get(cartridgeId).toPromise();
+      const response = await this.api.cartridges.get<CartridgeDetail>(cartridgeId).toPromise();
       if (response?.success && response.data) {
         this._selectedCartridge.set(response.data);
-        // Also load health
         await this.loadHealth(cartridgeId);
       }
     } catch (error) {
@@ -131,7 +129,7 @@ export class CartridgeStateService {
 
   async loadHealth(cartridgeId: string): Promise<void> {
     try {
-      const response = await this.api.cartridges.health(cartridgeId).toPromise();
+      const response = await this.api.cartridges.health<CartridgeHealthReport>(cartridgeId).toPromise();
       if (response?.success && response.data) {
         const healthMap = new Map(this._healthReports());
         healthMap.set(cartridgeId, response.data);
@@ -142,7 +140,7 @@ export class CartridgeStateService {
     }
   }
 
-  async provisionCartridge(data: any): Promise<string | null> {
+  async provisionCartridge(data: Record<string, unknown>): Promise<string | null> {
     try {
       const response = await this.api.cartridges.provision(data).toPromise();
       if (response?.success && response.data) {
@@ -200,7 +198,7 @@ export class CartridgeStateService {
     }
   }
 
-  selectCartridge(cartridge: any | null): void {
+  selectCartridge(cartridge: CartridgeDetail | null): void {
     this._selectedCartridge.set(cartridge);
   }
 
@@ -215,7 +213,7 @@ export class CartridgeStateService {
     return health?.state ?? 'terminated';
   }
 
-  getCartridgeHealth(cartridgeId: string): any | undefined {
+  getCartridgeHealth(cartridgeId: string): CartridgeHealthReport | undefined {
     return this._healthReports().get(cartridgeId);
   }
 

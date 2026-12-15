@@ -344,8 +344,8 @@ export class VersionResolver {
         conflicts[depName] = versions;
         // Default to highest version (semver)
         const sorted = versions.sort((a, b) => this.compareSemver(b, a));
-        const [poolId] = versionMap.get(sorted[0])!;
-        resolved[depName] = { version: sorted[0], poolId: 'conflict' };
+        const [preferredPoolId] = versionMap.get(sorted[0])!;
+        resolved[depName] = { version: sorted[0], poolId: preferredPoolId || 'conflict' };
       }
     }
 

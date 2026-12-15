@@ -88,7 +88,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
   async validateRemoteSRI(remoteName: string): Promise<{
     valid: boolean;
     entryValid: boolean;
-    chunkResults: Array<{ url: string; valid: boolean; error?: string }>;
+    chunkResults: { url: string; valid: boolean; error?: string }[];
     error?: string;
   }> {
     const remote = this.getRemoteManifest(remoteName);

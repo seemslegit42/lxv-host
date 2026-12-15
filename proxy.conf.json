@@ -1,46 +1,11 @@
 {
   "/health": {
-    "target": "http://127.0.0.1:8080",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/feedback": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/integrations": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/uat": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/ai": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/telemetry": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/health": {
-    "target": "http://127.0.0.1:4201",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/cicd": {
     "target": "http://127.0.0.1:4201",
     "secure": false,
     "changeOrigin": true
   },
   "/api": {
-    "target": "http://127.0.0.1:8080",
+    "target": "http://127.0.0.1:4201",
     "secure": false,
     "changeOrigin": true
   }

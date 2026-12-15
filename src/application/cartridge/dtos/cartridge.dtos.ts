@@ -3,7 +3,7 @@
  * Data Transfer Objects for cartridge lifecycle management API
  */
 
-import type { Result, ApplicationError, PaginatedResponse, ApiResponse } from '../../common/dtos/base.js';
+import type { PaginatedResponse } from '../../common/dtos/base.js';
 import type {
   CartridgeLifecycleState,
   ResourceQuota,
@@ -11,7 +11,6 @@ import type {
   CartridgeHealthReport,
   CartridgeProvisionResult,
   CartridgeWakeResult,
-  CartridgeHibernationResult,
   CartridgeTeardownResult,
 } from '../../../domain/cartridge/index.js';
 

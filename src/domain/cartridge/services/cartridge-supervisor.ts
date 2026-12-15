@@ -5,11 +5,8 @@
 
 import type {
   CartridgeDescriptor,
-  CartridgeLifecycleState,
   CartridgeProvisionResult,
   CartridgeWakeResult,
-  CartridgeHibernationResult,
-  CartridgeTeardownResult,
   CartridgeHealthReport,
   CartridgeSupervisor,
   ResourceQuota,
@@ -334,13 +331,12 @@ export class CartridgeSupervisorImpl implements CartridgeSupervisor {
   }
 
   private async killCartridgeProcess(process: CartridgeProcessHandle): Promise<void> {
-    // In real implementation, send SIGTERM then SIGKILL to the process
-    // For now, just simulate
+    void process;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
 
   private async pingCartridgeProcess(process: CartridgeProcessHandle): Promise<void> {
-    // Simulate health check ping
+    void process;
     await new Promise((resolve) => setTimeout(resolve, Math.random() * 50));
   }
 

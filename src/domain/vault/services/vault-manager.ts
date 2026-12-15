@@ -30,13 +30,7 @@ export class VaultManagerImpl implements VaultManager {
     this.validateEncryptionKey(options.hexEncryptionKey);
 
     // Store key in key manager
-    const key: EncryptionKey = {
-      keyId: `key-${vaultId}`,
-      cipher: options.cipher,
-      hexKey: options.hexEncryptionKey,
-      createdAt: Date.now(),
-    };
-    await this.keyManager.generateKey(options.cipher); // This stores the key
+    await this.keyManager.generateKey(options.cipher);
 
     const engine = new VaultEngineImpl();
     const result = await engine.open(options);
@@ -135,7 +129,7 @@ export class KeyManagerImpl implements KeyManager {
     const derivedBits = await crypto.subtle.deriveBits(
       {
         name: 'PBKDF2',
-        salt,
+        salt: new Uint8Array(salt),
         iterations: 100000,
         hash: 'SHA-256',
       },

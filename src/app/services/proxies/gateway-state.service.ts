@@ -74,7 +74,12 @@ export class GatewayStateService {
     this._error.set(null);
 
     try {
-      const response = await this.api.gateway.validateToken(token, expectedAudience).toPromise();
+      const response = await this.api.gateway
+        .validateToken<{ ok: boolean; value?: VerifiedIdentity; error?: { code: string; message: string } }>(
+          token,
+          expectedAudience,
+        )
+        .toPromise();
       if (response?.success && response.data?.ok && response.data.value) {
         this._identity.set(response.data.value);
         return true;
@@ -91,7 +96,7 @@ export class GatewayStateService {
 
   async loadResourceMetadata(origin: string): Promise<void> {
     try {
-      const response = await this.api.gateway.getMetadata(origin).toPromise();
+      const response = await this.api.gateway.getMetadata<ResourceMetadata>(origin).toPromise();
       if (response?.success && response.data) {
         this._resourceMetadata.set(response.data);
       }
@@ -100,9 +105,12 @@ export class GatewayStateService {
     }
   }
 
-  async checkRateLimit(bucketKey: string, config?: any): Promise<RateLimitInfo | null> {
+  async checkRateLimit(
+    bucketKey: string,
+    config?: Record<string, unknown>,
+  ): Promise<RateLimitInfo | null> {
     try {
-      const response = await this.api.gateway.checkRateLimit(bucketKey, config).toPromise();
+      const response = await this.api.gateway.checkRateLimit<RateLimitInfo>(bucketKey, config).toPromise();
       if (response?.success && response.data) {
         this._rateLimit.set(response.data);
         return response.data;
@@ -129,7 +137,7 @@ export class GatewayStateService {
     }
   }
 
-  async getConfig(): Promise<any> {
+  async getConfig(): Promise<Record<string, unknown> | null> {
     try {
       const response = await this.api.gateway.getConfig().toPromise();
       if (response?.success && response.data) {
@@ -142,7 +150,7 @@ export class GatewayStateService {
     }
   }
 
-  async getJWKS(): Promise<any> {
+  async getJWKS(): Promise<Record<string, unknown> | null> {
     try {
       const response = await this.api.gateway.getJWKS().toPromise();
       if (response?.success && response.data) {

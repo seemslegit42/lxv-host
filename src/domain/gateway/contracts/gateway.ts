@@ -67,19 +67,19 @@ export type SSRFError =
   | { readonly code: 'redirect_loop'; readonly message: string; readonly redirectCount: number }
   | { readonly code: 'dns_rebind'; readonly message: string };
 
-export type GatewaySecurityEngine = {
+export interface GatewaySecurityEngine {
   discoverResourceMetadata(resourceOrigin: string): Promise<ProtectedResourceMetadata>;
   verifyBearerToken(token: string, expectedAudience: string): Promise<TokenValidationResult>;
   validateOutboundUrl(targetUrl: string, allowLoopback: boolean): SSRFCheckResult;
   checkRateLimit(bucketKey: string, config?: RateLimitConfig): Promise<RateLimitResult>;
-};
+}
 
-export type GatewayMiddleware = {
+export interface GatewayMiddleware {
   authenticate(expectedAudience: string): (request: GatewayRequest) => Promise<GatewayAuthResult>;
   authorize(requiredScopes: readonly string[]): (request: GatewayRequest) => Promise<GatewayAuthzResult>;
   rateLimit(config: RateLimitConfig): (request: GatewayRequest) => Promise<GatewayRateLimitResult>;
   ssrfProtection(allowLoopback?: boolean): (request: GatewayRequest) => Promise<GatewaySSRFResult>;
-};
+}
 
 export type GatewayRequest = Readonly<{
   readonly method: string;
@@ -115,10 +115,10 @@ export type GatewaySSRFResult = Readonly<
   | { readonly ok: false; readonly status: 400; readonly error: string }
 >;
 
-export type JWKSProvider = {
+export interface JWKSProvider {
   getJWKS(issuer: string): Promise<JWKS>;
   getKey(issuer: string, kid: string): Promise<CryptoKey | null>;
-};
+}
 
 export type JWKS = Readonly<{
   readonly keys: readonly JWK[];
@@ -145,4 +145,5 @@ export type GatewayConfig = Readonly<{
   readonly tokenCacheTtlSeconds: number;
   readonly jwksCacheTtlSeconds: number;
   readonly maxRedirects: number;
+  readonly hs256Secret?: string;
 }>;

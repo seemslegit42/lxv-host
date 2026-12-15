@@ -6,11 +6,15 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
-import type { GatewaySecurityEngine, GatewayApplicationService } from '../../../../domain/gateway/index.js';
-import type { CartridgeApplicationService } from '../../../../application/cartridge/services/cartridge-application.service.js';
-import type { VaultApplicationService } from '../../../../application/vault/services/vault-application.service.js';
-import type { FederationApplicationService } from '../../../../application/federation/services/federation-application.service.js';
+import type { GatewaySecurityEngine } from '../../../domain/gateway/index.js';
+import type { CartridgeLifecycleState } from '../../../domain/cartridge/index.js';
+import type { CartridgeQueryParams } from '../../cartridge/dtos/cartridge.dtos.js';
+import type { GatewayApplicationService } from '../services/gateway-application.service.js';
+import type { CartridgeApplicationService } from '../../cartridge/services/cartridge-application.service.js';
+import type { VaultApplicationService } from '../../vault/services/vault-application.service.js';
+import type { FederationApplicationService } from '../../federation/services/federation-application.service.js';
 
 import {
   createErrorMiddleware,
@@ -20,8 +24,6 @@ import {
 import {
   createAuthMiddleware,
   createRequireScopesMiddleware,
-  createRateLimitMiddleware,
-  createSSRFMiddleware,
 } from '../middleware/auth.middleware.js';
 
 export interface GatewayRouteConfig {
@@ -109,23 +111,23 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.cartridgeService.provisionCartridge(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value }, 201);
   });
 
   protectedRoutes.get('/cartridges', async (c) => {
     const query = c.req.query();
-    const params = {
-      state: query.state,
-      page: query.page ? parseInt(query.page, 10) : undefined,
-      pageSize: query.pageSize ? parseInt(query.pageSize, 10) : undefined,
-      sortBy: query.sortBy,
-      sortOrder: query.sortOrder as 'asc' | 'desc' | undefined,
+    const params: CartridgeQueryParams = {
+      state: query['state'] as CartridgeLifecycleState | undefined,
+      page: query['page'] ? parseInt(query['page'], 10) : undefined,
+      pageSize: query['pageSize'] ? parseInt(query['pageSize'], 10) : undefined,
+      sortBy: query['sortBy'] as CartridgeQueryParams['sortBy'],
+      sortOrder: query['sortOrder'] as 'asc' | 'desc' | undefined,
     };
     const result = await config.cartridgeService.listCartridges(params);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -134,7 +136,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const cartridgeId = c.req.param('cartridgeId');
     const result = await config.cartridgeService.getCartridge(cartridgeId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -144,7 +146,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.cartridgeService.updateCartridge({ ...body, cartridgeId });
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -153,7 +155,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const cartridgeId = c.req.param('cartridgeId');
     const result = await config.cartridgeService.wakeCartridge(cartridgeId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -162,7 +164,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.cartridgeService.hibernateInactiveCartridges(body.cutoffTimestamp);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -171,7 +173,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const cartridgeId = c.req.param('cartridgeId');
     const result = await config.cartridgeService.teardownCartridge(cartridgeId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -180,7 +182,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const cartridgeId = c.req.param('cartridgeId');
     const result = await config.cartridgeService.getCartridgeHealth(cartridgeId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -190,7 +192,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.createVault(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value }, 201);
   });
@@ -198,7 +200,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
   protectedRoutes.get('/vaults', async (c) => {
     const result = await config.vaultService.listVaults();
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -208,7 +210,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.openVault({ ...body, vaultId });
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -217,7 +219,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const vaultId = c.req.param('vaultId');
     const result = await config.vaultService.closeVault(vaultId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -227,7 +229,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.executeTransaction(vaultId, body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -237,7 +239,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.executeQuery(vaultId, body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -247,7 +249,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.searchVectors(vaultId, body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -257,7 +259,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.createTable(vaultId, body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -267,7 +269,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.vaultService.migrateVault(vaultId, body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -276,7 +278,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const vaultId = c.req.param('vaultId');
     const result = await config.vaultService.getVaultHealth(vaultId);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -286,7 +288,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.federationService.registerRemote(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value }, 201);
   });
@@ -295,7 +297,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const remoteName = c.req.param('remoteName');
     const result = await config.federationService.unregisterRemote(remoteName);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -303,7 +305,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
   protectedRoutes.get('/federation/import-map', async (c) => {
     const result = await config.federationService.resolveImportMap();
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -312,7 +314,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.federationService.loadModule(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -321,7 +323,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const remoteName = c.req.param('remoteName');
     const result = await config.federationService.getMountState(remoteName);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -330,7 +332,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const remoteName = c.req.param('remoteName');
     const result = await config.federationService.unmountRemote(remoteName);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -338,7 +340,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
   protectedRoutes.get('/federation/versions/resolve', async (c) => {
     const result = await config.federationService.resolveVersions();
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -348,7 +350,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.gatewayService.validateToken(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -371,7 +373,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     }
     const result = await config.gatewayService.getResourceMetadata(origin);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -380,7 +382,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.gatewayService.checkRateLimit(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -389,7 +391,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
     const body = await c.req.json();
     const result = await config.gatewayService.validateOutboundUrl(body);
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -397,7 +399,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
   protectedRoutes.get('/gateway/config', async (c) => {
     const result = await config.gatewayService.getConfig();
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
@@ -409,7 +411,7 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
       const body = await c.req.json();
       const result = await config.gatewayService.updateConfig(body);
       if (!result.ok) {
-        return c.json({ success: false, error: result.error }, result.error.statusCode);
+        return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
       }
       return c.json({ success: true, data: result.value });
     },
@@ -418,15 +420,12 @@ export function createGatewayRoutes(config: GatewayRouteConfig): Hono {
   protectedRoutes.get('/gateway/jwks', async (c) => {
     const result = await config.gatewayService.getJWKS();
     if (!result.ok) {
-      return c.json({ success: false, error: result.error }, result.error.statusCode);
+      return c.json({ success: false, error: result.error }, result.error.statusCode as ContentfulStatusCode);
     }
     return c.json({ success: true, data: result.value });
   });
 
-  // Mount protected routes
-  app.route('/api/v1', protectedRoutes);
-
-  // 404 handler
+  app.route('/', protectedRoutes);
   app.notFound(createNotFoundMiddleware());
 
   return app;

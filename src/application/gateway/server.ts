@@ -6,14 +6,14 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 
-import { GatewaySecurityEngineImpl, defaultGatewayConfig } from '../../../../domain/gateway/index.js';
+import { GatewaySecurityEngineImpl, defaultGatewayConfig } from '../../../domain/gateway/index.js';
 import {
   InMemoryCartridgeRegistry,
   InMemoryCartridgeStateManager,
   CartridgeSupervisorImpl,
-} from '../../../../domain/cartridge/index.js';
-import { VaultManagerImpl, KeyManagerImpl } from '../../../../domain/vault/index.js';
-import { FederationOrchestratorImpl } from '../../../../domain/federation/index.js';
+} from '../../../domain/cartridge/index.js';
+import { VaultManagerImpl, KeyManagerImpl } from '../../../domain/vault/index.js';
+import { FederationOrchestratorImpl } from '../../../domain/federation/index.js';
 
 import { CartridgeApplicationServiceImpl } from '../../cartridge/services/cartridge-application.service.js';
 import { VaultApplicationServiceImpl } from '../../vault/services/vault-application.service.js';
@@ -48,7 +48,6 @@ export class GatewayServer {
   }
 
   private initializeApp(): Hono {
-    // Initialize domain services
     const cartridgeRegistry = new InMemoryCartridgeRegistry();
     const cartridgeStateManager = new InMemoryCartridgeStateManager();
     const cartridgeSupervisor = new CartridgeSupervisorImpl(
@@ -61,22 +60,19 @@ export class GatewayServer {
     const vaultManager = new VaultManagerImpl(keyManager);
 
     const federationOrchestrator = new FederationOrchestratorImpl([
-      'http://localhost:3000', // Angular shell origin
-      'http://localhost:8080', // Go backend origin
+      'http://localhost:3000',
+      'http://localhost:8080',
     ]);
 
     const gatewayEngine = new GatewaySecurityEngineImpl(this.config.gatewayConfig);
 
-    // Initialize application services
     const cartridgeService = new CartridgeApplicationServiceImpl(cartridgeSupervisor, cartridgeRegistry);
     const vaultService = new VaultApplicationServiceImpl(vaultManager, keyManager);
     const federationService = new FederationApplicationServiceImpl(federationOrchestrator);
     const gatewayService = new GatewayApplicationServiceImpl(gatewayEngine, defaultGatewayConfig);
 
-    // Start cartridge supervisor
     cartridgeSupervisor.start();
 
-    // Create routes
     const routes = createGatewayRoutes({
       engine: gatewayEngine,
       gatewayService,
@@ -86,7 +82,9 @@ export class GatewayServer {
       expectedAudience: this.config.expectedAudience,
     });
 
-    return routes;
+    const root = new Hono();
+    root.route('/api/v1', routes);
+    return root;
   }
 
   async start(): Promise<void> {

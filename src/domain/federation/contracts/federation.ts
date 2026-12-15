@@ -34,7 +34,7 @@ export type RemoteMountState = Readonly<{
   readonly exposedModules: readonly string[];
 }>;
 
-export type FederationOrchestrator = {
+export interface FederationOrchestrator {
   registerRemote(manifest: RemoteEntryManifest): Promise<void>;
   unregisterRemote(remoteName: string): Promise<void>;
   resolveImportMap(): ImportMapConfig;
@@ -44,7 +44,7 @@ export type FederationOrchestrator = {
   listRemotes(): readonly string[];
   getMountState(remoteName: string): RemoteMountState | undefined;
   subscribeToMountState(remoteName: string, callback: (state: RemoteMountState) => void): () => void;
-};
+}
 
 export type VersionResolutionResult = Readonly<{
   readonly resolved: Readonly<Record<string, { version: string; poolId?: string }>>;
@@ -57,10 +57,10 @@ export type DependencyPool = Readonly<{
   readonly remotes: readonly string[];
 }>;
 
-export type SRIValidator = {
+export interface SRIValidator {
   validate(digest: string, content: string | ArrayBuffer): Promise<boolean>;
   computeDigest(content: string | ArrayBuffer, algorithm?: 'sha256' | 'sha384' | 'sha512'): Promise<string>;
-};
+}
 
 export type FederationEvent =
   | { readonly type: 'remote:registered'; readonly remoteName: string }
@@ -71,7 +71,7 @@ export type FederationEvent =
   | { readonly type: 'sri:validation:failed'; readonly remoteName: string; readonly url: string }
   | { readonly type: 'version:conflict'; readonly dependency: string; readonly versions: string[] };
 
-export type FederationEventBus = {
+export interface FederationEventBus {
   subscribe(callback: (event: FederationEvent) => void): () => void;
   publish(event: FederationEvent): void;
-};
+}

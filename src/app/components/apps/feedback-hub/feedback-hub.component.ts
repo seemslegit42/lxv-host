@@ -21,7 +21,7 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 type FeedbackTab = 'submit' | 'insights' | 'strategy';
 
-const CATEGORY_OPTIONS: Array<{ id: FeedbackCategory; label: string; icon: string }> = [
+const CATEGORY_OPTIONS: { id: FeedbackCategory; label: string; icon: string }[] = [
   { id: 'bug_report', label: 'Bug Report', icon: 'bug' },
   { id: 'feature_request', label: 'Feature Request', icon: 'bulb' },
   { id: 'usability_ux', label: 'Usability & UX', icon: 'apps' },
@@ -649,14 +649,14 @@ export class FeedbackHubComponent {
   public readonly categoryOptions = CATEGORY_OPTIONS;
   public readonly productAreas = PRODUCT_AREAS;
 
-  public readonly sentimentFilters: Array<{ id: FeedbackSentiment | 'all'; label: string }> = [
+  public readonly sentimentFilters: { id: FeedbackSentiment | 'all'; label: string }[] = [
     { id: 'all', label: 'All Sentiment' },
     { id: 'positive', label: 'Positive' },
     { id: 'neutral', label: 'Neutral' },
     { id: 'negative', label: 'Negative' },
   ];
 
-  public readonly statusOptions: Array<{ id: FeedbackStatus; label: string }> = [
+  public readonly statusOptions: { id: FeedbackStatus; label: string }[] = [
     { id: 'new', label: 'New' },
     { id: 'triaged', label: 'Triaged' },
     { id: 'planned', label: 'Planned' },

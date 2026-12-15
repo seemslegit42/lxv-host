@@ -1,7 +1,3 @@
-// Minimal SSR entry point for Angular compilation
-// This file is used by Angular build system for SSR
-// The full server with Hono handlers is in server.hono.ts (run by Bun directly)
-
 import '@angular/compiler';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
@@ -9,70 +5,22 @@ import {
   createNodeRequestHandler,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
+import { app as honoApp } from './server.hono';
 
-const GO_BACKEND_URL = process.env['GO_BACKEND_URL'] || 'http://127.0.0.1:8080';
 const HONO_GATEWAY_URL = process.env['HONO_GATEWAY_URL'] || 'http://127.0.0.1:4201';
 
-const HONO_OWNED_PREFIXES = [
-  '/api/feedback',
-  '/api/integrations',
-  '/api/uat',
-  '/api/ai/',
-  '/api/telemetry',
-  '/api/health',
-  '/api/cicd',
-];
-
-function isHonoOwnedPath(path: string): boolean {
-  const pathname = path.split('?')[0] ?? path;
-  return HONO_OWNED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`) || pathname.startsWith(prefix),
-  );
-}
-
-async function proxyUpstream(
-  req: IncomingMessage,
-  res: ServerResponse,
-  origin: string,
-): Promise<boolean> {
-  const path = req.url ?? '/';
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(req.headers)) {
-    if (typeof value === 'string') {
-      headers.set(key, value);
-    }
-  }
-  headers.delete('host');
-
+async function readIncomingBody(req: IncomingMessage): Promise<Buffer | undefined> {
+  if (req.method === 'GET' || req.method === 'HEAD') return undefined;
   const chunks: Buffer[] = [];
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    await new Promise<void>((resolve, reject) => {
-      req.on('data', (chunk) => chunks.push(Buffer.from(chunk)));
-      req.on('end', resolve);
-      req.on('error', reject);
-    });
-  }
-
-  const upstreamRes = await fetch(`${origin}${path}`, {
-    method: req.method,
-    headers,
-    body: chunks.length > 0 ? Buffer.concat(chunks) : undefined,
+  await new Promise<void>((resolve, reject) => {
+    req.on('data', (chunk) => chunks.push(Buffer.from(chunk)));
+    req.on('end', resolve);
+    req.on('error', reject);
   });
-  const body = Buffer.from(await upstreamRes.arrayBuffer());
-  res.statusCode = upstreamRes.status;
-  upstreamRes.headers.forEach((value, key) => {
-    if (key === 'transfer-encoding' || key === 'connection') {
-      return;
-    }
-    res.setHeader(key, value);
-  });
-  res.end(body);
-  return true;
+  return chunks.length > 0 ? Buffer.concat(chunks) : undefined;
 }
 
-async function proxyApi(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+async function handleApiOrHealth(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const path = req.url ?? '/';
   const isHealth = path === '/health' || path.startsWith('/health?');
   const isApi = path.startsWith('/api/');
@@ -80,22 +28,49 @@ async function proxyApi(req: IncomingMessage, res: ServerResponse): Promise<bool
     return false;
   }
 
-  if (isApi && isHonoOwnedPath(path)) {
-    try {
-      return await proxyUpstream(req, res, HONO_GATEWAY_URL);
-    } catch {
-      res.statusCode = 502;
-      res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ error: 'Hono gateway unavailable' }));
-      return true;
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (typeof value === 'string') {
+      headers.set(key, value);
+    } else if (Array.isArray(value)) {
+      headers.set(key, value.join(', '));
     }
   }
+  headers.delete('host');
 
-  return proxyUpstream(req, res, GO_BACKEND_URL);
+  const body = await readIncomingBody(req);
+
+  // First try the dedicated Hono sidecar if running (started by scripts/dev.ts)
+  try {
+    const upstreamRes = await fetch(`${HONO_GATEWAY_URL}${path}`, {
+      method: req.method,
+      headers,
+      body: body ? new Uint8Array(body) : undefined,
+      signal: AbortSignal.timeout(400),
+    });
+    const resBuf = Buffer.from(await upstreamRes.arrayBuffer());
+    res.statusCode = upstreamRes.status;
+    upstreamRes.headers.forEach((value, key) => {
+      if (key === 'transfer-encoding' || key === 'connection') return;
+      res.setHeader(key, value);
+    });
+    res.end(resBuf);
+    return true;
+  } catch {
+    // Fallback in-process to honoApp.fetch when standalone SSR/ng serve runs without sidecar
+    const proto = (req.headers['x-forwarded-proto'] as string) || 'http';
+    const host = req.headers.host || '127.0.0.1:3000';
+    const fullUrl = `${proto}://${host}${path}`;
+    const webRequest = new Request(fullUrl, {
+      method: req.method,
+      headers,
+      body: body ? new Uint8Array(body) : undefined,
+    });
+    const honoResponse = await honoApp.fetch(webRequest);
+    await writeResponseToNodeResponse(honoResponse, res);
+    return true;
+  }
 }
-
-const app = new Hono();
-app.use('*', cors());
 
 const angularApp = new AngularNodeAppEngine({
   allowedHosts: ['*'],
@@ -123,22 +98,17 @@ const clientIndexHtml = `<!doctype html>
 
 function isDocumentRequest(url: string | undefined): boolean {
   if (!url) return true;
-  const path = url.split('?')[0] ?? '/';
-  return (
-    path === '/' ||
-    path === '/index.html' ||
-    path === '/uat' ||
-    path === '/feedback' ||
-    path.startsWith('/uat/') ||
-    path.startsWith('/feedback/')
-  );
+  const pathname = (url.split('?')[0] ?? '/').trim();
+  if (!pathname || pathname === '/') return true;
+  if (pathname.startsWith('/api/') || pathname.startsWith('/assets/')) return false;
+  return !pathname.includes('.');
 }
 
-export { app };
+export { honoApp as app };
 
 export const reqHandler = createNodeRequestHandler(async (req, res, next) => {
   try {
-    if (await proxyApi(req, res)) {
+    if (await handleApiOrHealth(req, res)) {
       return;
     }
     const response = await angularApp.handle(req);

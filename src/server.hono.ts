@@ -1,16 +1,33 @@
 import '@angular/compiler';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AngularNodeAppEngine, isMainModule } from '@angular/ssr/node';
 import { GoogleGenAI } from '@google/genai';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { AppwriteException } from 'node-appwrite';
 import type {
   ApiErrorEnvelope,
   FeedbackEntry,
   FeedbackStatus,
   FeedbackSubmissionPayload,
 } from './app/models/feedback.models';
+import { CartridgeApplicationServiceImpl } from './application/cartridge/services/cartridge-application.service';
+import { FederationApplicationServiceImpl } from './application/federation/services/federation-application.service';
+import { createGatewayRoutes } from './application/gateway/routes/gateway.routes';
+import { GatewayApplicationServiceImpl } from './application/gateway/services/gateway-application.service';
+import { VaultApplicationServiceImpl } from './application/vault/services/vault-application.service';
+import {
+  CartridgeSupervisorImpl,
+  InMemoryCartridgeRegistry,
+  InMemoryCartridgeStateManager,
+} from './domain/cartridge/index';
+import { FederationOrchestratorImpl } from './domain/federation/index';
+import { defaultGatewayConfig, GatewaySecurityEngineImpl } from './domain/gateway/index';
+import { KeyManagerImpl, VaultManagerImpl } from './domain/vault/index';
+import { appwriteSdkService } from './server/appwrite-sdk.service';
 import {
   analyzeFeedbackDeterministic,
   analyzeFeedbackWithGemini,
@@ -27,7 +44,6 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = new Hono();
 
-// Middleware
 app.use('*', cors());
 
 let angularApp: AngularNodeAppEngine | null = null;
@@ -41,73 +57,93 @@ function getAngularApp(): AngularNodeAppEngine {
   return angularApp;
 }
 
-// Read env vars upfront - use bracket notation for TypeScript (index signature), disable Biome for these lines
-// biome-ignore lint/complexity/useLiteralKeys: process.env requires bracket notation for TypeScript index signature
-const geminiApiKey = process.env['GEMINI_API_KEY'] || '';
-// biome-ignore lint/complexity/useLiteralKeys: process.env requires bracket notation for TypeScript index signature
-const goBackendUrl = process.env['GO_BACKEND_URL'] || 'http://localhost:8080';
-// biome-ignore lint/complexity/useLiteralKeys: process.env requires bracket notation for TypeScript index signature
+function getGeminiApiKey(): string {
+  return (process.env['GEMINI_API_KEY'] || '').trim();
+}
+const goBackendUrl = (process.env['GO_BACKEND_URL'] || '').trim();
 const nodeEnv = process.env['NODE_ENV'] || 'development';
-// biome-ignore lint/complexity/useLiteralKeys: process.env requires bracket notation for TypeScript index signature
 const portEnv = process.env['PORT'] || '3000';
-// biome-ignore lint/complexity/useLiteralKeys: process.env requires bracket notation for TypeScript index signature
 const pmId = process.env['pm_id'];
 
-const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-const GO_BACKEND_URL = goBackendUrl;
+async function tryProxyToGo(c: Context, path: string): Promise<Response | null> {
+  if (!goBackendUrl) return null;
 
-async function proxyToGo(c: any, path: string): Promise<Response> {
-  const url = `${GO_BACKEND_URL}${path}${c.req.query() ? `?${new URLSearchParams(c.req.query() as Record<string, string>).toString()}` : ''}`;
+  const queryObj = c.req.query();
+  const qs = Object.keys(queryObj).length > 0 ? `?${new URLSearchParams(queryObj).toString()}` : '';
+  const url = `${goBackendUrl}${path}${qs}`;
 
   const headers = new Headers();
   const authHeader = c.req.header('Authorization');
-  if (authHeader) {
-    headers.set('Authorization', authHeader);
-  }
+  if (authHeader) headers.set('Authorization', authHeader);
+  const cookieHeader = c.req.header('Cookie');
+  if (cookieHeader) headers.set('Cookie', cookieHeader);
   headers.set('Content-Type', 'application/json');
 
   const init: RequestInit = {
     method: c.req.method,
     headers,
-    signal: AbortSignal.timeout(300),
+    signal: AbortSignal.timeout(400),
   };
 
-  // Only add body for non-GET/HEAD requests
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
     try {
-      const body = await c.req.json();
-      init.body = JSON.stringify(body);
+      const body = await c.req.text();
+      if (body) init.body = body;
     } catch {
-      // No body or invalid JSON
+      // Ignore empty request bodies
     }
   }
 
   try {
     const proxyRes = await fetch(url, init);
-
+    const contentType = proxyRes.headers.get('content-type') || '';
+    // Guard against outer nginx returning HTML error/welcome pages on port 8080
+    if (contentType.includes('text/html')) {
+      return null;
+    }
     const responseHeaders = new Headers();
     proxyRes.headers.forEach((value, key) => {
       responseHeaders.set(key, value);
     });
-
     const responseBody = await proxyRes.arrayBuffer();
-
     return new Response(responseBody, {
       status: proxyRes.status,
       statusText: proxyRes.statusText,
       headers: responseHeaders,
     });
-  } catch (err) {
-    console.error(`Proxy to Go backend failed for ${path}:`, err);
-    return c.json({ error: 'Upstream service unavailable' }, 502);
+  } catch {
+    return null;
   }
 }
 
+function handleAppwriteSdkError(c: Context, err: unknown): Response {
+  if (err instanceof AppwriteException) {
+    const code = (
+      [400, 401, 403, 404, 409, 429, 500, 502, 503].includes(err.code) ? err.code : 500
+    ) as ContentfulStatusCode;
+    return c.json({ error: err.message, code: err.type || 'appwrite_error' }, code);
+  }
+  const msg = err instanceof Error ? err.message : 'Internal server error';
+  return c.json({ error: msg, code: 'internal_error' }, 500);
+}
+
 // ============================================
-// LOCAL ROUTES (handled by Hono)
+// CORE HEALTH & APPWRITE BLUEPRINT ROUTES
 // ============================================
 
-// Health
+app.get('/health', async (c) => {
+  const goRes = await tryProxyToGo(c, '/health');
+  if (goRes) return goRes;
+  const usersHealth = await appwriteSdkService.verifyUsersHealth();
+  return c.json({
+    status: 'healthy',
+    service: 'verdigris-gateway',
+    engine: 'hono+node-appwrite',
+    appwriteMode: usersHealth.mode,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', (c) => {
   return c.json({
     status: 'ok',
@@ -119,7 +155,350 @@ app.get('/api/health', (c) => {
   });
 });
 
-// CI/CD Pipeline
+app.post('/api/auth/login', async (c) => {
+  try {
+    const body = (await c.req.json()) as { email?: string; password?: string };
+    const session = await appwriteSdkService.createSsrSession(body.email || '', body.password || '');
+    const cookieName = appwriteSdkService.getSessionCookieName();
+    const secureFlag = nodeEnv === 'production' ? '; Secure' : '';
+    const expires = new Date(session.expire).toUTCString();
+    c.header(
+      'Set-Cookie',
+      `${cookieName}=${encodeURIComponent(session.secret)}; Path=/; HttpOnly; SameSite=Strict; Expires=${expires}${secureFlag}`,
+    );
+    return c.json({ success: true, user: session.user });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/auth/logout', async (c) => {
+  const cookieHeader = c.req.header('Cookie') || '';
+  const cookieName = appwriteSdkService.getSessionCookieName();
+  const match = cookieHeader
+    .split(';')
+    .map((p) => p.trim())
+    .find((p) => p.startsWith(`${cookieName}=`));
+  const secret = match ? decodeURIComponent(match.slice(cookieName.length + 1)) : undefined;
+  await appwriteSdkService.deleteSsrSession(secret);
+  c.header('Set-Cookie', `${cookieName}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`);
+  return c.json({ success: true });
+});
+
+app.get('/api/auth/me', async (c) => {
+  const actor = await appwriteSdkService.resolveActor(c.req.header());
+  return c.json({ user: actor });
+});
+
+app.get('/api/teams', async (c) => {
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const result = await appwriteSdkService.listActorTeams(actor);
+    return c.json(result);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.get('/api/console/info', (c) => {
+  return c.json(appwriteSdkService.getConsoleInfo());
+});
+
+app.post('/api/databases/provision', async (c) => {
+  try {
+    const result = await appwriteSdkService.provisionDatabaseSchema();
+    return c.json(result, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+// Projects CRUD with Ownership & Team Isolation
+app.get('/api/projects', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/projects');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const projects = await appwriteSdkService.listProjects(actor, c.req.query('teamId'));
+    return c.json({ projects, total: projects.length });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/projects', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/projects');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const project = await appwriteSdkService.createProject(actor, body);
+    return c.json({ project }, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.get('/api/projects/get', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/projects/get');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const project = await appwriteSdkService.getProject(actor, c.req.query('id') || '');
+    return c.json({ project });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.put('/api/projects', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/projects');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const id = c.req.query('id') || '';
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const project = await appwriteSdkService.updateProject(actor, id, body);
+    return c.json({ project });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.delete('/api/projects', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/projects');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    await appwriteSdkService.deleteProject(actor, c.req.query('id') || '');
+    return c.json({ deleted: true });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+// Items CRUD
+app.get('/api/items', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/items');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const items = await appwriteSdkService.listItems(actor, c.req.query('teamId'));
+    return c.json({ items, total: items.length });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/items', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/items');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const item = await appwriteSdkService.createItem(actor, body);
+    return c.json({ item }, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.get('/api/items/get', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/items/get');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const item = await appwriteSdkService.getItem(actor, c.req.query('id') || '');
+    return c.json({ item });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.put('/api/items', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/items');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const item = await appwriteSdkService.updateItem(actor, c.req.query('id') || '', body);
+    return c.json({ item });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.delete('/api/items', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/items');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    await appwriteSdkService.deleteItem(actor, c.req.query('id') || '');
+    return c.json({ deleted: true });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+// Storage Base64 <-> InputFile Pipeline
+app.post('/api/storage/upload', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/storage/upload');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const body = (await c.req.json()) as {
+      base64Data?: string;
+      fileName?: string;
+      mimeType?: string;
+      teamId?: string | null;
+    };
+    const uploaded = await appwriteSdkService.uploadFile(actor, {
+      base64Data: body.base64Data || '',
+      fileName: body.fileName || '',
+      mimeType: body.mimeType,
+      teamId: body.teamId,
+    });
+    return c.json(uploaded, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.get('/api/storage/download', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/storage/download');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    const data = await appwriteSdkService.getFileDataUrl(actor, {
+      fileId: c.req.query('fileId') || '',
+      mimeType: c.req.query('mimeType'),
+    });
+    return c.json(data);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.delete('/api/storage/file', async (c) => {
+  const goRes = await tryProxyToGo(c, '/api/storage/file');
+  if (goRes) return goRes;
+  try {
+    const actor = await appwriteSdkService.resolveActor(c.req.header());
+    await appwriteSdkService.deleteFile(actor, c.req.query('fileId') || '');
+    return c.json({ deleted: true });
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+// Messaging Dispatch (Email, Push, SMS)
+app.post('/api/messaging/email', async (c) => {
+  try {
+    const body = (await c.req.json()) as {
+      subject?: string;
+      content?: string;
+      users?: string[];
+      topics?: string[];
+      targets?: string[];
+    };
+    const message = await appwriteSdkService.sendEmail({
+      subject: body.subject || '',
+      content: body.content || '',
+      users: body.users,
+      topics: body.topics,
+      targets: body.targets,
+    });
+    return c.json({ message }, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/messaging/push', async (c) => {
+  try {
+    const body = (await c.req.json()) as {
+      title?: string;
+      body?: string;
+      users?: string[];
+      topics?: string[];
+      targets?: string[];
+      data?: Record<string, unknown>;
+    };
+    const message = await appwriteSdkService.sendPush({
+      title: body.title || '',
+      body: body.body || '',
+      users: body.users,
+      topics: body.topics,
+      targets: body.targets,
+      data: body.data,
+    });
+    return c.json({ message }, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/messaging/sms', async (c) => {
+  try {
+    const body = (await c.req.json()) as {
+      content?: string;
+      users?: string[];
+      topics?: string[];
+      targets?: string[];
+    };
+    const message = await appwriteSdkService.sendSMS({
+      content: body.content || '',
+      users: body.users,
+      topics: body.topics,
+      targets: body.targets,
+    });
+    return c.json({ message }, 201);
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+// Xi Economy Routes
+app.get('/api/xi/floor', (c) => c.json(appwriteSdkService.getXiFloor()));
+
+app.post('/api/xi/burn', async (c) => {
+  try {
+    const body = (await c.req.json()) as {
+      customerId?: string;
+      xiUnits?: number;
+      reason?: string;
+      isElasticAccess?: boolean;
+    };
+    return c.json(
+      appwriteSdkService.burnXi({
+        customerId: body.customerId || '',
+        xiUnits: Number(body.xiUnits || 0),
+        reason: body.reason,
+        isElasticAccess: body.isElasticAccess,
+      }),
+    );
+  } catch (err) {
+    return handleAppwriteSdkError(c, err);
+  }
+});
+
+app.post('/api/xi/poa-reward', async (c) => {
+  const body = (await c.req.json()) as {
+    contributorId?: string;
+    datasetWeightNk?: number;
+    qualityFactorFk?: number;
+    efficacyImpactEdata?: number;
+  };
+  return c.json(appwriteSdkService.calculatePoAReward(body));
+});
+
+app.get('/api/xi/sankey', (c) => c.json(appwriteSdkService.getXiSankey()));
+app.get('/api/xi/governance', (c) => c.json(appwriteSdkService.getXiGovernance()));
+
+// ============================================
+// CI/CD PIPELINE, UAT, FEEDBACK & INTEGRATIONS
+// ============================================
+
 interface ServerPipelineStep {
   name: string;
   label: string;
@@ -200,36 +579,12 @@ const cicdRunsStore: ServerPipelineRun[] = [
         logs: ['All REST API contract assertions passed.'],
       },
       {
-        name: 'test_e2e',
-        label: 'Workflow E2E Suite (Bun)',
-        status: 'success',
-        durationMs: 4900,
-        command: 'bun test tests/e2e',
-        logs: ['End-to-end release, AgentFS & RBAC journeys passed.'],
-      },
-      {
         name: 'build_webos',
         label: 'Angular SSR Production Build',
         status: 'success',
         durationMs: 12100,
         command: 'bun run build',
         logs: ['Built dist/app browser & server bundles.'],
-      },
-      {
-        name: 'build_go',
-        label: 'Go Gateway Binary Build',
-        status: 'success',
-        durationMs: 3400,
-        command: 'cd go && go build -o ../bin/gateway-server ./cmd/server/main.go',
-        logs: ['Static binary compiled for linux/amd64.'],
-      },
-      {
-        name: 'deploy_staging',
-        label: 'Docker Staging Deployment',
-        status: 'success',
-        durationMs: 8600,
-        command: 'docker compose -f docker-compose.staging.yml up -d --build',
-        logs: ['Caddy & SSR health probe HTTP 200 OK.'],
       },
     ],
   },
@@ -255,13 +610,17 @@ app.get('/api/cicd/runs', (c): Response => {
 });
 
 app.post('/api/cicd/runs', async (c) => {
-  const body = await c.req.json();
+  const body = (await c.req.json()) as {
+    branch?: string;
+    commitMessage?: string;
+    triggerEvent?: string;
+  };
   const branch = String(body?.branch || 'main').trim() || 'main';
   const commitMessage = String(
     body?.commitMessage || `ci(gitlab): automated bun & biome verification on ${branch}`,
   ).trim();
   const triggerEvent = (
-    ['gitlab_push', 'merge_request', 'manual', 'schedule'].includes(body?.triggerEvent)
+    ['gitlab_push', 'merge_request', 'manual', 'schedule'].includes(body?.triggerEvent || '')
       ? body.triggerEvent
       : 'manual'
   ) as ServerPipelineRun['triggerEvent'];
@@ -296,44 +655,12 @@ app.post('/api/cicd/runs', async (c) => {
       logs: ['All unit test suites passed.'],
     },
     {
-      name: 'test_integration',
-      label: 'HTTP Integration Suite',
-      status: 'success',
-      durationMs: 2300,
-      command: 'bun test tests/integration',
-      logs: ['REST contract & validation suite passed.'],
-    },
-    {
-      name: 'test_e2e',
-      label: 'Workflow E2E Suite (Bun)',
-      status: 'success',
-      durationMs: 3900,
-      command: 'bun test tests/e2e',
-      logs: ['Multi-step workflow E2E tests passed.'],
-    },
-    {
       name: 'build_webos',
       label: 'Angular SSR Production Build',
       status: 'success',
       durationMs: 9800,
       command: 'bun run build',
       logs: ['Angular ApplicationBuilder SSR output generated.'],
-    },
-    {
-      name: 'build_go',
-      label: 'Go Gateway Binary Build',
-      status: 'success',
-      durationMs: 2900,
-      command: 'cd go && go build -o ../bin/gateway-server ./cmd/server/main.go',
-      logs: ['Go microservice gateway binary compiled cleanly.'],
-    },
-    {
-      name: 'deploy_staging',
-      label: 'Docker Staging Deployment',
-      status: 'success',
-      durationMs: 5400,
-      command: 'docker compose -f docker-compose.staging.yml up -d --build',
-      logs: ['Deployed to staging target; /api/cicd/staging-health HTTP 200 OK.'],
     },
   ];
 
@@ -364,7 +691,7 @@ app.post('/api/cicd/runs', async (c) => {
 });
 
 app.post('/api/cicd/rollback', async (c) => {
-  const body = await c.req.json();
+  const body = (await c.req.json()) as { commitSha?: string };
   const commitSha = String(body?.commitSha || '').trim();
   if (!commitSha) {
     return c.json({ error: 'commitSha is required for staging rollback' }, 400);
@@ -378,7 +705,6 @@ app.post('/api/cicd/rollback', async (c) => {
   return c.json({ success: true, staging: cicdState });
 });
 
-// UAT Scenarios
 interface ServerUatScenario {
   id: string;
   businessArea: 'Project Collaboration' | 'Document Workspace' | 'Billing & Usage' | 'Security & Access';
@@ -494,7 +820,11 @@ app.patch('/api/uat/scenarios/:id', async (c) => {
     return c.json({ error: 'UAT scenario not found' }, 404);
   }
 
-  const body = await c.req.json();
+  const body = (await c.req.json()) as {
+    status?: string;
+    reviewerName?: string;
+    reviewerNote?: string;
+  };
   const allowedStatuses = ['pending', 'approved', 'changes_requested', 'blocked'];
   const status = String(body?.status || '').trim();
   if (!allowedStatuses.includes(status)) {
@@ -533,7 +863,13 @@ app.get('/api/uat/signoff', (c) => {
 });
 
 app.post('/api/uat/signoff', async (c) => {
-  const body = await c.req.json();
+  const body = (await c.req.json()) as {
+    decision?: string;
+    signedBy?: string;
+    role?: string;
+    summaryNote?: string;
+    releaseLabel?: string;
+  };
   const decision = String(body?.decision || '').trim();
   const signedBy = String(body?.signedBy || '').trim();
   const role = String(body?.role || '').trim();
@@ -560,7 +896,6 @@ app.post('/api/uat/signoff', async (c) => {
   return c.json({ signOff: uatSignOffState }, 201);
 });
 
-// Feedback
 const resilientClient = new ResilientHttpClient({ failureThreshold: 3, cooldownMs: 30_000 });
 
 const feedbackStore: FeedbackEntry[] = [
@@ -735,7 +1070,7 @@ app.patch('/api/feedback/:id', async (c) => {
     return c.json(buildErrorEnvelope('FEEDBACK_NOT_FOUND', 'Feedback item not found.', false), 404);
   }
 
-  const body = await c.req.json();
+  const body = (await c.req.json()) as { status?: string };
   const nextStatus = String(body?.status || '').trim() as FeedbackStatus;
   if (!['new', 'triaged', 'planned', 'resolved'].includes(nextStatus)) {
     return c.json(
@@ -768,7 +1103,8 @@ app.post('/api/feedback/:id/analyze-ai', async (c) => {
     return c.json(buildErrorEnvelope('FEEDBACK_NOT_FOUND', 'Feedback item not found.', false), 404);
   }
 
-  if (!geminiApiKey) {
+  const currentGeminiKey = getGeminiApiKey();
+  if (!currentGeminiKey) {
     return c.json(
       buildErrorEnvelope(
         'GEMINI_KEY_MISSING',
@@ -800,7 +1136,6 @@ app.post('/api/feedback/:id/analyze-ai', async (c) => {
   }
 });
 
-// Integrations
 app.get('/api/integrations/strategy', (c) => {
   return c.json({
     services: resilientClient.listContractsWithHealth(),
@@ -809,7 +1144,7 @@ app.get('/api/integrations/strategy', (c) => {
 
 app.post('/api/integrations/probe/:serviceId', async (c) => {
   const serviceId = c.req.param('serviceId');
-  const contract = EXTERNAL_SERVICE_CONTRACTS.find((c) => c.id === serviceId);
+  const contract = EXTERNAL_SERVICE_CONTRACTS.find((item) => item.id === serviceId);
   if (!contract) {
     return c.json(
       buildErrorEnvelope('INTEGRATION_NOT_FOUND', `Unknown integration service "${serviceId}".`, false),
@@ -817,7 +1152,7 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
     );
   }
 
-  const body = await c.req.json();
+  const body = (await c.req.json()) as { probeUrl?: string };
   const probeUrl = typeof body?.probeUrl === 'string' ? body.probeUrl.trim() : '';
   const startedAt = Date.now();
 
@@ -830,7 +1165,7 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
         allowedHosts: contract.allowedHosts,
         allowLocalLoopback: false,
       });
-    } else if (serviceId === 'gemini-ai' && !geminiApiKey) {
+    } else if (serviceId === 'gemini-ai' && !getGeminiApiKey()) {
       throw new IntegrationGatewayError(
         buildErrorEnvelope(
           'CREDENTIALS_UNCONFIGURED',
@@ -845,7 +1180,7 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
       resilientClient.recordSuccess(serviceId, Math.max(2, Date.now() - startedAt + 4));
     }
 
-    const updated = resilientClient.listContractsWithHealth().find((c) => c.id === serviceId)!;
+    const updated = resilientClient.listContractsWithHealth().find((item) => item.id === serviceId)!;
     return c.json({
       service: updated,
       probeResult: {
@@ -859,7 +1194,7 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
         return c.json(err.envelope, err.httpStatus);
       }
       resilientClient.recordFailure(serviceId, Math.max(1, Date.now() - startedAt));
-      const updated = resilientClient.listContractsWithHealth().find((c) => c.id === serviceId)!;
+      const updated = resilientClient.listContractsWithHealth().find((item) => item.id === serviceId)!;
       return c.json(
         {
           ...err.envelope,
@@ -869,7 +1204,7 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
             message: err.envelope.message,
           },
         },
-        err.httpStatus as 200 | 400 | 403 | 404 | 500 | 502 | 503,
+        err.httpStatus as ContentfulStatusCode,
       );
     }
 
@@ -878,12 +1213,16 @@ app.post('/api/integrations/probe/:serviceId', async (c) => {
   }
 });
 
-// AI Chat
 app.post('/api/ai/chat', async (c) => {
   try {
-    const body = await c.req.json();
+    const currentGeminiKey = getGeminiApiKey();
+    if (!currentGeminiKey) {
+      return c.json({ reply: 'GEMINI_API_KEY is not configured in server environment.' }, 503);
+    }
+    const body = (await c.req.json()) as { prompt?: string };
     const prompt = body?.prompt || 'Hello';
-    const response = await ai.models.generateContent({
+    const aiClient = new GoogleGenAI({ apiKey: currentGeminiKey });
+    const response = await aiClient.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt,
     });
@@ -894,8 +1233,7 @@ app.post('/api/ai/chat', async (c) => {
   }
 });
 
-// Telemetry SSE
-app.get('/api/telemetry/sse', (_c) => {
+app.get('/api/telemetry/sse', () => {
   const stream = new ReadableStream({
     start(controller) {
       const sendMetrics = () => {
@@ -911,8 +1249,6 @@ app.get('/api/telemetry/sse', (_c) => {
 
       sendMetrics();
       const timer = setInterval(sendMetrics, 3000);
-
-      // Cleanup on close
       return () => clearInterval(timer);
     },
   });
@@ -927,20 +1263,47 @@ app.get('/api/telemetry/sse', (_c) => {
 });
 
 // ============================================
-// PROXIED ROUTES (forwarded to Go backend)
+// CLEAN DDD /api/v1 GATEWAY ROUTES
 // ============================================
 
-// Explicit non-/api proxied route
-app.all('/health', (c) => proxyToGo(c, '/health'));
+const cartridgeRegistry = new InMemoryCartridgeRegistry();
+const cartridgeStateManager = new InMemoryCartridgeStateManager();
+const cartridgeSupervisor = new CartridgeSupervisorImpl(cartridgeRegistry, cartridgeStateManager);
+cartridgeSupervisor.start();
 
-// Catch-all proxy for remaining /api/* routes → Go Gin (8080)
-app.all('/api/*', (c) => proxyToGo(c, c.req.path));
+const keyManager = new KeyManagerImpl();
+const vaultManager = new VaultManagerImpl(keyManager);
+const federationOrchestrator = new FederationOrchestratorImpl([
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+]);
+const gatewayEngine = new GatewaySecurityEngineImpl({
+  issuerAllowlist: ['https://auth.example.com', 'https://verdigris.internal'],
+  audienceAllowlist: ['api.example.com', 'verdigris-webos-api'],
+});
+
+const dddGatewayApp = createGatewayRoutes({
+  engine: gatewayEngine,
+  gatewayService: new GatewayApplicationServiceImpl(gatewayEngine, defaultGatewayConfig),
+  cartridgeService: new CartridgeApplicationServiceImpl(cartridgeSupervisor, cartridgeRegistry),
+  vaultService: new VaultApplicationServiceImpl(vaultManager, keyManager),
+  federationService: new FederationApplicationServiceImpl(federationOrchestrator),
+  expectedAudience: 'api.example.com',
+});
+
+app.route('/api/v1', dddGatewayApp);
+
+// Catch-all for any custom Go route when Go is running
+app.all('/api/*', async (c) => {
+  const goRes = await tryProxyToGo(c, c.req.path);
+  if (goRes) return goRes;
+  return c.json({ error: `API route ${c.req.path} not found` }, 404);
+});
 
 // ============================================
-// STATIC FILES + ANGULAR SSR FALLBACK
+// STATIC FILES + ANGULAR SSR / SPA FALLBACK
 // ============================================
 
-// Serve static assets
 app.use('/assets/*', serveStatic({ root: browserDistFolder }));
 app.use('/*.ico', serveStatic({ root: browserDistFolder }));
 app.use('/*.png', serveStatic({ root: browserDistFolder }));
@@ -951,22 +1314,41 @@ app.use('/*.json', serveStatic({ root: browserDistFolder }));
 app.use('/*.txt', serveStatic({ root: browserDistFolder }));
 app.use('/*.xml', serveStatic({ root: browserDistFolder }));
 
-// Serve index.html for SPA routes
-app.get('*', serveStatic({ path: join(browserDistFolder, 'index.html') }));
+const fallbackHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Λ Ξ V O S - Enterprise WebOS</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Enterprise WebOS Desktop Shell">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body class="bg-[#0E1015] text-[#F5FFFA] select-none">
+  <app-root></app-root>
+</body>
+</html>`;
 
-// Fallback to Angular SSR for any unmatched routes
 app.all('*', async (c) => {
-  try {
-    const angular = getAngularApp();
-    const response = await angular.handle(c.req.raw);
-    if (response) {
-      return new Response(response.body, {
-        status: response.status,
-        headers: response.headers,
-      });
+  const path = c.req.path;
+  if (c.req.method === 'GET' && !path.includes('.')) {
+    const distIndex = join(browserDistFolder, 'index.html');
+    if (existsSync(distIndex)) {
+      return c.html(readFileSync(distIndex, 'utf8'));
     }
-  } catch {
-    // Dev sidecar has no Angular SSR manifest; API routes still work.
+    try {
+      const angular = getAngularApp();
+      const response = await angular.handle(c.req.raw);
+      if (response) {
+        return new Response(response.body, {
+          status: response.status,
+          headers: response.headers,
+        });
+      }
+    } catch {
+      // Dev sidecar serves clean HTML shell fallback
+    }
+    return c.html(fallbackHtml);
   }
   return c.notFound();
 });
@@ -975,19 +1357,23 @@ app.all('*', async (c) => {
 // START SERVER
 // ============================================
 
-if (isMainModule(import.meta.url) || pmId) {
-  const port = parseInt(portEnv, 10);
+const isEntrypoint =
+  Boolean((import.meta as { main?: boolean }).main) || isMainModule(import.meta.url) || Boolean(pmId);
 
-  // Bun.serve for production
-  if (nodeEnv === 'production') {
-    (globalThis as any).Bun.serve({
+if (isEntrypoint) {
+  const port = parseInt(portEnv, 10);
+  const globalRuntime = globalThis as unknown as {
+    Bun?: { serve: (opts: { fetch: typeof app.fetch; port: number; hostname: string }) => void };
+  };
+
+  if (nodeEnv === 'production' && globalRuntime.Bun) {
+    globalRuntime.Bun.serve({
       fetch: app.fetch,
       port,
       hostname: '0.0.0.0',
     });
     console.log(`Bun + Hono server listening on http://localhost:${port}`);
   } else {
-    // Development: use Node server via @hono/node-server
     const { serve } = await import('@hono/node-server');
     serve({
       fetch: app.fetch,

@@ -8,8 +8,6 @@ import type {
   VaultResult,
   VaultEngine,
   TableSchema,
-  ColumnDef,
-  IndexDef,
   VectorColumnDef,
   VectorDistanceFn,
   SchemaMigration,
@@ -18,14 +16,14 @@ import type {
 
 export class VaultEngineImpl implements VaultEngine {
   private db: SqliteDatabase | null = null;
-  private vaultId: string = '';
+  private vaultId = '';
   private encryptionKey: EncryptionKey | null = null;
   private isOpen = false;
 
   async open(options: VaultOpenOptions): Promise<VaultResult<void>> {
     try {
       // Validate encryption key
-      const key = this.validateAndDecodeKey(options.hexEncryptionKey);
+      this.validateAndDecodeKey(options.hexEncryptionKey);
       this.encryptionKey = {
         keyId: `key-${options.vaultId}`,
         cipher: options.cipher,
@@ -151,7 +149,7 @@ export class VaultEngineImpl implements VaultEngine {
       if (schema.vectorColumns) {
         for (const vc of schema.vectorColumns) {
           if (vc.indexType && vc.indexType !== 'flat') {
-            const indexSql = `CREATE VECTOR INDEX IF NOT EXISTS ${table}_${vc.name}_idx ON ${table} (${vc.name}) USING ${vc.indexType.toUpperCase()}`;
+            const indexSql = `CREATE VECTOR INDEX IF NOT EXISTS ${schema.name}_${vc.name}_idx ON ${schema.name} (${vc.name}) USING ${vc.indexType.toUpperCase()}`;
             await this.db.run(indexSql);
           }
         }
@@ -320,20 +318,23 @@ class MockEncryptedDatabase implements SqliteDatabase {
   private data = new Map<string, Record<string, unknown>[]>();
   private schemaVersion = 0;
 
-  constructor(vaultId: string, cipher: string, _key: string) {
+  constructor(vaultId: string, cipher: string, key: string) {
     this.vaultId = vaultId;
     this.cipher = cipher;
+    void key;
   }
 
   async run(
     sql: string,
     params: readonly unknown[] = [],
   ): Promise<{ changes: number; lastInsertRowid: number }> {
-    // Mock implementation
+    void sql;
+    void params;
     return { changes: 1, lastInsertRowid: Date.now() };
   }
 
   async get<T>(sql: string, params: readonly unknown[] = []): Promise<T | null> {
+    void params;
     if (sql.includes('_schema_version')) {
       return { version: this.schemaVersion } as T;
     }
@@ -341,6 +342,7 @@ class MockEncryptedDatabase implements SqliteDatabase {
   }
 
   async all<T>(sql: string, params: readonly unknown[] = []): Promise<T[]> {
+    void params;
     // Mock vector search results
     if (sql.includes('vector_distance_cos') || sql.includes('vector_distance_l2')) {
       return [

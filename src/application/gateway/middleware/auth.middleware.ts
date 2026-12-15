@@ -8,9 +8,8 @@ import type {
   GatewaySecurityEngine,
   VerifiedIdentity,
   RateLimitConfig,
-  SSRFCheckResult,
-} from '../../../../domain/gateway/index.js';
-import { createErrorResponse } from '../../../../application/common/dtos/base.js';
+} from '../../../domain/gateway/index.js';
+import { createErrorResponse } from '../../common/dtos/base.js';
 
 export interface AuthenticatedContext {
   readonly identity: VerifiedIdentity;
@@ -24,6 +23,7 @@ export interface AuthenticatedContext {
 declare module 'hono' {
   interface ContextVariableMap {
     authenticated: AuthenticatedContext;
+    traceId: string;
   }
 }
 
@@ -64,9 +64,8 @@ export function createAuthMiddleware(engine: GatewaySecurityEngine, expectedAudi
       );
     }
 
-    // Check rate limit for authenticated user
     const rateLimitResult = await engine.checkRateLimit(`user:${result.identity.userId}`);
-    if (!result.ok) {
+    if (!rateLimitResult.allowed) {
       return c.json(
         createErrorResponse({
           code: 'RATE_LIMIT_EXCEEDED',
@@ -76,35 +75,33 @@ export function createAuthMiddleware(engine: GatewaySecurityEngine, expectedAudi
         }),
         429,
         {
-          'X-RateLimit-Limit': result.limit.toString(),
+          'X-RateLimit-Limit': rateLimitResult.limit.toString(),
           'X-RateLimit-Remaining': '0',
-          'X-RateLimit-Reset': result.resetEpochSeconds.toString(),
-          'Retry-After': (result.retryAfterSeconds ?? 60).toString(),
+          'X-RateLimit-Reset': rateLimitResult.resetEpochSeconds.toString(),
+          'Retry-After': (rateLimitResult.retryAfterSeconds ?? 60).toString(),
         },
       );
     }
 
-    // Attach authenticated context
     c.set('authenticated', {
       identity: result.identity,
       rateLimit: {
-        limit: result.limit,
-        remaining: result.remaining,
-        reset: result.resetEpochSeconds,
+        limit: rateLimitResult.limit,
+        remaining: rateLimitResult.remaining,
+        reset: rateLimitResult.resetEpochSeconds,
       },
     });
 
-    // Set rate limit headers
-    c.res.headers.set('X-RateLimit-Limit', result.limit.toString());
-    c.res.headers.set('X-RateLimit-Remaining', result.remaining.toString());
-    c.res.headers.set('X-RateLimit-Reset', result.resetEpochSeconds.toString());
+    c.res.headers.set('X-RateLimit-Limit', rateLimitResult.limit.toString());
+    c.res.headers.set('X-RateLimit-Remaining', rateLimitResult.remaining.toString());
+    c.res.headers.set('X-RateLimit-Reset', rateLimitResult.resetEpochSeconds.toString());
 
-    await next();
+    return next();
   };
 }
 
 export function createRequireScopesMiddleware(
-  engine: GatewaySecurityEngine,
+  _engine: GatewaySecurityEngine,
   requiredScopes: readonly string[],
 ) {
   return async (c: Context, next: Next) => {
@@ -134,7 +131,7 @@ export function createRequireScopesMiddleware(
       );
     }
 
-    await next();
+    return next();
   };
 }
 
@@ -145,7 +142,7 @@ export function createRateLimitMiddleware(engine: GatewaySecurityEngine, config:
 
     const result = await engine.checkRateLimit(bucketKey, config);
 
-    if (!result.ok) {
+    if (!result.allowed) {
       return c.json(
         createErrorResponse({
           code: 'RATE_LIMIT_EXCEEDED',
@@ -167,7 +164,7 @@ export function createRateLimitMiddleware(engine: GatewaySecurityEngine, config:
     c.res.headers.set('X-RateLimit-Remaining', result.remaining.toString());
     c.res.headers.set('X-RateLimit-Reset', result.resetEpochSeconds.toString());
 
-    await next();
+    return next();
   };
 }
 
@@ -197,7 +194,7 @@ export function createSSRFMiddleware(engine: GatewaySecurityEngine, allowLoopbac
       // Body not JSON or empty, skip SSRF check
     }
 
-    await next();
+    return next();
   };
 }
 

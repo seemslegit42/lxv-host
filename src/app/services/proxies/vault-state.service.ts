@@ -3,7 +3,7 @@
  * Reactive state management for vault operations in Angular shell
  */
 
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { ApiClientService } from './api-client.service';
 
 export interface VaultInfo {
@@ -133,7 +133,7 @@ export class VaultStateService {
 
   async loadHealth(vaultId: string): Promise<void> {
     try {
-      const response = await this.api.vaults.health(vaultId).toPromise();
+      const response = await this.api.vaults.health<VaultHealth>(vaultId).toPromise();
       if (response?.success && response.data) {
         const healthMap = new Map(this._healthReports());
         healthMap.set(vaultId, response.data);
@@ -144,7 +144,11 @@ export class VaultStateService {
     }
   }
 
-  async executeQuery(vaultId: string, sql: string, params?: readonly unknown[]): Promise<any[] | null> {
+  async executeQuery(
+    vaultId: string,
+    sql: string,
+    params?: readonly unknown[],
+  ): Promise<Record<string, unknown>[] | null> {
     try {
       const response = await this.api.vaults.query(vaultId, sql, params).toPromise();
       if (response?.success && response.data) {
@@ -182,7 +186,7 @@ export class VaultStateService {
       topK: number;
       distanceFn?: string;
     },
-  ): Promise<any[] | null> {
+  ): Promise<Record<string, unknown>[] | null> {
     try {
       const response = await this.api.vaults.searchVectors(vaultId, data).toPromise();
       if (response?.success && response.data) {
@@ -195,7 +199,7 @@ export class VaultStateService {
     }
   }
 
-  async createTable(vaultId: string, schema: any): Promise<boolean> {
+  async createTable(vaultId: string, schema: Record<string, unknown>): Promise<boolean> {
     try {
       const response = await this.api.vaults.createTable(vaultId, schema).toPromise();
       return response?.success ?? false;
@@ -205,7 +209,7 @@ export class VaultStateService {
     }
   }
 
-  async migrateVault(vaultId: string, migrations: any[]): Promise<number | null> {
+  async migrateVault(vaultId: string, migrations: Record<string, unknown>[]): Promise<number | null> {
     try {
       const response = await this.api.vaults.migrate(vaultId, migrations).toPromise();
       if (response?.success && response.data) {

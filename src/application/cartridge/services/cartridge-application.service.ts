@@ -6,12 +6,6 @@
 import type {
   CartridgeDescriptor,
   CartridgeLifecycleState,
-  ResourceQuota,
-  CartridgeProvisionResult,
-  CartridgeWakeResult,
-  CartridgeHibernationResult,
-  CartridgeTeardownResult,
-  CartridgeHealthReport,
   CartridgeSupervisor,
   CartridgeRegistry,
 } from '../../../domain/cartridge/index.js';
@@ -28,7 +22,7 @@ import type {
   CartridgeHealthResponse,
   CartridgeStateTransitionEvent,
 } from '../dtos/cartridge.dtos.js';
-import type { Result, ApplicationError, PaginatedResponse } from '../../common/dtos/base.js';
+import type { Result, ApplicationError } from '../../common/dtos/base.js';
 
 export interface CartridgeApplicationService {
   provisionCartridge(
@@ -70,12 +64,12 @@ export class CartridgeApplicationServiceImpl implements CartridgeApplicationServ
         internalOrigin: request.internalOrigin,
         remoteManifestUri: request.remoteManifestUri,
         integrityHash: request.integrityHash,
-        quota: request.quota ?? {
-          cpuCores: 1,
-          memoryMegabytes: 512,
-          buildTimeoutSeconds: 300,
-          executionTimeoutSeconds: 60,
-          inactiveThresholdSeconds: 300,
+        quota: {
+          cpuCores: request.quota?.cpuCores ?? 1,
+          memoryMegabytes: request.quota?.memoryMegabytes ?? 512,
+          buildTimeoutSeconds: request.quota?.buildTimeoutSeconds ?? 300,
+          executionTimeoutSeconds: request.quota?.executionTimeoutSeconds ?? 60,
+          inactiveThresholdSeconds: request.quota?.inactiveThresholdSeconds ?? 300,
         },
       };
 
@@ -135,7 +129,7 @@ export class CartridgeApplicationServiceImpl implements CartridgeApplicationServ
         );
       }
 
-      return { ok: true, value: result };
+      return { ok: true, value: { ...result, cutoffTimestamp } };
     } catch (error) {
       return {
         ok: false,
@@ -336,7 +330,7 @@ export class CartridgeApplicationServiceImpl implements CartridgeApplicationServ
   }
 
   private inferState(descriptor: CartridgeDescriptor): CartridgeLifecycleState {
-    return 'provisioning';
+    return descriptor.cartridgeId ? 'provisioning' : 'provisioning';
   }
 
   private sortCartridges(

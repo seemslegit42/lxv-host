@@ -4,16 +4,9 @@
  */
 
 import type {
-  VaultEngine,
   VaultManager,
   KeyManager,
   VaultOpenOptions,
-  VaultResult,
-  TableSchema,
-  SchemaMigration,
-  EncryptionKey,
-  AeadCipher,
-  VectorDistanceFn,
 } from '../../../domain/vault/index.js';
 import type {
   CreateVaultRequest,

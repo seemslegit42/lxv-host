@@ -30,7 +30,7 @@ const VALID_CATEGORIES = new Set<FeedbackCategory>([
   'praise',
 ]);
 
-const CATEGORY_KEYWORD_MAP: Array<{ category: FeedbackCategory; keywords: string[]; weight: number }> = [
+const CATEGORY_KEYWORD_MAP: { category: FeedbackCategory; keywords: string[]; weight: number }[] = [
   {
     category: 'bug_report',
     keywords: [
@@ -108,7 +108,7 @@ const CATEGORY_KEYWORD_MAP: Array<{ category: FeedbackCategory; keywords: string
   },
 ];
 
-const THEME_RULES: Array<{ theme: string; keywords: string[] }> = [
+const THEME_RULES: { theme: string; keywords: string[] }[] = [
   {
     theme: 'Navigation & Workspace Flow',
     keywords: ['navigation', 'menu', 'window', 'dock', 'launcher', 'layout', 'find'],

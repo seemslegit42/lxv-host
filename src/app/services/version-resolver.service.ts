@@ -5,11 +5,10 @@
  */
 
 import { Injectable } from '@angular/core';
-import type { 
-  RemoteEntryManifest, 
-  SharedDependencyConfig, 
+import type {
   DependencyPool,
-  VersionResolutionResult 
+  RemoteEntryManifest,
+  VersionResolutionResult,
 } from '../../domain/federation/index.js';
 
 @Injectable({ providedIn: 'root' })
@@ -51,7 +50,6 @@ export class VersionResolverService {
         conflicts[depName] = versions;
         // Default to highest version (semver)
         const sorted = versions.sort((a, b) => this.compareSemver(b, a));
-        const [poolId] = versionMap.get(sorted[0])!;
         resolved[depName] = { version: sorted[0], poolId: 'conflict' };
       }
     }

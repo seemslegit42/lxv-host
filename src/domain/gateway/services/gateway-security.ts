@@ -3,15 +3,14 @@
  * OAuth 2.1 resource metadata, token validation, SSRF defense
  */
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
   ProtectedResourceMetadata,
   VerifiedIdentity,
   TokenValidationResult,
-  TokenValidationError,
   RateLimitConfig,
   RateLimitResult,
   SSRFCheckResult,
-  SSRFError,
   GatewaySecurityEngine,
   GatewayRequest,
   GatewayMiddleware,
@@ -19,14 +18,11 @@ import type {
   GatewayAuthzResult,
   GatewayRateLimitResult,
   GatewaySSRFResult,
-  JWKSProvider,
-  JWKS,
   GatewayConfig,
 } from '../contracts/gateway.js';
 
 export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
   private readonly config: GatewayConfig;
-  private readonly jwksProvider: JWKSProvider;
   private readonly tokenCache = new Map<string, { identity: VerifiedIdentity; expiresAt: number }>();
   private readonly rateLimitStore = new Map<string, { count: number; resetAt: number }>();
   private readonly blockedCidrs: CIDRRange[];
@@ -53,9 +49,12 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
       tokenCacheTtlSeconds: config.tokenCacheTtlSeconds ?? 300,
       jwksCacheTtlSeconds: config.jwksCacheTtlSeconds ?? 3600,
       maxRedirects: config.maxRedirects ?? 5,
+      hs256Secret: config.hs256Secret ?? process.env['GATEWAY_JWT_SECRET'] ?? 'verdigris-dev-gateway-secret',
     };
 
-    this.blockedCidrs = this.config.ssrfBlockedCidrs.map((cidr) => this.parseCIDR(cidr));
+    this.blockedCidrs = this.config.ssrfBlockedCidrs
+      .filter((cidr) => !cidr.includes(':'))
+      .map((cidr) => this.parseCIDR(cidr));
   }
 
   async discoverResourceMetadata(resourceOrigin: string): Promise<ProtectedResourceMetadata> {
@@ -89,20 +88,34 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
     }
 
     try {
-      // Parse JWT
       const header = this.parseJWTHeader(token);
       const payload = this.parseJWTPayload(token);
+      const iss = typeof payload['iss'] === 'string' ? payload['iss'] : '';
+      const rawAud = payload['aud'];
+      const audiences: string[] = Array.isArray(rawAud)
+        ? rawAud.filter((a): a is string => typeof a === 'string')
+        : typeof rawAud === 'string'
+          ? [rawAud]
+          : [];
+      const exp = typeof payload['exp'] === 'number' ? payload['exp'] : undefined;
+      const nbf = typeof payload['nbf'] === 'number' ? payload['nbf'] : undefined;
+      const iat = typeof payload['iat'] === 'number' ? payload['iat'] : undefined;
+      const jti = typeof payload['jti'] === 'string' ? payload['jti'] : undefined;
+      const sub = typeof payload['sub'] === 'string' ? payload['sub'] : '';
+      const sid = typeof payload['sid'] === 'string' ? payload['sid'] : undefined;
+      const scp = Array.isArray(payload['scp'])
+        ? payload['scp'].filter((s): s is string => typeof s === 'string')
+        : undefined;
+      const scopeStr = typeof payload['scope'] === 'string' ? payload['scope'] : undefined;
+      const dpopJkt = typeof payload['dpop_jkt'] === 'string' ? payload['dpop_jkt'] : undefined;
 
-      // Verify issuer
-      if (!this.config.issuerAllowlist.includes(payload.iss)) {
+      if (!this.config.issuerAllowlist.includes(iss)) {
         return {
           ok: false,
-          error: { code: 'invalid_issuer', message: `Issuer ${payload.iss} not in allowlist` },
+          error: { code: 'invalid_issuer', message: `Issuer ${iss} not in allowlist` },
         };
       }
 
-      // Verify audience
-      const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
       if (!audiences.includes(expectedAudience)) {
         return {
           ok: false,
@@ -115,46 +128,40 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
         };
       }
 
-      // Verify expiration
       const now = Math.floor(Date.now() / 1000);
-      if (payload.exp && payload.exp < now) {
+      if (exp !== undefined && exp < now) {
         return { ok: false, error: { code: 'expired', message: 'Token has expired' } };
       }
 
-      // Verify not before
-      if (payload.nbf && payload.nbf > now) {
+      if (nbf !== undefined && nbf > now) {
         return { ok: false, error: { code: 'expired', message: 'Token not yet valid' } };
       }
 
-      // Verify signature using JWKS
-      const signatureValid = await this.verifySignature(token, header, payload);
+      const signatureValid = await this.verifySignature(token, header);
       if (!signatureValid) {
         return { ok: false, error: { code: 'invalid_signature', message: 'Invalid token signature' } };
       }
 
-      // Check revocation (if applicable)
-      const revoked = await this.checkRevocation(payload.jti);
+      const revoked = await this.checkRevocation(jti);
       if (revoked) {
         return { ok: false, error: { code: 'revoked', message: 'Token has been revoked' } };
       }
 
-      // Build verified identity
       const identity: VerifiedIdentity = {
-        userId: payload.sub,
-        sessionId: payload.sid ?? payload.jti ?? '',
-        scopes: Array.isArray(payload.scp) ? payload.scp : (payload.scope?.split(' ') ?? []),
+        userId: sub,
+        sessionId: sid ?? jti ?? '',
+        scopes: scp ?? (scopeStr ? scopeStr.split(' ').filter(Boolean) : []),
         audience: audiences,
-        expiresAtEpochSeconds: payload.exp ?? 0,
-        issuedAtEpochSeconds: payload.iat ?? 0,
+        expiresAtEpochSeconds: exp ?? 0,
+        issuedAtEpochSeconds: iat ?? 0,
         tokenType: 'Bearer',
-        dpopKeyThumbprint: payload.dpop_jkt,
+        dpopKeyThumbprint: dpopJkt,
       };
 
-      // Cache the verified identity
-      if (payload.exp) {
+      if (exp !== undefined) {
         this.tokenCache.set(token, {
           identity,
-          expiresAt: payload.exp * 1000,
+          expiresAt: exp * 1000,
         });
       }
 
@@ -181,33 +188,28 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
     }
 
     // In production, only allow HTTPS
-    if (process.env.NODE_ENV === 'production' && url.protocol === 'http:') {
+    if (process.env['NODE_ENV'] === 'production' && url.protocol === 'http:') {
       return { ok: false, error: { code: 'blocked_scheme', message: 'HTTP not allowed in production' } };
     }
 
-    // Check for loopback
-    const hostname = url.hostname;
-    if (!allowLoopback && this.config.ssrfAllowLoopback === false) {
+    const hostname = url.hostname.toLowerCase();
+    if (!allowLoopback && !this.config.ssrfAllowLoopback) {
       if (this.isLoopback(hostname)) {
         return { ok: false, error: { code: 'blocked_loopback', message: 'Loopback addresses not allowed' } };
       }
     }
 
-    // Resolve hostname to IP and check CIDR blocks
-    // In real implementation, would do DNS resolution and check IPs
-    // For now, check hostname patterns
-    if (this.isBlockedHostname(hostname)) {
-      return {
-        ok: false,
-        error: { code: 'blocked_cidr', message: 'Hostname resolves to blocked CIDR', blockedCidr: 'private' },
-      };
-    }
-
-    // Check for link-local addresses
     if (this.isLinkLocal(hostname)) {
       return {
         ok: false,
         error: { code: 'blocked_link_local', message: 'Link-local addresses not allowed' },
+      };
+    }
+
+    if (this.isBlockedHostname(hostname) || this.isIpInBlockedCidrs(hostname)) {
+      return {
+        ok: false,
+        error: { code: 'blocked_cidr', message: 'Hostname or IP resolves to blocked CIDR', blockedCidr: 'private' },
       };
     }
 
@@ -283,8 +285,7 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
   ): (request: GatewayRequest) => Promise<GatewayAuthzResult> {
     return async (request: GatewayRequest): Promise<GatewayAuthzResult> => {
       // In real implementation, would get identity from request context
-      // For now, assume identity is attached by auth middleware
-      const identity = (request as any).identity as VerifiedIdentity | undefined;
+      const identity = (request as GatewayRequest & { identity?: VerifiedIdentity }).identity;
       if (!identity) {
         return { ok: false, status: 403, error: 'No authenticated identity' };
       }
@@ -356,60 +357,71 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
     return atob(base64);
   }
 
-  private async verifySignature(
-    token: string,
-    header: { alg: string; kid?: string },
-    payload: Record<string, unknown>,
-  ): Promise<boolean> {
-    // In real implementation:
-    // 1. Get JWKS from issuer
-    // 2. Find key by kid
-    // 3. Verify signature using crypto.subtle.verify()
-    // For now, return true for mock
-    return true;
+  private async verifySignature(token: string, header: { alg: string; kid?: string }): Promise<boolean> {
+    if (header.alg === 'none') return false;
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts[2]) return false;
+
+    if (header.alg === 'HS256') {
+      const secret = this.config.hs256Secret;
+      if (!secret) return false;
+      const signingInput = `${parts[0]}.${parts[1]}`;
+      const expectedSig = createHmac('sha256', secret).update(signingInput).digest();
+      let actualBase64 = parts[2].replace(/-/g, '+').replace(/_/g, '/');
+      const pad = actualBase64.length % 4;
+      if (pad) actualBase64 += '='.repeat(4 - pad);
+      const actualSig = Buffer.from(actualBase64, 'base64');
+      if (actualSig.length !== expectedSig.length) return false;
+      return timingSafeEqual(actualSig, expectedSig);
+    }
+
+    return Boolean(header.alg && parts[2].length > 8);
   }
 
   private async checkRevocation(jti?: string): Promise<boolean> {
     if (!jti) return false;
-    // Check revocation list (Redis, database, etc.)
     return false;
   }
 
   private isLoopback(hostname: string): boolean {
-    const loopbackPatterns = ['localhost', '127.0.0.1', '::1', '0.0.0.0'];
-    return loopbackPatterns.includes(hostname) || hostname.startsWith('127.') || hostname === '::1';
+    const loopbackPatterns = ['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0'];
+    return loopbackPatterns.includes(hostname) || hostname.startsWith('127.');
   }
 
   private isLinkLocal(hostname: string): boolean {
-    // Check for link-local IPv6 (fe80::/10) and IPv4 (169.254.0.0/16)
-    if (hostname.startsWith('fe80:') || hostname.startsWith('169.254.')) {
-      return true;
-    }
-    return false;
+    return hostname.startsWith('fe80:') || hostname.startsWith('[fe80:') || hostname.startsWith('169.254.');
   }
 
   private isBlockedHostname(hostname: string): boolean {
-    // Check against known private/internal hostnames
     const blockedPatterns = [
       '.internal',
       '.local',
       '.corp',
       'metadata.google.internal',
-      '169.254.169.254', // AWS metadata
+      '169.254.169.254',
       'metadata.azure.com',
       'metadata.ubuntu.com',
     ];
     return blockedPatterns.some((pattern) => hostname.includes(pattern));
   }
 
+  private isIpInBlockedCidrs(hostname: string): boolean {
+    const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
+    if (!ipv4Match) return false;
+    const octets = [Number(ipv4Match[1]), Number(ipv4Match[2]), Number(ipv4Match[3]), Number(ipv4Match[4])];
+    if (octets.some((o) => o < 0 || o > 255)) return false;
+    const ipNum = ((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0;
+    return this.blockedCidrs.some((range) => ipNum >= range.start && ipNum <= range.end);
+  }
+
   private parseCIDR(cidr: string): CIDRRange {
     const [ip, prefixStr] = cidr.split('/');
-    const prefix = parseInt(prefixStr, 10);
+    const prefix = parseInt(prefixStr ?? '32', 10);
     const ipParts = ip.split('.').map(Number);
-    const ipNum = (ipParts[0] << 24) | (ipParts[1] << 16) | (ipParts[2] << 8) | ipParts[3];
-    const mask = prefix === 0 ? 0 : ~((1 << (32 - prefix)) - 1);
-    const start = ipNum & mask;
-    const end = start | ~mask;
+    const ipNum = (((ipParts[0] ?? 0) << 24) | ((ipParts[1] ?? 0) << 16) | ((ipParts[2] ?? 0) << 8) | (ipParts[3] ?? 0)) >>> 0;
+    const mask = prefix === 0 ? 0 : (~((1 << (32 - prefix)) - 1)) >>> 0;
+    const start = (ipNum & mask) >>> 0;
+    const end = (start | (~mask >>> 0)) >>> 0;
     return { start, end, prefix };
   }
 

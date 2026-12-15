@@ -58,7 +58,7 @@ export type SchemaMigration = Readonly<{
   readonly checksum: string;
 }>;
 
-export type VaultEngine = {
+export interface VaultEngine {
   open(options: VaultOpenOptions): Promise<VaultResult<void>>;
   executeTransaction(
     statements: readonly { readonly sql: string; readonly params?: readonly unknown[] }[],
@@ -78,14 +78,14 @@ export type VaultEngine = {
   getCurrentSchemaVersion(): Promise<VaultResult<number>>;
   checkpointWal(): Promise<VaultResult<void>>;
   close(): Promise<void>;
-};
+}
 
-export type VaultManager = {
+export interface VaultManager {
   createVault(vaultId: string, options: VaultOpenOptions): Promise<VaultEngine>;
   getVault(vaultId: string): VaultEngine | undefined;
   deleteVault(vaultId: string): Promise<void>;
   listVaults(): readonly string[];
-};
+}
 
 export type EncryptionKey = Readonly<{
   readonly keyId: string;
@@ -95,9 +95,9 @@ export type EncryptionKey = Readonly<{
   readonly rotatedAt?: number;
 }>;
 
-export type KeyManager = {
-  generateKey(cipher: AeadCipher): EncryptionKey;
+export interface KeyManager {
+  generateKey(cipher: AeadCipher): EncryptionKey | Promise<EncryptionKey>;
   rotateKey(vaultId: string, newKey: EncryptionKey): Promise<void>;
   getKey(vaultId: string): EncryptionKey | undefined;
   revokeKey(vaultId: string): Promise<void>;
-};
+}

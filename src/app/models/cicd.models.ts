@@ -53,10 +53,7 @@ export interface StagingTargetStatus {
 }
 
 export type UatBusinessArea =
-  | 'Project Collaboration'
-  | 'Document Workspace'
-  | 'Billing & Usage'
-  | 'Security & Access';
+  'Project Collaboration' | 'Document Workspace' | 'Billing & Usage' | 'Security & Access';
 
 export type UatScenarioStatus = 'pending' | 'approved' | 'changes_requested' | 'blocked';
 

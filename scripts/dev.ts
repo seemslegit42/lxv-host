@@ -1,24 +1,23 @@
 #!/usr/bin/env bun
 /**
  * Full-stack local runner. `bun run dev` / `bun run start` spawn:
- *   Go API  (8080) + Hono gateway (4201) + Angular (3000, next free if taken)
- * `bun run serve:ssr:app` (after `bun run build`) uses dist/ instead of ng serve.
- *
- * Go and Hono both read PORT; this script gives each its own value.
+ *   Go API (when `go` toolchain or `bin/gateway-server` is available)
+ *   + Hono Appwrite SDK Gateway (4201)
+ *   + Angular Shell + SSR (3000, next free if taken)
+ * `bun run serve:ssr:app` (after `bun run build`) serves dist/ instead of ng serve.
  */
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
 import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..');
 const SSR_MODE = process.argv.includes('--ssr');
 
-const GO_PORT = Number(process.env['GO_PORT'] || 8080);
+const PREFERRED_GO_PORT = Number(process.env['GO_PORT'] || 8080);
 const HONO_PORT = Number(process.env['HONO_PORT'] || 4201);
 const WEB_PORT_PREFERRED = Number(process.env['PORT'] || 3000);
 
-const GO_URL = `http://127.0.0.1:${GO_PORT}`;
 const HONO_URL = `http://127.0.0.1:${HONO_PORT}`;
 
 type Child = ReturnType<typeof spawn>;
@@ -29,14 +28,26 @@ function log(msg: string): void {
   console.log(`[dev] ${msg}`);
 }
 
-async function jsonGet(url: string): Promise<{ ok: boolean; body: string }> {
+async function jsonGet(url: string): Promise<{ ok: boolean; body: string; contentType: string }> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(800) });
     const body = await res.text();
-    return { ok: res.ok, body };
+    return {
+      ok: res.ok,
+      body,
+      contentType: res.headers.get('content-type') || '',
+    };
   } catch {
-    return { ok: false, body: '' };
+    return { ok: false, body: '', contentType: '' };
   }
+}
+
+function isGoHealthResponse(res: { ok: boolean; body: string; contentType: string }): boolean {
+  if (!res.ok) return false;
+  if (!res.contentType.includes('application/json') && !res.body.trim().startsWith('{')) {
+    return false;
+  }
+  return res.body.includes('healthy') || res.body.includes('go');
 }
 
 function isPortFree(port: number): Promise<boolean> {
@@ -50,10 +61,17 @@ function isPortFree(port: number): Promise<boolean> {
   });
 }
 
+async function pickFreePort(candidates: number[]): Promise<number | null> {
+  for (const port of candidates) {
+    if (await isPortFree(port)) return port;
+  }
+  return null;
+}
+
 async function pickWebPort(preferred: number): Promise<number> {
   const candidates = [preferred, 4200, 4000, 5173, 3010];
   for (const port of candidates) {
-    if (port === GO_PORT || port === HONO_PORT) continue;
+    if (port === HONO_PORT) continue;
     const { ok, body } = await jsonGet(`http://127.0.0.1:${port}/`);
     if (ok && (body.includes('Λ Ξ V O S') || body.includes('app-root'))) {
       return port;
@@ -68,13 +86,13 @@ async function pickWebPort(preferred: number): Promise<number> {
 async function waitFor(
   label: string,
   url: string,
-  check: (body: string, ok: boolean) => boolean,
+  check: (res: { ok: boolean; body: string; contentType: string }) => boolean,
   ms: number,
 ): Promise<void> {
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
-    const { ok, body } = await jsonGet(url);
-    if (check(body, ok)) return;
+    const res = await jsonGet(url);
+    if (check(res)) return;
     await Bun.sleep(400);
   }
   throw new Error(`${label} did not become ready at ${url} within ${ms}ms`);
@@ -116,22 +134,42 @@ function shutdown(code = 0): void {
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
-async function ensureGo(): Promise<void> {
-  const health = await jsonGet(`${GO_URL}/health`);
-  if (health.ok && health.body.includes('healthy')) {
-    log(`go    ${GO_URL}/health  (already running)`);
-    return;
+async function ensureGo(): Promise<string> {
+  const preferredUrl = `http://127.0.0.1:${PREFERRED_GO_PORT}`;
+  const existingHealth = await jsonGet(`${preferredUrl}/health`);
+  if (isGoHealthResponse(existingHealth)) {
+    log(`go    ${preferredUrl}/health  (already running)`);
+    return preferredUrl;
   }
-  if (!(await isPortFree(GO_PORT))) {
-    throw new Error(`:${GO_PORT} is occupied by something that is not the Go API. Free it or set GO_PORT.`);
+
+  const compiledBinary = join(ROOT, 'bin', 'gateway-server');
+  const goBin = Bun.which('go');
+
+  if (!existsSync(compiledBinary) && !goBin) {
+    log('go    toolchain/binary absent; Hono Appwrite SDK gateway handles all API routes');
+    return '';
   }
-  const goDir = join(ROOT, 'go');
-  spawnLogged('go   ', 'go', ['run', './cmd/server'], { ...process.env, PORT: String(GO_PORT) }, goDir);
-  await waitFor('go', `${GO_URL}/health`, (body, ok) => ok && body.includes('healthy'), 20_000);
-  log(`go    ${GO_URL}/health`);
+
+  const goPort = await pickFreePort([PREFERRED_GO_PORT, 8081, 8082, 8090]);
+  if (!goPort) {
+    log('go    no free Go port found; falling back to Hono Appwrite SDK gateway');
+    return '';
+  }
+
+  const activeGoUrl = `http://127.0.0.1:${goPort}`;
+  if (existsSync(compiledBinary)) {
+    spawnLogged('go   ', compiledBinary, [], { ...process.env, PORT: String(goPort) }, ROOT);
+  } else {
+    const goDir = join(ROOT, 'go');
+    spawnLogged('go   ', 'go', ['run', './cmd/server'], { ...process.env, PORT: String(goPort) }, goDir);
+  }
+
+  await waitFor('go', `${activeGoUrl}/health`, isGoHealthResponse, 20_000);
+  log(`go    ${activeGoUrl}/health`);
+  return activeGoUrl;
 }
 
-async function ensureHono(): Promise<void> {
+async function ensureHono(goUrl: string): Promise<void> {
   const health = await jsonGet(`${HONO_URL}/api/health`);
   if (health.ok && health.body.includes('verdigris-webos-ssr')) {
     log(`hono  ${HONO_URL}/api/health  (already running)`);
@@ -143,18 +181,18 @@ async function ensureHono(): Promise<void> {
   spawnLogged('hono ', 'bun', ['run', 'src/server.hono.ts'], {
     ...process.env,
     PORT: String(HONO_PORT),
-    GO_BACKEND_URL: GO_URL,
+    GO_BACKEND_URL: goUrl,
   });
   await waitFor(
     'hono',
     `${HONO_URL}/api/health`,
-    (body, ok) => ok && body.includes('verdigris-webos-ssr'),
+    ({ ok, body }) => ok && body.includes('verdigris-webos-ssr'),
     20_000,
   );
   log(`hono  ${HONO_URL}/api/health`);
 }
 
-async function ensureWeb(webPort: number): Promise<void> {
+async function ensureWeb(webPort: number, goUrl: string): Promise<void> {
   const origin = `http://127.0.0.1:${webPort}`;
   const page = await jsonGet(`${origin}/`);
   if (page.ok && (page.body.includes('Λ Ξ V O S') || page.body.includes('app-root'))) {
@@ -165,7 +203,7 @@ async function ensureWeb(webPort: number): Promise<void> {
   const env = {
     ...process.env,
     PORT: String(webPort),
-    GO_BACKEND_URL: GO_URL,
+    GO_BACKEND_URL: goUrl,
     HONO_GATEWAY_URL: HONO_URL,
   };
 
@@ -187,20 +225,22 @@ async function ensureWeb(webPort: number): Promise<void> {
   await waitFor(
     'web',
     `${origin}/`,
-    (body, ok) => ok && (body.includes('Λ Ξ V O S') || body.includes('app-root') || body.includes('<html')),
+    ({ ok, body }) => ok && (body.includes('Λ Ξ V O S') || body.includes('app-root') || body.includes('<html')),
     120_000,
   );
   log(`web   ${origin}/`);
 }
 
 const webPort = await pickWebPort(WEB_PORT_PREFERRED);
-await ensureGo();
-await ensureHono();
-await ensureWeb(webPort);
+const activeGoUrl = await ensureGo();
+await ensureHono(activeGoUrl);
+await ensureWeb(webPort, activeGoUrl);
 
 const ready = `http://127.0.0.1:${webPort}/`;
 log(`ready ${ready}`);
-log(`      API ${GO_URL}/health  gateway ${HONO_URL}/api/health`);
+log(
+  `      gateway ${HONO_URL}/api/health${activeGoUrl ? `  go ${activeGoUrl}/health` : '  (Appwrite TS fallback active)'}`,
+);
 
 if (spawned.length === 0) {
   await new Promise<void>((resolve) => {

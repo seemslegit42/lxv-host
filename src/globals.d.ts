@@ -1,7 +1,12 @@
 // Global declarations for Verdigris WebOS & Native Federation
-declare const process: {
-  env: {
-    NODE_ENV?: string;
-    [key: string]: string | undefined;
-  };
-};
+export {};
+
+declare global {
+  interface Window {
+    __NF_REGISTRY__?: unknown;
+    __NF_REGISTRY_READONLY__?: {
+      remotes: readonly unknown[];
+      subscriptionCount: number;
+    };
+  }
+}

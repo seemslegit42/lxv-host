@@ -3,7 +3,6 @@
  * Data Transfer Objects for federation orchestration API
  */
 
-import type { Result, ApplicationError, PaginatedResponse, ApiResponse } from '../../common/dtos/base.js';
 import type {
   RemoteEntryManifest,
   SharedDependencyConfig,

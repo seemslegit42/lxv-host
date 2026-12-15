@@ -4,7 +4,7 @@
  * Per Native Federation v4 Event Registry specification
  */
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 export type NFEventType = string;
 
@@ -46,7 +46,10 @@ export class NFEventRegistryService implements NFEventRegistry {
   private readonly remotes = new Map<string, NFRemoteRegistration>();
   private readonly subscriptions = new Map<string, Map<NFEventType, Set<NFEventCallback>>>();
   private readonly eventListeners = new Set<(event: NFRegistryEvent) => void>();
-  private readonly initializationPromises = new Map<string, Promise<void>>();
+  private readonly initializationPromises = new Map<
+    string,
+    { promise: Promise<void>; resolve: () => void }
+  >();
   private readonly registryKey = '__NF_REGISTRY__';
 
   constructor() {
@@ -69,17 +72,15 @@ export class NFEventRegistryService implements NFEventRegistry {
         onEvent: this.onEvent.bind(this),
       };
 
-      // Expose on window
       (window as unknown as Record<string, unknown>)[this.registryKey] = globalRegistry;
 
-      // Also expose a read-only view for debugging
       Object.defineProperty(window, '__NF_REGISTRY_READONLY__', {
         get: () => ({
           remotes: this.listRemotes(),
           subscriptionCount: this.getTotalSubscriptionCount(),
         }),
         enumerable: true,
-        configurable: false,
+        configurable: true,
       });
     }
   }
@@ -109,15 +110,8 @@ export class NFEventRegistryService implements NFEventRegistry {
     }
     this.subscriptions.set(name, channelMap);
 
-    // Store registration
     this.remotes.set(name, { name, eventChannels, exposedModules });
-
-    // Resolve any pending initialization promises
-    const initPromise = this.initializationPromises.get(name);
-    if (initPromise) {
-      // The promise will be resolved when the component initializes
-    }
-
+    this.resolveInitialization(name);
     this.emit({ type: 'remote:registered', remote: { name, eventChannels, exposedModules } });
   }
 
@@ -245,10 +239,10 @@ export class NFEventRegistryService implements NFEventRegistry {
       return;
     }
 
-    const initPromise = this.initializationPromises.get(remoteName);
-    if (initPromise) {
+    const initEntry = this.initializationPromises.get(remoteName);
+    if (initEntry) {
       await Promise.race([
-        initPromise,
+        initEntry.promise,
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error(`Timeout waiting for remote ${remoteName}`)), timeoutMs)
         ),
@@ -298,25 +292,25 @@ export class NFEventRegistryService implements NFEventRegistry {
    * Get or create initialization promise for a remote
    */
   getInitializationPromise(remoteName: string): Promise<void> {
-    let promise = this.initializationPromises.get(remoteName);
-    if (!promise) {
-      let resolve: (value: void | PromiseLike<void>) => void;
-      promise = new Promise<void>((resolve) => {
-        // Store resolve function to be called when remote is ready
-        (promise as { resolve: typeof resolve }).resolve = resolve;
+    let entry = this.initializationPromises.get(remoteName);
+    if (!entry) {
+      let resolveFn!: () => void;
+      const promise = new Promise<void>((resolve) => {
+        resolveFn = resolve;
       });
-      this.initializationPromises.set(remoteName, promise!);
+      entry = { promise, resolve: resolveFn };
+      this.initializationPromises.set(remoteName, entry);
     }
-    return promise!;
+    return entry.promise;
   }
 
   /**
    * Resolve initialization promise for a remote
    */
   resolveInitialization(remoteName: string): void {
-    const promise = this.initializationPromises.get(remoteName);
-    if (promise && 'resolve' in promise) {
-      (promise as { resolve: () => void }).resolve();
+    const entry = this.initializationPromises.get(remoteName);
+    if (entry) {
+      entry.resolve();
     }
     this.initializationPromises.delete(remoteName);
   }
@@ -345,12 +339,5 @@ export class NFEventRegistryService implements NFEventRegistry {
     if (!channels) return 0;
     const callbacks = channels.get(eventType);
     return callbacks?.size ?? 0;
-  }
-}
-
-// Add resolve method to Promise for internal use
-declare global {
-  interface Promise<T> {
-    resolve?: (value: T | PromiseLike<T>) => void;
   }
 }

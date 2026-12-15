@@ -9,6 +9,7 @@ import {
   SdkCodeConfig,
   SdkExecutionResult,
 } from '../../../services/appwrite-database.service';
+import { AppwriteClientSdkService } from '../../../services/appwrite-client-sdk.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
 import { NotificationService } from '../../../services/notification.service';
 
@@ -887,6 +888,50 @@ import { NotificationService } from '../../../services/notification.service';
                 </button>
               </div>
             }
+
+            <!-- Appwrite Client SDK & TablesDB Live Provisioning / Realtime Mesh -->
+            <div class="bg-black/30 border border-white/10 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2 text-xs">
+                  <span
+                    class="w-2 h-2 rounded-full"
+                    [class.bg-[#3EB991]]="clientSdk.realtimeConnected()"
+                    [class.bg-[#8C94A8]]="!clientSdk.realtimeConnected()"></span>
+                  <span class="font-display font-semibold text-white">Appwrite Web SDK &amp; Realtime Channel</span>
+                  <span class="text-[10px] font-mono text-[#8C94A8]">
+                    {{ clientSdk.realtimeConnected() ? 'Channel Subscribed' : 'Standby' }}
+                  </span>
+                </div>
+                <div class="flex items-center space-x-2 text-xs">
+                  <button
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg bg-[#20B2AA]/20 hover:bg-[#20B2AA]/30 text-[#20B2AA] border border-[#20B2AA]/30 font-mono transition-colors"
+                    (click)="provisionTablesDbAction()"
+                    [disabled]="liveLoading()">
+                    Provision TablesDB
+                  </button>
+                  <button
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white border border-white/10 font-mono transition-colors"
+                    (click)="toggleRealtimeConnection()">
+                    {{ clientSdk.realtimeConnected() ? 'Disconnect Realtime' : 'Connect Realtime' }}
+                  </button>
+                </div>
+              </div>
+              @if (clientSdk.lastProvisionResult(); as provMsg) {
+                <div class="text-[11px] font-mono text-[#3EB991]">{{ provMsg }}</div>
+              }
+              @if (clientSdk.realtimeEvents().length > 0) {
+                <div class="space-y-1 max-h-24 overflow-y-auto pt-1 border-t border-white/5 text-[10px] font-mono">
+                  @for (ev of clientSdk.realtimeEvents(); track ev.id) {
+                    <div class="flex items-center justify-between text-[#8C94A8]">
+                      <span class="text-[#20B2AA]">{{ ev.events[0] }}</span>
+                      <span class="truncate max-w-md">{{ ev.payloadSummary }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
           </div>
 
           <!-- Section 1: Projects Data Repository (Ownership & Immutability Enforcement) -->
@@ -1471,6 +1516,7 @@ export class AppwriteDatabasesComponent implements OnInit {
   @Input({ required: true }) pid!: string;
 
   protected dbService = inject(AppwriteDatabaseService);
+  protected clientSdk = inject(AppwriteClientSdkService);
   protected authRbac = inject(AuthRbacService);
   protected notificationService = inject(NotificationService);
 
@@ -1901,6 +1947,30 @@ export class AppwriteDatabasesComponent implements OnInit {
     await this.loadLiveBackendData();
   }
 
+  public async provisionTablesDbAction(): Promise<void> {
+    this.liveLoading.set(true);
+    try {
+      const res = await this.clientSdk.provisionSchemaViaGateway();
+      this.liveActionStatus.set(`Provisioned ${res.tables.join(', ')} (${res.mode})`);
+      this.playChime(760, 0.12, 'sine');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Provisioning failed';
+      this.liveActionStatus.set(`Error: ${msg}`);
+    } finally {
+      this.liveLoading.set(false);
+    }
+  }
+
+  public async toggleRealtimeConnection(): Promise<void> {
+    if (this.clientSdk.realtimeConnected()) {
+      await this.clientSdk.disconnectRealtime();
+      this.liveActionStatus.set('Appwrite Realtime subscription closed.');
+    } else {
+      await this.clientSdk.connectRealtime();
+      this.liveActionStatus.set('Subscribed to Appwrite TablesDB Realtime channels.');
+    }
+  }
+
   public async createLiveProjectAction(): Promise<void> {
     const name = this.newProjName().trim();
     if (!name) return;
@@ -1911,6 +1981,7 @@ export class AppwriteDatabasesComponent implements OnInit {
         this.newProjDesc().trim() || undefined,
         this.newProjTeam(),
       );
+      this.clientSdk.recordLocalEvent('tablesdb.projects.rows.create', `${name} (${this.newProjTeam()})`);
       this.newProjName.set('');
       this.newProjDesc.set('');
       this.liveActionStatus.set(`Created project "${name}" in team ${this.newProjTeam()}`);
@@ -1928,6 +1999,7 @@ export class AppwriteDatabasesComponent implements OnInit {
     this.liveLoading.set(true);
     try {
       await this.dbService.deleteLiveProject(id);
+      this.clientSdk.recordLocalEvent('tablesdb.projects.rows.delete', id);
       this.liveActionStatus.set(`Deleted project ${id}`);
       await this.loadLiveBackendData();
       this.playChime(420, 0.1, 'sawtooth');
@@ -1969,6 +2041,7 @@ export class AppwriteDatabasesComponent implements OnInit {
     this.liveLoading.set(true);
     try {
       await this.dbService.createLiveItem(title, this.newItemTeam());
+      this.clientSdk.recordLocalEvent('tablesdb.items.rows.create', `${title} (${this.newItemTeam()})`);
       this.newItemTitle.set('');
       this.liveActionStatus.set(`Created item "${title}"`);
       await this.loadLiveBackendData();
@@ -1985,6 +2058,7 @@ export class AppwriteDatabasesComponent implements OnInit {
     this.liveLoading.set(true);
     try {
       await this.dbService.deleteLiveItem(id);
+      this.clientSdk.recordLocalEvent('tablesdb.items.rows.delete', id);
       this.liveActionStatus.set(`Deleted item ${id}`);
       await this.loadLiveBackendData();
       this.playChime(420, 0.1, 'sawtooth');

@@ -146,4 +146,59 @@ describe('Integration: Express/Bun HTTP API Contract', () => {
     expect(downloaded.fileName).toBe('uat-notes.txt');
     expect(downloaded.dataUrl).toContain('data:text/plain;base64,');
   });
+
+  it('Appwrite SDK, SSR auth cookies, teams, Clean DDD /api/v1 gateway, and SPA fallback work end-to-end', async () => {
+    const gatewayHealthRes = await fetch(`${baseUrl}/health`);
+    expect(gatewayHealthRes.status).toBe(200);
+    const gatewayHealth = (await gatewayHealthRes.json()) as { status: string; engine: string };
+    expect(gatewayHealth.status).toBe('healthy');
+    expect(gatewayHealth.engine).toContain('node-appwrite');
+
+    const consoleInfoRes = await fetch(`${baseUrl}/api/console/info`);
+    expect(consoleInfoRes.status).toBe(200);
+    const consoleInfo = (await consoleInfoRes.json()) as {
+      sdkPackages: { server: string; client: string };
+    };
+    expect(consoleInfo.sdkPackages).toEqual({ server: 'node-appwrite', client: 'appwrite' });
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'bmanmarlow@gmail.com', password: 'demo-password' }),
+    });
+    expect(loginRes.status).toBe(200);
+    const setCookie = loginRes.headers.get('set-cookie') ?? '';
+    expect(setCookie).toContain('a_session_');
+    expect(setCookie).toContain('HttpOnly');
+    expect(setCookie).toContain('SameSite=Strict');
+
+    const cookiePair = setCookie.split(';')[0];
+    const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: cookiePair },
+    });
+    expect(meRes.status).toBe(200);
+    const meBody = (await meRes.json()) as { user: { userId: string; authMethod: string } };
+    expect(meBody.user.userId).toBe('usr_operator_7842');
+    expect(meBody.user.authMethod).toBe('session_cookie');
+
+    const teamsRes = await fetch(`${baseUrl}/api/teams`, {
+      headers: { Cookie: cookiePair },
+    });
+    expect(teamsRes.status).toBe(200);
+    const teamsBody = (await teamsRes.json()) as { teams: Array<{ $id: string }> };
+    expect(teamsBody.teams.length).toBeGreaterThanOrEqual(1);
+
+    const v1HealthRes = await fetch(`${baseUrl}/api/v1/health`);
+    expect(v1HealthRes.status).toBe(200);
+
+    const unauthCartridgesRes = await fetch(`${baseUrl}/api/v1/cartridges`);
+    expect(unauthCartridgesRes.status).toBe(401);
+    expect(unauthCartridgesRes.headers.get('www-authenticate')).toContain('Bearer');
+
+    const rootRes = await fetch(`${baseUrl}/`);
+    expect(rootRes.status).toBe(200);
+    const html = await rootRes.text();
+    expect(html.toLowerCase()).toContain('<app-root>');
+    expect(html).not.toContain('Cannot GET /');
+  });
 });

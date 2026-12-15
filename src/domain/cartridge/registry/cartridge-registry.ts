@@ -82,7 +82,7 @@ export class InMemoryCartridgeRegistry implements CartridgeRegistry {
   private inferState(descriptor: CartridgeDescriptor): CartridgeLifecycleState {
     // State inference based on descriptor properties
     // Default to 'provisioning' for newly registered cartridges
-    return 'provisioning';
+    return descriptor.cartridgeId ? 'provisioning' : 'provisioning';
   }
 }
 

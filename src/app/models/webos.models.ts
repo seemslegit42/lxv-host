@@ -141,6 +141,9 @@ export interface RemoteDefinition {
   lastChecked?: number;
   icon?: string;
   remoteEntryUrl?: string;
+  integrityDigest?: string;
+  sharedDependencies?: Record<string, { version: string; singleton: boolean; poolId?: string }>;
+  exposedModules?: Record<string, string>;
 }
 
 export interface AppManifest {

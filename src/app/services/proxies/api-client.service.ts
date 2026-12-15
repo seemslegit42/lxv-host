@@ -120,46 +120,56 @@ export class ApiClientService {
 
   // Cartridge API
   cartridges = {
-    list: (params?: {
+    list: <T = Record<string, unknown>>(params?: {
       state?: string;
       page?: number;
       pageSize?: number;
       sortBy?: string;
       sortOrder?: 'asc' | 'desc';
-    }) => this.get<PaginatedResponse<any>>('/cartridges', params as Record<string, string>),
+    }) => this.get<PaginatedResponse<T>>('/cartridges', params as Record<string, string>),
 
-    get: (cartridgeId: string) => this.get<any>(`/cartridges/${cartridgeId}`),
+    get: <T = Record<string, unknown>>(cartridgeId: string) => this.get<T>(`/cartridges/${cartridgeId}`),
 
-    provision: (data: any) => this.post<any>('/cartridges', data),
+    provision: <T = { cartridgeId: string }>(data: unknown) => this.post<T>('/cartridges', data),
 
-    update: (cartridgeId: string, data: any) => this.patch<any>(`/cartridges/${cartridgeId}`, data),
+    update: <T = Record<string, unknown>>(cartridgeId: string, data: unknown) =>
+      this.patch<T>(`/cartridges/${cartridgeId}`, data),
 
-    wake: (cartridgeId: string) => this.post<any>(`/cartridges/${cartridgeId}/wake`, {}),
+    wake: <T = Record<string, unknown>>(cartridgeId: string) =>
+      this.post<T>(`/cartridges/${cartridgeId}/wake`, {}),
 
-    hibernate: (cutoffTimestamp: number) => this.post<any>('/cartridges/hibernate', { cutoffTimestamp }),
+    hibernate: <T = { hibernatedCartridgeIds: string[] }>(cutoffTimestamp: number) =>
+      this.post<T>('/cartridges/hibernate', { cutoffTimestamp }),
 
-    teardown: (cartridgeId: string) => this.delete<any>(`/cartridges/${cartridgeId}`),
+    teardown: <T = Record<string, unknown>>(cartridgeId: string) => this.delete<T>(`/cartridges/${cartridgeId}`),
 
-    health: (cartridgeId: string) => this.get<any>(`/cartridges/${cartridgeId}/health`),
+    health: <T = Record<string, unknown>>(cartridgeId: string) =>
+      this.get<T>(`/cartridges/${cartridgeId}/health`),
   };
 
   // Vault API
   vaults = {
     list: () => this.get<readonly string[]>('/vaults'),
 
-    create: (data: any) => this.post<any>('/vaults', data),
+    create: <T = Record<string, unknown>>(data: unknown) => this.post<T>('/vaults', data),
 
-    open: (vaultId: string, data: any) => this.post<any>(`/vaults/${vaultId}/open`, data),
+    open: <T = Record<string, unknown>>(vaultId: string, data: unknown) =>
+      this.post<T>(`/vaults/${vaultId}/open`, data),
 
-    close: (vaultId: string) => this.post<any>(`/vaults/${vaultId}/close`, {}),
+    close: <T = Record<string, unknown>>(vaultId: string) => this.post<T>(`/vaults/${vaultId}/close`, {}),
 
-    transaction: (vaultId: string, statements: readonly { sql: string; params?: readonly unknown[] }[]) =>
-      this.post<any>(`/vaults/${vaultId}/transaction`, { statements }),
+    transaction: <T = { affectedRows: number }>(
+      vaultId: string,
+      statements: readonly { sql: string; params?: readonly unknown[] }[],
+    ) => this.post<T>(`/vaults/${vaultId}/transaction`, { statements }),
 
-    query: (vaultId: string, sql: string, params?: readonly unknown[]) =>
-      this.post<any>(`/vaults/${vaultId}/query`, { sql, params }),
+    query: <T = { data: Record<string, unknown>[] }>(
+      vaultId: string,
+      sql: string,
+      params?: readonly unknown[],
+    ) => this.post<T>(`/vaults/${vaultId}/query`, { sql, params }),
 
-    searchVectors: (
+    searchVectors: <T = { results: Record<string, unknown>[] }>(
       vaultId: string,
       data: {
         table: string;
@@ -168,52 +178,65 @@ export class ApiClientService {
         topK: number;
         distanceFn?: string;
       },
-    ) => this.post<any>(`/vaults/${vaultId}/vectors/search`, data),
+    ) => this.post<T>(`/vaults/${vaultId}/vectors/search`, data),
 
-    createTable: (vaultId: string, schema: any) => this.post<any>(`/vaults/${vaultId}/tables`, { schema }),
+    createTable: <T = Record<string, unknown>>(vaultId: string, schema: unknown) =>
+      this.post<T>(`/vaults/${vaultId}/tables`, { schema }),
 
-    migrate: (vaultId: string, migrations: readonly any[]) =>
-      this.post<any>(`/vaults/${vaultId}/migrate`, { migrations }),
+    migrate: <T = number>(vaultId: string, migrations: readonly unknown[]) =>
+      this.post<T>(`/vaults/${vaultId}/migrate`, { migrations }),
 
-    health: (vaultId: string) => this.get<any>(`/vaults/${vaultId}/health`),
+    health: <T = Record<string, unknown>>(vaultId: string) => this.get<T>(`/vaults/${vaultId}/health`),
   };
 
   // Federation API
   federation = {
-    registerRemote: (data: any) => this.post<any>('/federation/remotes', data),
+    registerRemote: <T = Record<string, unknown>>(data: unknown) => this.post<T>('/federation/remotes', data),
 
-    unregisterRemote: (remoteName: string) => this.delete<any>(`/federation/remotes/${remoteName}`),
+    unregisterRemote: <T = Record<string, unknown>>(remoteName: string) =>
+      this.delete<T>(`/federation/remotes/${remoteName}`),
 
-    getImportMap: () => this.get<any>('/federation/import-map'),
+    getImportMap: <T = Record<string, unknown>>() => this.get<T>('/federation/import-map'),
 
-    loadModule: (remoteName: string, exposedKey: string) =>
-      this.post<any>('/federation/modules/load', { remoteName, exposedKey }),
+    loadModule: <T = { module: unknown }>(remoteName: string, exposedKey: string) =>
+      this.post<T>('/federation/modules/load', { remoteName, exposedKey }),
 
-    unmountRemote: (remoteName: string) => this.post<any>(`/federation/remotes/${remoteName}/unmount`, {}),
+    unmountRemote: <T = Record<string, unknown>>(remoteName: string) =>
+      this.post<T>(`/federation/remotes/${remoteName}/unmount`, {}),
 
-    getMountState: (remoteName: string) => this.get<any>(`/federation/remotes/${remoteName}/state`),
+    getMountState: <T = Record<string, unknown>>(remoteName: string) =>
+      this.get<T>(`/federation/remotes/${remoteName}/state`),
 
-    resolveVersions: () => this.get<any>('/federation/versions/resolve'),
+    resolveVersions: <T = Record<string, unknown>>() => this.get<T>('/federation/versions/resolve'),
   };
 
   // Gateway Security API
   gateway = {
-    validateToken: (token: string, expectedAudience: string) =>
-      this.post<any>('/gateway/token/validate', { token, expectedAudience }),
+    validateToken: <
+      T = { ok: boolean; value?: Record<string, unknown>; error?: { code: string; message: string } },
+    >(
+      token: string,
+      expectedAudience: string,
+    ) => this.post<T>('/gateway/token/validate', { token, expectedAudience }),
 
-    getMetadata: (origin: string) => this.get<any>('/gateway/metadata', { origin }),
+    getMetadata: <T = Record<string, unknown>>(origin: string) =>
+      this.get<T>('/gateway/metadata', { origin }),
 
-    checkRateLimit: (bucketKey: string, config?: any) =>
-      this.post<any>('/gateway/rate-limit/check', { bucketKey, config }),
+    checkRateLimit: <T = Record<string, unknown>>(bucketKey: string, config?: unknown) =>
+      this.post<T>('/gateway/rate-limit/check', { bucketKey, config }),
 
-    validateUrl: (targetUrl: string, allowLoopback?: boolean) =>
-      this.post<any>('/gateway/ssrf/validate', { targetUrl, allowLoopback }),
+    validateUrl: <
+      T = { ok: boolean; sanitizedUrl?: string; error?: { code: string; message: string } },
+    >(
+      targetUrl: string,
+      allowLoopback?: boolean,
+    ) => this.post<T>('/gateway/ssrf/validate', { targetUrl, allowLoopback }),
 
-    getConfig: () => this.get<any>('/gateway/config'),
+    getConfig: <T = Record<string, unknown>>() => this.get<T>('/gateway/config'),
 
-    updateConfig: (config: any) => this.patch<any>('/gateway/config', config),
+    updateConfig: <T = Record<string, unknown>>(config: unknown) => this.patch<T>('/gateway/config', config),
 
-    getJWKS: () => this.get<any>('/gateway/jwks'),
+    getJWKS: <T = Record<string, unknown>>() => this.get<T>('/gateway/jwks'),
   };
 
   // Utility methods

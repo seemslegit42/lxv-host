@@ -3,17 +3,10 @@
  * Data Transfer Objects for vault operations API
  */
 
-import type { Result, ApplicationError, PaginatedResponse, ApiResponse } from '../../common/dtos/base.js';
 import type {
   AeadCipher,
-  VaultOpenOptions,
-  VaultResult,
-  VectorEncoding,
   VectorDistanceFn,
-  VectorColumnDef,
   TableSchema,
-  ColumnDef,
-  IndexDef,
   SchemaMigration,
   EncryptionKey,
 } from '../../../domain/vault/index.js';

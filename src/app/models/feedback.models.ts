@@ -75,7 +75,7 @@ export interface FeedbackAnalyticsReport {
   openActionCount: number;
   categoryBreakdown: FeedbackCategoryMetric[];
   topThemes: FeedbackThemeMetric[];
-  topPriorities: Array<{
+  topPriorities: {
     id: string;
     title: string;
     category: FeedbackCategory;
@@ -83,7 +83,7 @@ export interface FeedbackAnalyticsReport {
     priorityScore: number;
     status: FeedbackStatus;
     actionRecommendation: string;
-  }>;
+  }[];
   lastUpdatedAt: number;
 }
 

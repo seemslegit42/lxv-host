@@ -3,7 +3,7 @@
  * Reactive state management for Native Federation v4 in Angular shell
  */
 
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { ApiClientService } from './api-client.service';
 
 export interface RemoteEntryManifest {
@@ -45,7 +45,7 @@ export interface VersionResolutionResult {
 
 export interface DependencyPool {
   poolId: string;
-  sharedDependencies: Record<string, any>;
+  sharedDependencies: Record<string, unknown>;
   remotes: readonly string[];
 }
 
@@ -110,7 +110,11 @@ export class FederationStateService {
           newMap.delete(remoteName);
           return newMap;
         });
-        this._loadedModules.delete(remoteName);
+        this._loadedModules.update((map) => {
+          const newMap = new Map(map);
+          newMap.delete(remoteName);
+          return newMap;
+        });
         return true;
       }
       return false;
@@ -122,7 +126,7 @@ export class FederationStateService {
 
   async resolveImportMap(): Promise<ImportMapConfig | null> {
     try {
-      const response = await this.api.federation.getImportMap().toPromise();
+      const response = await this.api.federation.getImportMap<ImportMapConfig>().toPromise();
       if (response?.success && response.data) {
         this._importMap.set(response.data);
         return response.data;
@@ -139,7 +143,7 @@ export class FederationStateService {
       // Update mount state
       this.updateMountState(remoteName, { status: 'loading' });
 
-      const response = await this.api.federation.loadModule(remoteName, exposedKey).toPromise();
+      const response = await this.api.federation.loadModule<{ module: TModule }>(remoteName, exposedKey).toPromise();
       if (response?.success && response.data) {
         const module = response.data.module;
 
@@ -195,7 +199,7 @@ export class FederationStateService {
 
     // Also fetch from API for real-time state
     try {
-      const response = await this.api.federation.getMountState(remoteName).toPromise();
+      const response = await this.api.federation.getMountState<RemoteMountState>(remoteName).toPromise();
       if (response?.success && response.data) {
         return response.data;
       }
@@ -207,7 +211,7 @@ export class FederationStateService {
 
   async resolveVersions(): Promise<VersionResolutionResult | null> {
     try {
-      const response = await this.api.federation.resolveVersions().toPromise();
+      const response = await this.api.federation.resolveVersions<VersionResolutionResult>().toPromise();
       if (response?.success && response.data) {
         this._versionResolution.set(response.data);
         return response.data;

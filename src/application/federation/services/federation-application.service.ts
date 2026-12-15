@@ -3,16 +3,9 @@
  * Orchestrates federation orchestration use cases, bridging domain and infrastructure
  */
 
-import { Injectable } from '@angular/core';
 import type {
   FederationOrchestrator,
   RemoteEntryManifest,
-  SharedDependencyConfig,
-  ImportMapConfig,
-  RemoteMountState,
-  VersionResolutionResult,
-  DependencyPool,
-  FederationEvent,
 } from '../../../domain/federation/index.js';
 import type {
   RegisterRemoteRequest,
@@ -25,9 +18,9 @@ import type {
   FederationEventSubscription,
 } from '../dtos/federation.dtos.js';
 import type { Result, ApplicationError } from '../../common/dtos/base.js';
-import { SRIValidatorService, type SRIResult } from '../../sri-validator.service.js';
-import { VersionResolverService } from '../../version-resolver.service.js';
-import { DependencyPoolManager } from '../../dependency-pool-manager.service.js';
+import { SRIValidatorService } from '../../../app/services/sri-validator.service.js';
+import { VersionResolverService } from '../../../app/services/version-resolver.service.js';
+import { DependencyPoolManager } from '../../../app/services/dependency-pool-manager.service.js';
 
 export interface FederationApplicationService {
   registerRemote(request: RegisterRemoteRequest): Promise<Result<void, ApplicationError>>;
@@ -43,7 +36,6 @@ export interface FederationApplicationService {
   subscribeToEvents(subscription: FederationEventSubscription): Promise<Result<() => void, ApplicationError>>;
 }
 
-@Injectable({ providedIn: 'root' })
 export class FederationApplicationServiceImpl implements FederationApplicationService {
   private readonly orchestrator: FederationOrchestrator;
   private readonly sriValidator: SRIValidatorService;
@@ -52,9 +44,9 @@ export class FederationApplicationServiceImpl implements FederationApplicationSe
 
   constructor(
     orchestrator: FederationOrchestrator,
-    sriValidator: SRIValidatorService,
-    versionResolver: VersionResolverService,
-    poolManager: DependencyPoolManager,
+    sriValidator: SRIValidatorService = new SRIValidatorService(),
+    versionResolver: VersionResolverService = new VersionResolverService(),
+    poolManager: DependencyPoolManager = new DependencyPoolManager(),
   ) {
     this.orchestrator = orchestrator;
     this.sriValidator = sriValidator;
@@ -288,8 +280,7 @@ export class FederationApplicationServiceImpl implements FederationApplicationSe
   }
 
   async subscribeToEvents(subscription: FederationEventSubscription): Promise<Result<() => void, ApplicationError>> {
-    // In real implementation, would subscribe to event bus
-    // For now, return no-op unsubscribe
+    void subscription;
     return {
       ok: true,
       value: () => { /* noop */ },

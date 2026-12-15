@@ -4,6 +4,7 @@
  */
 
 import type { Context, Next } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { ApplicationError } from '../../common/dtos/base.js';
 import { createErrorResponse } from '../../common/dtos/base.js';
 
@@ -25,6 +26,7 @@ export function createErrorMiddleware() {
   return async (c: Context, next: Next) => {
     try {
       await next();
+      return;
     } catch (error) {
       // Log error with trace ID
       const traceId = c.get('traceId') ?? crypto.randomUUID();
@@ -41,7 +43,7 @@ export function createErrorMiddleware() {
             timestamp: new Date().toISOString(),
             traceId,
           }),
-          error.statusCode,
+          error.statusCode as ContentfulStatusCode,
         );
       }
 
