@@ -1,30 +1,22 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  effect,
   inject,
   PLATFORM_ID,
+  signal,
   viewChild,
 } from '@angular/core';
-
-const GLYPHS = '01ΛΞアイウエオカキクケコサシスセソ01';
-const HEAD = 'rgba(245, 255, 250, 0.7)';
-const TRAIL_A = 'rgba(62, 185, 145, 0.45)';
-const TRAIL_B = 'rgba(224, 33, 138, 0.32)';
-
-interface Column {
-  x: number;
-  y: number;
-  speed: number;
-  trail: number;
-  magenta: boolean;
-}
+import { AtmosphereService } from '../../services/atmosphere.service';
+import { WebGLRainEngine } from './rain/webgl-rain-engine';
 
 @Component({
   selector: 'app-digital-rain',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<canvas #surface class="block h-full w-full" aria-hidden="true"></canvas>`,
   styles: `
     :host {
@@ -42,105 +34,71 @@ export class DigitalRainComponent {
   private readonly surface = viewChild.required<ElementRef<HTMLCanvasElement>>('surface');
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly atmosphere = inject(AtmosphereService);
+
+  private readonly systemReducedMotion = signal(false);
+  private readonly systemHighContrast = signal(false);
+  private engine: WebGLRainEngine | null = null;
 
   constructor() {
-    afterNextRender(() => this.start());
+    effect(() => {
+      const cfg = this.atmosphere.rainConfig();
+      const reduced = this.systemReducedMotion();
+      const contrast = this.systemHighContrast();
+      if (this.engine) {
+        this.engine.applyConfig(cfg, reduced, contrast);
+      }
+    });
+
+    afterNextRender(() => this.initializeEngine());
   }
 
-  private start(): void {
+  private initializeEngine(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const contrastQuery = window.matchMedia('(prefers-contrast: more)');
+    this.systemReducedMotion.set(reducedMotionQuery.matches);
+    this.systemHighContrast.set(contrastQuery.matches);
+
+    const onReducedMotionChange = (e: MediaQueryListEvent): void => {
+      this.systemReducedMotion.set(e.matches);
+    };
+    const onContrastChange = (e: MediaQueryListEvent): void => {
+      this.systemHighContrast.set(e.matches);
+    };
+
+    reducedMotionQuery.addEventListener('change', onReducedMotionChange);
+    contrastQuery.addEventListener('change', onContrastChange);
 
     const canvas = this.surface().nativeElement;
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) {
-      return;
-    }
+    const engine = new WebGLRainEngine({
+      canvas,
+      onMetrics: (metrics) => this.atmosphere.updateMetrics(metrics),
+    });
+    this.engine = engine;
 
-    let columns: Column[] = [];
-    let glyphSize = 14;
-    let frame = 0;
-    let paused = document.hidden;
-
-    const resize = (): void => {
+    const syncDimensions = (): void => {
       const host = canvas.parentElement ?? canvas;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      glyphSize = width < 640 ? 15 : 14;
-      const count = Math.max(12, Math.floor(width / (width < 640 ? 18 : 16)));
-      columns = Array.from({ length: count }, (_, i) => this.spawnColumn(i, count, width, height));
+      engine.resize(width, height);
     };
 
-    const tick = (): void => {
-      if (paused) {
-        frame = requestAnimationFrame(tick);
-        return;
-      }
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      ctx.clearRect(0, 0, width, height);
-      ctx.font = `${glyphSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textBaseline = 'top';
+    syncDimensions();
+    engine.applyConfig(this.atmosphere.rainConfig(), this.systemReducedMotion(), this.systemHighContrast());
 
-      for (const col of columns) {
-        col.y += col.speed;
-        if (col.y - col.trail * glyphSize > height + glyphSize) {
-          const index = columns.indexOf(col);
-          columns[index] = this.spawnColumn(index, columns.length, width, height, true);
-          continue;
-        }
-        for (let i = 0; i < col.trail; i++) {
-          const gy = col.y - i * glyphSize;
-          if (gy < -glyphSize || gy > height) {
-            continue;
-          }
-          const fade = 1 - i / col.trail;
-          ctx.fillStyle = i === 0 ? HEAD : col.magenta ? TRAIL_B : TRAIL_A;
-          ctx.globalAlpha = fade * (i === 0 ? 0.9 : 0.55);
-          const ch = GLYPHS[(Math.floor(col.y / glyphSize) + i + Math.floor(col.x)) % GLYPHS.length];
-          ctx.fillText(ch, col.x, gy);
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      frame = requestAnimationFrame(tick);
-    };
-
-    const onVisibility = (): void => {
-      paused = document.hidden;
-    };
-
-    resize();
-    const observer = new ResizeObserver(() => resize());
+    const observer = new ResizeObserver(() => syncDimensions());
     observer.observe(canvas.parentElement ?? canvas);
-    document.addEventListener('visibilitychange', onVisibility);
-    frame = requestAnimationFrame(tick);
 
     this.destroyRef.onDestroy(() => {
-      cancelAnimationFrame(frame);
       observer.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
+      reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
+      contrastQuery.removeEventListener('change', onContrastChange);
+      engine.dispose();
+      this.engine = null;
     });
-  }
-
-  private spawnColumn(index: number, count: number, width: number, height: number, recycle = false): Column {
-    const gutter = width / count;
-    return {
-      x: index * gutter + gutter * 0.25,
-      y: recycle ? -Math.random() * height * 0.4 : Math.random() * height,
-      speed: 0.55 + Math.random() * 0.85,
-      trail: 8 + Math.floor(Math.random() * 7),
-      magenta: index % 5 === 0,
-    };
   }
 }

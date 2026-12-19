@@ -1,0 +1,33 @@
+name: "MDX Documentation CI/CD Validation Pipeline"
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - 'docs/mdx/**'
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Runtime
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install
+
+      - name: Lint Documentation & Schemas
+        run: bun run lint
+
+      - name: Execute MDX Compiler Test Suite
+        run: bun test docs/mdx/examples/compiler.spec.ts
+
+      - name: Verify JSON Schemas
+        run: npx ajv-cli test -s docs/mdx/schemas/mdx-config.schema.json -d docs/mdx/schemas/mdx-config.schema.json

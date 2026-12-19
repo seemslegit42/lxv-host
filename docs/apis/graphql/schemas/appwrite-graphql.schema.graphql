@@ -1,0 +1,110 @@
+"""
+Canonical GraphQL SDL subset for Appwrite /v1/graphql.
+Note: All Appwrite system fields replace REST `$` prefixes with `_` (e.g., `_id`, `_tableId`, `_createdAt`).
+"""
+
+scalar InputFile
+scalar JSON
+
+type Account {
+  _id: String!
+  _createdAt: String!
+  _updatedAt: String!
+  name: String!
+  registration: String!
+  status: Boolean!
+  email: String!
+  phone: String!
+  emailVerification: Boolean!
+  phoneVerification: Boolean!
+  mfa: Boolean!
+  prefs: JSON!
+}
+
+type Session {
+  _id: String!
+  _createdAt: String!
+  _updatedAt: String!
+  userId: String!
+  expire: String!
+  provider: String!
+  providerUid: String!
+  current: Boolean!
+}
+
+type Token {
+  _id: String!
+  _createdAt: String!
+  userId: String!
+  secret: String!
+  expire: String!
+  phrase: String!
+}
+
+type Locale {
+  ip: String!
+  countryCode: String!
+  country: String!
+  continentCode: String!
+  continent: String!
+  eu: Boolean!
+  currency: String!
+}
+
+type StorageFile {
+  _id: String!
+  bucketId: String!
+  _createdAt: String!
+  _updatedAt: String!
+  _permissions: [String!]!
+  name: String!
+  signature: String!
+  mimeType: String!
+  sizeOriginal: Int!
+}
+
+type DatabaseRow {
+  _id: String!
+  _tableId: String!
+  _databaseId: String!
+  _createdAt: String!
+  _updatedAt: String!
+  _permissions: [String!]!
+  data: JSON!
+}
+
+type Query {
+  accountGet: Account!
+  localeGet: Locale!
+  databasesGetRow(databaseId: String!, tableId: String!, rowId: String!): DatabaseRow!
+}
+
+type Mutation {
+  accountCreate(
+    userId: String!
+    email: String!
+    password: String!
+    name: String
+  ): Account!
+
+  accountUpdateName(name: String!): Account!
+
+  accountCreateEmailPasswordSession(
+    email: String!
+    password: String!
+  ): Session!
+
+  accountCreateAnonymousSession: Session!
+
+  accountCreatePhoneToken(
+    userId: String!
+    phone: String!
+  ): Token!
+
+  storageCreateFile(
+    bucketId: String!
+    fileId: String!
+    file: InputFile!
+    permissions: [String!]
+  ): StorageFile!
+}

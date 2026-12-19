@@ -1,0 +1,184 @@
+---
+layout: article
+title: "Selection Sets, Query Batching & Partial Failure Semantics"
+description: "Architectural guide comparing Appwrite GraphQL against REST, detailing field selection sets, single-operation batching vs JSON array batching, and deterministic partial-error resolution."
+version: "2.5.0"
+status: "Production"
+category: "Conceptual Architecture"
+parent_spec: "/docs/apis/graphql/index.mdx"
+tags: ["graphql", "rest", "selection-sets", "batching", "partial-errors", "performance"]
+---
+
+# Selection Sets, Query Batching & Partial Failure Semantics
+
+When evaluating [GraphQL](/docs/apis/graphql) against [REST](/docs/apis/rest) for Appwrite integrations, two architectural capabilities drive adoption: **exact field selection sets** and **multi-operation query batching**.
+
+---
+
+## 1. Selection Sets (Payload Pruning)
+
+In REST, endpoints return fixed resource representations containing every attribute of a model. In GraphQL, **selection sets** declare the exact sub-graph of fields the client needs. The Appwrite server prunes all unselected attributes before serialization.
+
+### Example: Minimal Account Identity Fetch
+
+**Request:**
+```graphql
+query GetAccount {
+  accountGet {
+    _id
+    email
+  }
+}
+```
+
+**Response (`200 OK`):**
+```json
+{
+  "data": {
+    "accountGet": {
+      "_id": "usr_674a9c12e8f104a",
+      "email": "elena.vance@verdigris.io"
+    }
+  }
+}
+```
+
+**Operational Impact:**
+- **Bandwidth Reduction**: Eliminates `prefs`, `targets`, `passwordUpdate`, and verification metadata when only identity keys are required.
+- **CPU & Hydration Efficiency**: Reduces client-side JSON parsing time and Angular/React state diffing overhead on constrained mobile networks.
+
+---
+
+## 2. Query Batching Strategies
+
+Appwrite supports two distinct batching topologies. Choosing the wrong topology introduces variable collisions or operation-type conflicts.
+
+### Strategy A: Single-Operation Multi-Field Batching
+
+Include multiple root fields inside a single `query` or `mutation` block:
+
+```graphql
+query GetAccountAndLocale {
+  accountGet {
+    _id
+    email
+  }
+  localeGet {
+    ip
+    country
+  }
+}
+```
+
+#### Happy-Path Resolution
+```json
+{
+  "data": {
+    "accountGet": {
+      "_id": "usr_674a9c12e8f104a",
+      "email": "elena.vance@verdigris.io"
+    },
+    "localeGet": {
+      "ip": "203.0.113.42",
+      "country": "United States"
+    }
+  }
+}
+```
+
+#### Partial Failure Semantics
+If no user session is active, `accountGet` fails authorization while `localeGet` (which is public) succeeds. Appwrite sets the failing field's data entry to `null` and records a scoped error with its exact `path`:
+
+```json
+{
+  "data": {
+    "accountGet": null,
+    "localeGet": {
+      "ip": "203.0.113.42",
+      "country": "United States"
+    }
+  },
+  "errors": [
+    {
+      "message": "User (role: guest) missing scope (account)",
+      "path": ["accountGet"]
+    }
+  ]
+}
+```
+
+#### Constraints of Single-Operation Batching
+1. **Homogeneous Operation Type**: You cannot mix `query` and `mutation` root fields inside one operation block. Defining both in one document requires specifying `operationName`, which executes only that single named operation.
+2. **Shared Variable Namespace**: All fields share one flat `variables` object, creating naming collisions (`$id_1`, `$id_2`) at scale.
+
+---
+
+### Strategy B: Array Batching (`application/json`)
+
+Pass a JSON array of independent request objects to `POST /v1/graphql`. Each element carries its own `query`, `operationName`, and isolated `variables` dictionary, and can freely mix queries and mutations.
+
+**Request:**
+```json
+[
+  {
+    "query": "query GetAccount { accountGet { _id email } }",
+    "operationName": "GetAccount"
+  },
+  {
+    "query": "query GetLocale { localeGet { ip countryCode } }",
+    "operationName": "GetLocale"
+  },
+  {
+    "query": "mutation CreateAnon { accountCreateAnonymousSession { _id userId expire } }",
+    "operationName": "CreateAnon"
+  }
+]
+```
+
+**Response (Ordered Array Matching Request Indices):**
+```json
+[
+  {
+    "data": {
+      "accountGet": null
+    },
+    "errors": [
+      {
+        "message": "User (role: guest) missing scope (account)",
+        "path": ["accountGet"]
+      }
+    ]
+  },
+  {
+    "data": {
+      "localeGet": {
+        "ip": "203.0.113.42",
+        "countryCode": "US"
+      }
+    }
+  },
+  {
+    "data": {
+      "accountCreateAnonymousSession": {
+        "_id": "ses_9918b3c1d402",
+        "userId": "usr_7102f88a1c90",
+        "expire": "2027-01-17T15:30:00.000+00:00"
+      }
+    }
+  }
+]
+```
+
+---
+
+## 3. Protocol & Batching Decision Tree
+
+```text
+Need OAuth redirect or Server-Sent Realtime stream?
+ ├── YES ──► Use REST (/docs/apis/rest) or Realtime (/docs/apis/realtime)
+ └── NO  ──► Need multiple operations in one HTTP round-trip?
+              ├── NO  ──► Single JSON POST (or GET for cacheable public queries)
+              └── YES ──► Mixing Queries + Mutations OR colliding variable names?
+                           ├── YES ──► Use JSON Array Batching (`POST /v1/graphql` with `[...]`)
+                           └── NO  ──► Use Single-Operation Multi-Field Batching
+```

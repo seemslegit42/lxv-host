@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VerdigrisMDXConfig",
+  "description": "JSON Schema for Verdigris WebOS MDX compiler and runner configuration.",
+  "type": "object",
+  "properties": {
+    "development": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable development warnings and source map injection."
+    },
+    "outputFormat": {
+      "type": "string",
+      "enum": ["function-body", "program"],
+      "default": "program"
+    },
+    "remarkPlugins": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of remark plugin module specifiers."
+    },
+    "rehypePlugins": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of rehype plugin module specifiers."
+    }
+  },
+  "required": ["outputFormat"]
+}

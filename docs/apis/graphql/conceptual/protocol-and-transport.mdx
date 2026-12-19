@@ -1,0 +1,187 @@
+---
+layout: article
+title: "GraphQL Protocol, Transport & AST Execution Pipeline"
+description: "Exhaustive wire-level specification for Appwrite GraphQL requests over HTTP GET, POST JSON (object and array), raw application/graphql, multipart/form-data uploads, and model parameter prefix mapping."
+version: "2.5.0"
+status: "Production"
+category: "Conceptual Architecture"
+parent_spec: "/docs/apis/graphql/index.mdx"
+schema_ref: "../schemas/graphql-transport.schema.json"
+tags: ["graphql", "http", "transport", "multipart", "ast", "model-parameters"]
+---
+
+# GraphQL Protocol, Transport & AST Execution Pipeline
+
+Every Appwrite GraphQL operation executes through `/v1/graphql` (and `/v1/graphql/mutation` when dispatched via official Appwrite client SDK mutation helpers). Regardless of HTTP verb or content type, the server normalizes incoming requests into a canonical execution envelope before lexing, parsing, validating, and resolving fields.
+
+---
+
+## 1. Execution & AST Transformation Pipeline
+
+```text
+[HTTP Request: GET | POST JSON | POST GraphQL | POST Multipart]
+       │
+       ▼ (Stage 1: Transport Normalization & Multipart Resolution)
+[Canonical Envelope: { query, operationName?, variables? }]
+       │
+       ▼ (Stage 2: Lexical Analysis & GraphQL AST Parsing)
+[GraphQL DocumentNode AST]
+       │
+       ▼ (Stage 3: Schema Validation & Depth/Scope Guards)
+[Validated Executable Operation + Selected OperationNode]
+       │
+       ▼ (Stage 4: Parallel/Sequential Field Resolution)
+[Service Dispatch -> Appwrite Auth / TablesDB / Storage / Locale]
+       │
+       ▼ (Stage 5: Model Key Mapping `$` -> `_` & Selection Pruning)
+[GraphQL Response Envelope: { data?, errors? }]
+```
+
+1. **Transport Normalization**: Extracts `query`, `operationName`, and `variables`. For `multipart/form-data`, resolves `map` dot-paths to inject uploaded file streams into `variables`.
+2. **AST Parsing**: Tokenizes the GraphQL string into an immutable `DocumentNode`. Syntax violations short-circuit execution and return an `errors` array without a `data` object.
+3. **Validation & Operation Selection**: Matches the document against the Appwrite GraphQL Schema Definition Language (SDL). If multiple named operations exist, `operationName` selects the active `OperationDefinitionNode`.
+4. **Field Resolution & Access Enforcement**: Each root field checks session scopes (`account`, `tables.read`, `files.write`, etc.). Individual field failures yield `null` at that field's key and append a structured error entry.
+5. **Model Parameter Mapping**: System attributes prefixed with `$` in REST (`$id`, `$tableId`, `$createdAt`, `$updatedAt`) are projected as `_`-prefixed GraphQL fields (`_id`, `_tableId`, `_createdAt`, `_updatedAt`).
+
+---
+
+## 2. Canonical Request Parameters
+
+All Appwrite GraphQL requests share three core logical fields:
+
+| Name | Type | Requirement | Description |
+| :--- | :--- | :--- | :--- |
+| `query` | `string` | **Required** | The executable GraphQL query or mutation document string. |
+| `operationName` | `string` | **Optional** | Controls which named operation executes when the document defines multiple named operations. |
+| `variables` | `Record<string, unknown>` | **Optional** | Key-value dictionary bound to `$variable` declarations inside the operation signature. |
+
+---
+
+## 3. GraphQL Model Parameters (`$` to `_` Mapping)
+
+In GraphQL syntax, the `$` sigil is strictly reserved for variable references (`$email: String!`). Consequently, all internal Appwrite system parameters and model attributes replace `$` with `_`:
+
+| REST API Attribute | GraphQL Field / Argument | Semantic Meaning |
+| :--- | :--- | :--- |
+| `$id` | `_id` | Unique resource identifier (Account ID, Row ID, File ID, Project ID) |
+| `$tableId` | `_tableId` | Parent TablesDB table identifier |
+| `$databaseId` | `_databaseId` | Parent TablesDB database identifier |
+| `$createdAt` | `_createdAt` | ISO-8601 UTC creation timestamp |
+| `$updatedAt` | `_updatedAt` | ISO-8601 UTC last modification timestamp |
+| `$permissions` | `_permissions` | Array of Appwrite permission strings (e.g., `read("user:usr_01")`) |
+
+For architectural rationale, see [ADR-0002: Model Parameter Prefix Mapping](../adr/0002-model-parameter-prefix-mapping.md).
+
+---
+
+## 4. Supported HTTP Transport Modes
+
+### 4.1 `GET` Requests
+
+Execute read-only queries via HTTP `GET` by passing `query`, and optionally `operationName` and JSON-serialized `variables`, as URL-encoded query parameters.
+
+```http
+GET /v1/graphql?query=query%20GetLocale%20%7B%20localeGet%20%7B%20ip%20country%20%7D%20%7D&operationName=GetLocale HTTP/1.1
+Host: nyc.cloud.appwrite.io
+X-Appwrite-Project: verdigris_prod_01
+Accept: application/json
+```
+
+> **Invariant**: Mutations are strictly rejected over HTTP `GET` to preserve HTTP idempotency and prevent CSRF state changes via image/link tags.
+
+### 4.2 `POST` with `application/json` (Single Object)
+
+Send a single JSON object containing `query`, optional `operationName`, and optional `variables`:
+
+```json
+{
+  "query": "query GetAccount($includePrefs: Boolean!) { accountGet { _id email name prefs @include(if: $includePrefs) } }",
+  "operationName": "GetAccount",
+  "variables": {
+    "includePrefs": true
+  }
+}
+```
+
+### 4.3 `POST` with `application/json` (Batch Array)
+
+Send an array of operation objects to execute multiple independent queries and/or mutations in a single HTTP round-trip with isolated `variables` scopes:
+
+```json
+[
+  {
+    "query": "query GetAccount { accountGet { _id email } }",
+    "operationName": "GetAccount",
+    "variables": {}
+  },
+  {
+    "query": "mutation UpdateName($name: String!) { accountUpdateName(name: $name) { _id name } }",
+    "operationName": "UpdateName",
+    "variables": {
+      "name": "Elena Vance"
+    }
+  }
+]
+```
+
+### 4.4 `POST` with `application/graphql`
+
+Send a raw GraphQL operation string directly as the HTTP POST body without JSON wrapping. Note that external `variables` and `operationName` cannot be passed in the body under `application/graphql`; inline literals or query parameters must be used instead.
+
+```http
+POST /v1/graphql HTTP/1.1
+Host: nyc.cloud.appwrite.io
+X-Appwrite-Project: verdigris_prod_01
+Content-Type: application/graphql
+
+query GetAccount {
+  accountGet {
+    _id
+    email
+  }
+}
+```
+
+### 4.5 `POST` with `multipart/form-data` (File Uploads)
+
+To upload binary files through GraphQL mutations (such as `storageCreateFile`), use `multipart/form-data` following the GraphQL Multipart Request specification:
+
+| Form Part Name | Type | Requirement | Description |
+| :--- | :--- | :--- | :--- |
+| `operations` | `string` (JSON) | **Required** | JSON-encoded `{ query, operationName?, variables }` payload. File variable slots **must** be initialized to `null`. |
+| `map` | `string` (JSON) | **Required** | JSON-encoded dictionary mapping each multipart file field name to an array (or dot-path) of target locations inside `operations`, e.g., `{"0": ["variables.file"]}`. |
+| `<fileKey>` | `binary` | **Required** | One or more binary file parts whose field names match the keys declared in `map`. |
+
+#### Complete Multipart Payload Example
+
+```http
+POST /v1/graphql HTTP/1.1
+Host: nyc.cloud.appwrite.io
+X-Appwrite-Project: verdigris_prod_01
+Content-Type: multipart/form-data; boundary=----VerdigrisBoundary7MA4YWxkTrZu0gW
+
+------VerdigrisBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="operations"
+
+{
+  "query": "mutation CreateFile($bucketId: String!, $fileId: String!, $file: InputFile!) { storageCreateFile(bucketId: $bucketId, fileId: $fileId, file: $file) { _id name mimeType sizeOriginal } }",
+  "operationName": "CreateFile",
+  "variables": {
+    "bucketId": "docs_assets_v1",
+    "fileId": "unique()",
+    "file": null
+  }
+}
+------VerdigrisBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="map"
+
+{
+  "0": ["variables.file"]
+}
+------VerdigrisBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="0"; filename="architecture-diagram.png"
+Content-Type: image/png
+
+<binary-png-stream>
+------VerdigrisBoundary7MA4YWxkTrZu0gW--
+```

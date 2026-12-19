@@ -1,0 +1,257 @@
+---
+layout: article
+title: "Multi-Platform SDK Integration Guide"
+description: "Production-ready Appwrite GraphQL SDK implementations for Web TypeScript, Verdigris WebOS Gateway, Flutter (Dart), Apple (Swift), and Android (Kotlin) with zero placeholders."
+version: "2.5.0"
+status: "Production"
+category: "API Reference"
+parent_spec: "/docs/apis/graphql/index.mdx"
+tags: ["sdk", "typescript", "flutter", "swift", "kotlin", "appwrite", "graphql"]
+---
+
+# Multi-Platform SDK Integration Guide
+
+Official Appwrite client SDKs expose a dedicated `Graphql` service wrapping `POST /v1/graphql` (for queries via `graphql.query`) and `POST /v1/graphql/mutation` (for mutations via `graphql.mutation`), automatically attaching `X-Appwrite-Project` and `x-sdk-graphql: true` headers.
+
+> **Database & Auth References**: For row-level GraphQL schemas, see [Rows documentation](/docs/products/databases/rows). For token/session lifecycles, see the [Authentication guide](/docs/products/auth).
+
+---
+
+## 1. Web / TypeScript (`appwrite` SDK)
+
+```typescript
+import { Client, Graphql, AppwriteException } from 'appwrite';
+
+interface AccountCreateResponse {
+  data?: {
+    accountCreate: {
+      _id: string;
+      email: string;
+      name: string;
+    } | null;
+  };
+  errors?: Array<{ message: string; path?: string[] }>;
+}
+
+const client = new Client()
+  .setEndpoint('https://nyc.cloud.appwrite.io/v1')
+  .setProject('verdigris_prod_01');
+
+const graphql = new Graphql(client);
+
+export async function createAppwriteAccount(
+  email: string,
+  password: string,
+  name: string,
+): Promise<AccountCreateResponse> {
+  try {
+    const response = (await graphql.mutation({
+      query: {
+        query: `mutation CreateAccount(
+          $email: String!,
+          $password: String!,
+          $name: String
+        ) {
+          accountCreate(
+            email: $email,
+            password: $password,
+            name: $name,
+            userId: "unique()"
+          ) {
+            _id
+            email
+            name
+          }
+        }`,
+        variables: {
+          email,
+          password,
+          name,
+        },
+      },
+    })) as AccountCreateResponse;
+
+    if (response.errors && response.errors.length > 0) {
+      throw new Error(response.errors.map((e) => e.message).join('; '));
+    }
+
+    return response;
+  } catch (error: unknown) {
+    if (error instanceof AppwriteException) {
+      console.error(`Appwrite GraphQL error [${error.code}]: ${error.message}`);
+    }
+    throw error;
+  }
+}
+```
+
+---
+
+## 2. Flutter / Dart (`package:appwrite/appwrite.dart`)
+
+```dart
+import 'package:appwrite/appwrite.dart';
+
+Future<Map<String, dynamic>> createAppwriteAccount({
+  required String email,
+  required String password,
+  required String name,
+}) async {
+  final client = Client()
+    ..setEndpoint('https://nyc.cloud.appwrite.io/v1')
+    ..setProject('verdigris_prod_01');
+
+  final graphql = Graphql(client);
+
+  try {
+    final dynamic response = await graphql.mutation(
+      query: {
+        'query': r'''mutation CreateAccount(
+          $email: String!,
+          $password: String!,
+          $name: String
+        ) {
+          accountCreate(
+            email: $email,
+            password: $password,
+            name: $name,
+            userId: "unique()"
+          ) {
+            _id
+            email
+            name
+          }
+        }''',
+        'variables': {
+          'email': email,
+          'password': password,
+          'name': name,
+        },
+      },
+    );
+
+    return Map<String, dynamic>.from(response as Map);
+  } on AppwriteException catch (error) {
+    throw Exception('Appwrite GraphQL mutation failed (${error.code}): ${error.message}');
+  }
+}
+```
+
+---
+
+## 3. Apple / Swift (`Appwrite` SDK)
+
+```swift
+import Foundation
+import Appwrite
+
+func createAppwriteAccount(
+    email: String,
+    password: String,
+    name: String
+) async throws -> Any {
+    let client = Client()
+        .setEndpoint("https://nyc.cloud.appwrite.io/v1")
+        .setProject("verdigris_prod_01")
+
+    let graphql = Graphql(client)
+
+    let response = try await graphql.mutation(query: [
+        "query": """
+            mutation CreateAccount(
+                $email: String!,
+                $password: String!,
+                $name: String
+            ) {
+                accountCreate(
+                    email: $email,
+                    password: $password,
+                    name: $name,
+                    userId: "unique()"
+                ) {
+                    _id
+                    email
+                    name
+                }
+            }
+        """,
+        "variables": [
+            "email": email,
+            "password": password,
+            "name": name
+        ]
+    ])
+
+    return response
+}
+```
+
+---
+
+## 4. Android / Kotlin (`io.appwrite.services.Graphql`)
+
+```kotlin
+package io.verdigris.appwrite.graphql
+
+import android.content.Context
+import android.util.Log
+import io.appwrite.Client
+import io.appwrite.exceptions.AppwriteException
+import io.appwrite.services.Graphql
+
+suspend fun createAppwriteAccount(
+    context: Context,
+    email: String,
+    password: String,
+    name: String
+): Any {
+    val client = Client(context)
+        .setEndpoint("https://nyc.cloud.appwrite.io/v1")
+        .setProject("verdigris_prod_01")
+
+    val graphql = Graphql(client)
+
+    return try {
+        val response = graphql.mutation(
+            mapOf(
+                "query" to """
+                    mutation CreateAccount(
+                        ${'$'}email: String!,
+                        ${'$'}password: String!,
+                        ${'$'}name: String
+                    ) {
+                        accountCreate(
+                            email: ${'$'}email,
+                            password: ${'$'}password,
+                            name: ${'$'}name,
+                            userId: "unique()"
+                        ) {
+                            _id
+                            email
+                            name
+                        }
+                    }
+                """.trimIndent(),
+                "variables" to mapOf(
+                    "email" to email,
+                    "password" to password,
+                    "name" to name
+                )
+            )
+        )
+        Log.d("AppwriteGraphQL", "Mutation response: $response")
+        response
+    } catch (ex: AppwriteException) {
+        Log.e("AppwriteGraphQL", "GraphQL mutation failed [${ex.code}]: ${ex.message}", ex)
+        throw ex
+    }
+}
+```
+
+---
+
+## 5. Verdigris WebOS Gateway Pattern (Server-Side Guard)
+
+When browser components inside **Verdigris WebOS** require elevated data access (such as administrative project listing or service-key-scoped queries), **do not** instantiate a client SDK with an API key in Angular. Instead, forward the user's scoped JWT to the Express/Go gateway (`/api/*`), which enforces `createdBy` / `teamId` ownership checks before querying Appwrite.
+
+For a self-contained, zero-dependency TypeScript GraphQL + Multipart client with built-in `$` -> `_` parameter normalization and batching support, see [examples/graphql-client.ts](../examples/graphql-client.ts).

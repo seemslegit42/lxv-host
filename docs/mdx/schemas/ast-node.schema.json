@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VerdigrisASTNode",
+  "description": "JSON Schema for MDX Abstract Syntax Tree node metadata and plugin traversal descriptors.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "Node type identifier (e.g., 'root', 'mdxJsxFlowElement', 'paragraph')."
+    },
+    "name": {
+      "type": "string",
+      "description": "Component or element tag name."
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "start": { "$ref": "#/$defs/positionPoint" },
+        "end": { "$ref": "#/$defs/positionPoint" }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": { "$ref": "#" }
+    }
+  },
+  "required": ["type"],
+  "$defs": {
+    "positionPoint": {
+      "type": "object",
+      "properties": {
+        "line": { "type": "integer" },
+        "column": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["line", "column"]
+    }
+  }
+}

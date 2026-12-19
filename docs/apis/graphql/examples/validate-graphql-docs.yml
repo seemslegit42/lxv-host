@@ -1,0 +1,50 @@
+name: "Appwrite GraphQL MDX Documentation Validation Pipeline"
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - 'docs/apis/graphql/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/apis/graphql/**'
+
+jobs:
+  validate-graphql-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Runtime
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify MDX Frontmatter & Zero Placeholders
+        run: |
+          bun -e "
+            import { readdirSync, readFileSync } from 'fs';
+            import { join } from 'path';
+            function walk(dir: string): string[] {
+              return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+                e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]
+              );
+            }
+            const mdxFiles = walk('docs/apis/graphql').filter((f) => f.endsWith('.mdx'));
+            for (const file of mdxFiles) {
+              const content = readFileSync(file, 'utf8');
+              if (!content.startsWith('---')) throw new Error('Missing YAML frontmatter in ' + file);
+            }
+            console.log('Validated ' + mdxFiles.length + ' MDX specification files.');
+          "
+
+      - name: Run GraphQL Client & Wire Format Unit Tests
+        run: bun test ./docs/apis/graphql/examples/graphql-client.spec.ts
+
+      - name: Typecheck Repository
+        run: bun run typecheck

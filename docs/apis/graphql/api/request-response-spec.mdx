@@ -1,0 +1,149 @@
+---
+layout: article
+title: "API Reference: GraphQL Request/Response Wire Specification & Error Matrix"
+description: "Complete TypeScript wire interfaces, HTTP header contracts, response envelope semantics, error-handling matrix, and troubleshooting decision tree for Appwrite GraphQL."
+version: "2.5.0"
+status: "Production"
+category: "API Reference"
+parent_spec: "/docs/apis/graphql/index.mdx"
+schema_ref: "../schemas/graphql-transport.schema.json"
+tags: ["api", "typescript", "contracts", "errors", "troubleshooting", "graphql"]
+---
+
+# API Reference: GraphQL Request/Response Wire Specification
+
+This specification defines the strict TypeScript contracts, HTTP headers, response envelopes, and error-recovery workflows for `/v1/graphql`.
+
+---
+
+## 1. Canonical TypeScript Wire Interfaces
+
+```typescript
+export interface GraphQLOperationPayload<TVariables extends Record<string, unknown> = Record<string, unknown>> {
+  /** Required executable GraphQL query or mutation string */
+  query: string;
+  /** Optional named operation selector when query contains multiple operations */
+  operationName?: string;
+  /** Optional variable map bound to $variables in the GraphQL operation */
+  variables?: TVariables;
+}
+
+export type GraphQLBatchPayload = ReadonlyArray<GraphQLOperationPayload>;
+
+export interface GraphQLMultipartUpload {
+  /** JSON-serialized GraphQLOperationPayload with file variables set to null */
+  operations: string;
+  /** JSON-serialized map of file field key -> dot-path array (e.g. { "0": ["variables.file"] }) */
+  map: string;
+  /** Binary File/Blob entries keyed to match entries in `map` */
+  files: Record<string, Blob>;
+}
+
+export interface GraphQLErrorLocation {
+  line: number;
+  column: number;
+}
+
+export interface GraphQLErrorEntry {
+  message: string;
+  path?: ReadonlyArray<string | number>;
+  locations?: ReadonlyArray<GraphQLErrorLocation>;
+  extensions?: {
+    code?: string;
+    type?: string;
+    [key: string]: unknown;
+  };
+}
+
+export interface GraphQLResponseEnvelope<TData = Record<string, unknown>> {
+  /** Present when at least partial execution occurred; omitted on pre-execution syntax errors */
+  data?: TData | null;
+  /** Present only when one or more syntax, validation, or resolver errors occurred */
+  errors?: ReadonlyArray<GraphQLErrorEntry>;
+}
+```
+
+---
+
+## 2. Required HTTP Headers
+
+| Header | Requirement | Example Value | Purpose |
+| :--- | :--- | :--- | :--- |
+| `X-Appwrite-Project` | **Required** | `verdigris_prod_01` | Routes the request to the target Appwrite project |
+| `Content-Type` | **Required (POST)** | `application/json`, `application/graphql`, or `multipart/form-data` | Determines parser dispatch in Stage 1 |
+| `Accept` | Recommended | `application/json` | Enforces JSON GraphQL response envelope |
+| `X-Appwrite-JWT` | Conditional | `eyJhbGciOiJIUzI1NiIs...` | Authenticates user session via short-lived JWT |
+| `X-Appwrite-Session` | Conditional | `a_session_verdigris_...` | Server-to-server session forwarding (never browser-exposed) |
+| `x-sdk-graphql` | SDK Internal | `true` | Emitted by official Appwrite SDKs for telemetry & routing |
+
+---
+
+## 3. Response Envelope Semantics
+
+1. **`data` Presence Rule**:
+   - Contains a map of requested root field aliases/names to their resolved JSON values.
+   - If the request fails before execution (e.g., malformed GraphQL syntax or missing `query`), `data` is **omitted** from the JSON response.
+2. **`errors` Presence Rule**:
+   - Contains an array of `GraphQLErrorEntry` objects, each including `message` and `path` (identifying the exact field key that resolved to `null`).
+   - If all requested fields resolve without error, the `errors` key is **omitted** completely.
+
+---
+
+## 4. Error-Handling Matrix
+
+| Error Pattern / HTTP Status | Category | Root Cause | Client / Gateway Recovery Action |
+| :--- | :--- | :--- | :--- |
+| `User (role: guest) missing scope (account)` | Authorization | No active session cookie or `X-Appwrite-JWT` provided for protected field | Prompt sign-in or execute `accountCreateEmailPasswordSession` / `accountCreateAnonymousSession` |
+| `Syntax Error: Expected Name, found ...` | Parsing | Malformed GraphQL document or unescaped `$` inside template literal | Validate document via `graphql` parser in CI; verify variable escaping |
+| `Cannot query field "$id" on type ...` | Schema / Prefix | Used REST `$id` or `$tableId` syntax instead of GraphQL `_id` / `_tableId` | Replace `$` prefix with `_` on all Appwrite system fields |
+| `Variable "$file" of required type "InputFile!" was not provided` | Multipart | Missing `map` dot-path or mismatched file field key in `multipart/form-data` | Ensure `variables.file` is `null` in `operations` and `map` maps key `"0"` to `["variables.file"]` |
+| `Must provide operation name if query contains multiple operations` | Selection | Document contains >1 named operation without `operationName` | Supply explicit `operationName` matching one operation in the document |
+| `HTTP 429 Too Many Requests` | Rate Limit | Client exceeded project endpoint burst threshold | Honor `Retry-After` header with exponential backoff + full jitter (queries only unless `Idempotency-Key` set) |
+| `HTTP 405 / Method Not Allowed on GET` | Transport | Attempted to run a `mutation` over HTTP `GET` | Dispatch all `mutation` operations over `POST /v1/graphql` or `POST /v1/graphql/mutation` |
+
+---
+
+## 5. Copy-Pasteable cURL Templates
+
+### Template 1: Query with Variables (`POST application/json`)
+```bash
+curl -X POST "https://nyc.cloud.appwrite.io/v1/graphql" \
+  -H "Content-Type: application/json" \
+  -H "X-Appwrite-Project: verdigris_prod_01" \
+  -H "X-Appwrite-JWT: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c3JfMDEifQ.sig" \
+  -d '{
+    "query": "query GetRow($databaseId: String!, $tableId: String!, $rowId: String!) { databasesGetRow(databaseId: $databaseId, tableId: $tableId, rowId: $rowId) { _id _tableId _createdAt data } }",
+    "operationName": "GetRow",
+    "variables": {
+      "databaseId": "core_db",
+      "tableId": "projects",
+      "rowId": "prj_0192a"
+    }
+  }'
+```
+
+### Template 2: Multipart File Upload (`POST multipart/form-data`)
+```bash
+curl -X POST "https://nyc.cloud.appwrite.io/v1/graphql" \
+  -H "X-Appwrite-Project: verdigris_prod_01" \
+  -H "X-Appwrite-JWT: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c3JfMDEifQ.sig" \
+  -F 'operations={"query":"mutation UploadDoc($bucketId: String!, $fileId: String!, $file: InputFile!) { storageCreateFile(bucketId: $bucketId, fileId: $fileId, file: $file) { _id name sizeOriginal } }","operationName":"UploadDoc","variables":{"bucketId":"docs_assets_v1","fileId":"unique()","file":null}}' \
+  -F 'map={"0":["variables.file"]}' \
+  -F '0=@./architecture-diagram.png'
+```
+
+---
+
+## 6. Troubleshooting Decision Tree
+
+```text
+GraphQL Request Returned Error or Unexpected Null?
+ ├── Is HTTP status 4xx/5xx with NO `data` key?
+ │    ├── Status 400 + Syntax Error ──► Check GraphQL syntax, quotes, and `$` variable escaping
+ │    ├── Status 400 + Multipart Error ──► Verify `operations` has `null` for file & `map` targets exact path
+ │    └── Status 405 ──► Switch from HTTP GET to POST for mutations
+ └── Is HTTP status 200 with `data.<field>: null` and populated `errors[]`?
+      ├── `missing scope (account)` ──► Session expired or missing `X-Appwrite-JWT` / cookie
+      ├── `Cannot query field "$..."` ──► Rename `$id`/`$tableId` to `_id`/`_tableId`
+      └── `Document/Row not found` ──► Check database/table/row IDs & read permissions
+```

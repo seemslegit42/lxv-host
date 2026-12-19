@@ -34,6 +34,7 @@
     "@google/genai": "^2.32.0",
     "@tabler/icons": "^3.53.0",
     "@tabler/icons-angular": "^3.53.0",
+    "@types/three": "^0.187.0",
     "appwrite": "^29.5.0",
     "es-module-shims": "^2.8.4",
     "hono": "^4.13.23",
@@ -41,6 +42,7 @@
     "node-appwrite": "^32.5.0",
     "rxjs": "~7.8.2",
     "tabler-icons-react": "^1.56.0",
+    "three": "^0.187.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {

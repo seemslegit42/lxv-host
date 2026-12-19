@@ -1,0 +1,83 @@
+---
+layout: article
+title: "Appwrite GraphQL API Specification"
+description: "Enterprise-grade, dual-purpose MDX specification for the Appwrite GraphQL API (/v1/graphql) covering transport protocols, selection sets, query batching, multipart uploads, security hardening, and multi-platform SDK integration."
+version: "2.5.0"
+status: "Production"
+owner: "Verdigris WebOS Architecture Board"
+last_updated: "2026-12-17"
+canonical_path: "/docs/apis/graphql"
+endpoint: "/v1/graphql"
+protocol: "GraphQL-over-HTTP"
+schema_draft: "https://json-schema.org/draft/2020-12/schema"
+related_protocols:
+  - name: "REST API"
+    path: "/docs/apis/rest"
+  - name: "Realtime API"
+    path: "/docs/apis/realtime"
+related_products:
+  - name: "Authentication"
+    path: "/docs/products/auth"
+  - name: "Databases Rows"
+    path: "/docs/products/databases/rows"
+tags: ["appwrite", "graphql", "api", "mdx", "specification", "batching", "multipart", "sdk", "security"]
+rag_chunk_strategy: "heading-h2"
+---
+
+# Appwrite GraphQL API Specification
+
+Appwrite supports multiple protocols for accessing the platform, including [REST](/docs/apis/rest), [GraphQL](/docs/apis/graphql), and [Realtime](/docs/apis/realtime).
+
+The GraphQL API enables strongly typed, client-driven querying and mutation of Appwrite platform resources through a single unified endpoint: `/v1/graphql`. **Every endpoint available through REST is available through GraphQL, with the explicit exception of OAuth flows** (which require HTTP redirect semantics handled exclusively via REST).
+
+---
+
+## 1. Suite Taxonomy & Bidirectional Navigation
+
+This specification suite is partitioned for progressive human disclosure and deterministic machine ingestion (RAG vector chunking, JSON Schema validation, and automated SDK verification).
+
+```text
+docs/apis/graphql/
+├── index.mdx                                  # Master GraphQL Specification & Capability Matrix
+├── conceptual/
+│   ├── protocol-and-transport.mdx             # /v1/graphql Wire Protocols, AST Lifecycle & _ Prefix Mapping
+│   ├── selection-sets-and-batching.mdx        # Selection Sets, Single vs Array Batching & Partial Errors
+│   └── security-and-performance.mdx           # Auth Scopes, CSP, Depth Limits, SSR Hygiene & Benchmarks
+├── api/
+│   ├── request-response-spec.mdx              # Canonical TS Contracts, Error Matrix & Decision Trees
+│   └── sdk-integration.mdx                    # Web TS, Verdigris Gateway, Flutter, Apple & Android Kotlin
+├── adr/
+│   ├── 0001-graphql-vs-rest-selection.md      # ADR: Protocol Selection & Payload Optimization
+│   └── 0002-model-parameter-prefix-mapping.md # ADR: `_` vs `$` Internal Parameter Convention
+├── schemas/
+│   ├── graphql-transport.schema.json          # Draft 2020-12 JSON Schema for Wire Envelopes
+│   └── appwrite-graphql.schema.graphql        # Canonical GraphQL SDL Subset
+└── examples/
+    ├── graphql-client.ts                      # Production TypeScript GraphQL & Multipart Client
+    ├── graphql-client.spec.ts                 # Executable Vitest / Bun Unit Test Suite
+    └── validate-graphql-docs.yml              # CI/CD Schema, Typecheck & Test Pipeline
+```
+
+---
+
+## 2. Machine-Readable Capability Matrix
+
+| Capability | Specification | Notes & Constraints | Cross-Reference |
+| :--- | :--- | :--- | :--- |
+| **Canonical Endpoint** | `POST /v1/graphql` & `GET /v1/graphql` | SDKs also target `/v1/graphql/mutation` for mutations | [Protocol & Transport](./conceptual/protocol-and-transport.mdx) |
+| **Content Types** | `application/json`, `application/graphql`, `multipart/form-data` | Supports single object, batch array, raw query, and file uploads | [Request & Response Spec](./api/request-response-spec.mdx) |
+| **Model Parameter Prefix** | `_` replaces `$` (`_id`, `_tableId`, `_createdAt`) | `$` is reserved by GraphQL for operation variable identifiers | [ADR-0002](./adr/0002-model-parameter-prefix-mapping.md) |
+| **Authentication** | Account sessions, `X-Appwrite-JWT`, `accountCreate*` mutations | OAuth flows remain REST-only | [Security & Performance](./conceptual/security-and-performance.mdx) |
+| **Batch Execution** | Single-operation multi-field OR JSON Array batching | Array batching supports mixed queries + mutations with isolated variables | [Selection Sets & Batching](./conceptual/selection-sets-and-batching.mdx) |
+| **Partial Failure Model** | Per-field `null` + `errors[].path` array | Sibling fields continue resolving when one field lacks scope | [Request & Response Spec](./api/request-response-spec.mdx) |
+| **Schema Validation** | Draft 2020-12 JSON Schema + GraphQL SDL | Validated continuously in CI | [Transport JSON Schema](./schemas/graphql-transport.schema.json) |
+
+---
+
+## 3. Quick-Start Cross-References
+
+- **Protocol Architects & Backend Engineers**: Start with [Protocol & Transport](./conceptual/protocol-and-transport.mdx) and [ADR-0001](./adr/0001-graphql-vs-rest-selection.md).
+- **Frontend & Mobile SDK Integrators**: Review [SDK Integration](./api/sdk-integration.mdx) and the production [TypeScript GraphQL Client](./examples/graphql-client.ts).
+- **Security & SRE Teams**: Audit [Security & Performance](./conceptual/security-and-performance.mdx) and the [Error-Handling Matrix](./api/request-response-spec.mdx#4-error-handling-matrix).
+- **Database Operations**: For creating, listing, updating, and deleting rows via GraphQL, refer to [Rows documentation](/docs/products/databases/rows) alongside [ADR-0002](./adr/0002-model-parameter-prefix-mapping.md).
+- **Authentication Workflows**: For session lifecycle and MFA flows, refer to the [Authentication Guide](/docs/products/auth).
