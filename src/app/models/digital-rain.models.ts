@@ -63,7 +63,7 @@ export const DIGITAL_RAIN_GLYPH_SETS: Record<GlyphSetId, GlyphSetDefinition> = {
   binary: {
     id: 'binary',
     label: 'Binary Matrix (0 / 1)',
-    glyphs: '01011001011010010101110001010110',
+    glyphs: '01',
   },
   katakana: {
     id: 'katakana',
@@ -112,15 +112,15 @@ export const DIGITAL_RAIN_GRADIENTS: Record<ColorGradientPresetId, GradientPrese
 
 export const DEFAULT_DIGITAL_RAIN_CONFIG: DigitalRainConfig = {
   enabled: true,
-  density: 1.0,
-  velocity: 1.0,
-  decayRate: 1.0,
-  glyphSet: 'letters',
+  density: 0.65,
+  velocity: 0.55,
+  decayRate: 0.8,
+  glyphSet: 'binary',
   gradientPreset: 'verdigris-neon',
   customHeadColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].headColor,
   customPrimaryColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].primaryColor,
   customSecondaryColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].secondaryColor,
-  parallaxStrength: 1.0,
+  parallaxStrength: 0.45,
   targetFps: 60,
   adaptiveThrottling: true,
   highContrast: false,

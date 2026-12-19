@@ -55,21 +55,21 @@ float sampleAtlas(float glyphIndex, vec2 cellUv) {
 
 vec4 computeLayer(vec2 screenUv, float scaleFactor, float speedScale, float seedOffset, float layerAlpha) {
   float densityNorm = clamp((uParams.x - 0.3) / 1.7, 0.0, 1.0);
-  float cellPx = mix(24.0, 11.0, densityNorm) * scaleFactor;
+  float cellPx = mix(30.0, 14.0, densityNorm) * scaleFactor;
   vec2 gridDims = max(vec2(8.0), uResolution / cellPx);
 
   float aspect = uResolution.x / max(1.0, uResolution.y);
   vec2 delta = screenUv - uMouse.xy;
   vec2 aspectDelta = vec2(delta.x * aspect, delta.y);
   float dist = length(aspectDelta);
-  float radius = 0.28;
+  float radius = 0.22;
   float influence = smoothstep(radius, 0.0, dist) * uMouse.z * clamp(uParams.w, 0.0, 2.0);
-  float wave = sin(dist * 34.0 - uTime * 6.5) * 0.5 + 0.5;
+  float wave = sin(dist * 20.0 - uTime * 1.6) * 0.5 + 0.5;
 
   vec2 dir = dist > 0.0001 ? aspectDelta / dist : vec2(0.0);
   vec2 warpedUv = screenUv
-    + dir * (influence * 0.018 * (0.6 + wave * 0.4))
-    + uMouseVel * (influence * 0.25);
+    + dir * (influence * 0.005 * (0.6 + wave * 0.4))
+    + uMouseVel * (influence * 0.08);
 
   vec2 gridPos = warpedUv * gridDims;
   vec2 cellId = floor(gridPos);
@@ -78,47 +78,52 @@ vec4 computeLayer(vec2 screenUv, float scaleFactor, float speedScale, float seed
   float colSeed = hash11(cellId.x + seedOffset * 131.7);
   float colSeed2 = hash11(cellId.x * 1.37 + seedOffset * 53.1 + 19.3);
 
-  float activeProb = clamp(0.45 + densityNorm * 0.52, 0.3, 0.97);
+  float activeProb = clamp(0.18 + densityNorm * 0.34, 0.14, 0.62);
   float isActiveCol = step(1.0 - activeProb, colSeed2);
 
-  float colSpeed = (0.55 + colSeed * 0.95) * uParams.y * speedScale * 7.5;
-  float cycleLen = gridDims.y + 28.0;
+  float colSpeed = (0.42 + colSeed * 0.68) * uParams.y * speedScale * 1.85;
+  float cycleLen = gridDims.y + 42.0 + colSeed * 24.0;
   float phase = colSeed2 * cycleLen;
   float headY = mod(uTime * colSpeed + phase, cycleLen) - 4.0;
 
   float distBehind = headY - cellId.y;
-  float trailLen = mix(22.0, 7.0, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)) * (0.7 + colSeed * 0.6);
+  float trailLen = mix(24.0, 9.0, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)) * (0.72 + colSeed * 0.56);
 
   float inTrail = step(0.0, distBehind) * step(distBehind, trailLen);
-  float headMask = smoothstep(1.35, 0.0, distBehind) * step(0.0, distBehind);
+  float headMask = smoothstep(1.2, 0.0, distBehind) * step(0.0, distBehind);
   float trailFade = clamp(1.0 - (distBehind / max(1.0, trailLen)), 0.0, 1.0);
-  float decayCurve = pow(trailFade, mix(1.05, 2.15, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)));
+  float decayCurve = pow(trailFade, mix(1.35, 2.5, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)));
 
-  float cellRand = hash12(cellId + seedOffset);
-  float flickerSpeed = (1.6 + colSeed * 2.8 + influence * 7.5) * max(0.35, uParams.y * 0.65);
-  float glyphStep = floor(uTime * flickerSpeed * (0.4 + cellRand * 0.6) + cellRand * 64.0);
+  // Coherent descending sequence: bits travel with the stream with rare slow flips.
+  float seqPos = floor(distBehind);
+  float bitRand = hash12(vec2(cellId.x + seedOffset * 3.1, seqPos + floor(colSeed2 * 37.0)));
+  float slowTick = floor(uTime * (0.09 + colSeed * 0.11) + bitRand * 12.0);
+  float flipMask = step(0.92, hash12(vec2(cellId.x + slowTick * 1.7, seqPos + slowTick)));
   float glyphCount = max(1.0, uAtlasInfo.z);
-  float glyphIndex = floor(mod(hash12(vec2(cellId.x + glyphStep, cellId.y + seedOffset)) * glyphCount, glyphCount));
+  float baseIdx = floor(mod(bitRand * glyphCount, glyphCount));
+  float altIdx = floor(mod(baseIdx + 1.0, glyphCount));
+  float glyphIndex = mix(baseIdx, altIdx, flipMask);
 
   float glyphMask = sampleAtlas(glyphIndex, cellUv);
 
-  float secondaryMix = smoothstep(0.35, 0.95, fract(colSeed * 3.17 + screenUv.y * 0.25 + influence * 0.45));
+  float secondaryMix = smoothstep(0.55, 1.0, fract(colSeed * 3.17 + screenUv.y * 0.18 + influence * 0.25)) * 0.45;
   vec3 trailColor = mix(uPrimaryColor, uSecondaryColor, secondaryMix);
-  vec3 finalRgb = mix(trailColor, uHeadColor, clamp(headMask + influence * 0.35, 0.0, 1.0));
+  vec3 finalRgb = mix(trailColor, uHeadColor, clamp(headMask * 0.85 + influence * 0.15, 0.0, 1.0));
 
   float hc = uAtlasInfo.w;
   float contrastMask = hc > 0.5 ? smoothstep(0.18, 0.55, glyphMask) : glyphMask;
-  float lumBoost = hc > 0.5 ? 1.45 : (1.0 + headMask * 0.55 + influence * 0.4);
+  float lumBoost = hc > 0.5 ? 1.3 : (0.85 + headMask * 0.28 + influence * 0.16);
+  float colDepth = 0.55 + colSeed * 0.45;
 
-  float alpha = contrastMask * inTrail * max(headMask * 0.98, decayCurve * 0.78) * isActiveCol * layerAlpha;
+  float alpha = contrastMask * inTrail * max(headMask * 0.68, decayCurve * 0.36) * isActiveCol * colDepth * layerAlpha;
   return vec4(finalRgb * lumBoost, clamp(alpha, 0.0, 1.0));
 }
 
 void main() {
   vec2 screenUv = vec2(vUv.x, 1.0 - vUv.y);
 
-  vec4 fg = computeLayer(screenUv, 1.0, 1.0, 1.0, 0.95);
-  vec4 bg = computeLayer(screenUv + vec2(0.017, 0.0), 1.45, 0.62, 7.3, 0.42);
+  vec4 fg = computeLayer(screenUv, 1.0, 1.0, 1.0, 0.72);
+  vec4 bg = computeLayer(screenUv + vec2(0.021, 0.0), 1.55, 0.55, 7.3, 0.26);
 
   vec3 blendedRgb = fg.rgb * fg.a + bg.rgb * bg.a * (1.0 - fg.a * 0.65);
   float blendedAlpha = clamp(fg.a + bg.a * (1.0 - fg.a), 0.0, 1.0);
@@ -185,21 +190,21 @@ float sampleAtlas(float glyphIndex, vec2 cellUv) {
 
 vec4 computeLayer(vec2 screenUv, float scaleFactor, float speedScale, float seedOffset, float layerAlpha) {
   float densityNorm = clamp((uParams.x - 0.3) / 1.7, 0.0, 1.0);
-  float cellPx = mix(24.0, 11.0, densityNorm) * scaleFactor;
+  float cellPx = mix(30.0, 14.0, densityNorm) * scaleFactor;
   vec2 gridDims = max(vec2(8.0), uResolution / cellPx);
 
   float aspect = uResolution.x / max(1.0, uResolution.y);
   vec2 delta = screenUv - uMouse.xy;
   vec2 aspectDelta = vec2(delta.x * aspect, delta.y);
   float dist = length(aspectDelta);
-  float radius = 0.28;
+  float radius = 0.22;
   float influence = smoothstep(radius, 0.0, dist) * uMouse.z * clamp(uParams.w, 0.0, 2.0);
-  float wave = sin(dist * 34.0 - uTime * 6.5) * 0.5 + 0.5;
+  float wave = sin(dist * 20.0 - uTime * 1.6) * 0.5 + 0.5;
 
   vec2 dir = dist > 0.0001 ? aspectDelta / dist : vec2(0.0);
   vec2 warpedUv = screenUv
-    + dir * (influence * 0.018 * (0.6 + wave * 0.4))
-    + uMouseVel * (influence * 0.25);
+    + dir * (influence * 0.005 * (0.6 + wave * 0.4))
+    + uMouseVel * (influence * 0.08);
 
   vec2 gridPos = warpedUv * gridDims;
   vec2 cellId = floor(gridPos);
@@ -208,47 +213,52 @@ vec4 computeLayer(vec2 screenUv, float scaleFactor, float speedScale, float seed
   float colSeed = hash11(cellId.x + seedOffset * 131.7);
   float colSeed2 = hash11(cellId.x * 1.37 + seedOffset * 53.1 + 19.3);
 
-  float activeProb = clamp(0.45 + densityNorm * 0.52, 0.3, 0.97);
+  float activeProb = clamp(0.18 + densityNorm * 0.34, 0.14, 0.62);
   float isActiveCol = step(1.0 - activeProb, colSeed2);
 
-  float colSpeed = (0.55 + colSeed * 0.95) * uParams.y * speedScale * 7.5;
-  float cycleLen = gridDims.y + 28.0;
+  float colSpeed = (0.42 + colSeed * 0.68) * uParams.y * speedScale * 1.85;
+  float cycleLen = gridDims.y + 42.0 + colSeed * 24.0;
   float phase = colSeed2 * cycleLen;
   float headY = mod(uTime * colSpeed + phase, cycleLen) - 4.0;
 
   float distBehind = headY - cellId.y;
-  float trailLen = mix(22.0, 7.0, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)) * (0.7 + colSeed * 0.6);
+  float trailLen = mix(24.0, 9.0, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)) * (0.72 + colSeed * 0.56);
 
   float inTrail = step(0.0, distBehind) * step(distBehind, trailLen);
-  float headMask = smoothstep(1.35, 0.0, distBehind) * step(0.0, distBehind);
+  float headMask = smoothstep(1.2, 0.0, distBehind) * step(0.0, distBehind);
   float trailFade = clamp(1.0 - (distBehind / max(1.0, trailLen)), 0.0, 1.0);
-  float decayCurve = pow(trailFade, mix(1.05, 2.15, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)));
+  float decayCurve = pow(trailFade, mix(1.35, 2.5, clamp((uParams.z - 0.3) / 2.2, 0.0, 1.0)));
 
-  float cellRand = hash12(cellId + seedOffset);
-  float flickerSpeed = (1.6 + colSeed * 2.8 + influence * 7.5) * max(0.35, uParams.y * 0.65);
-  float glyphStep = floor(uTime * flickerSpeed * (0.4 + cellRand * 0.6) + cellRand * 64.0);
+  // Coherent descending sequence: bits travel with the stream with rare slow flips.
+  float seqPos = floor(distBehind);
+  float bitRand = hash12(vec2(cellId.x + seedOffset * 3.1, seqPos + floor(colSeed2 * 37.0)));
+  float slowTick = floor(uTime * (0.09 + colSeed * 0.11) + bitRand * 12.0);
+  float flipMask = step(0.92, hash12(vec2(cellId.x + slowTick * 1.7, seqPos + slowTick)));
   float glyphCount = max(1.0, uAtlasInfo.z);
-  float glyphIndex = floor(mod(hash12(vec2(cellId.x + glyphStep, cellId.y + seedOffset)) * glyphCount, glyphCount));
+  float baseIdx = floor(mod(bitRand * glyphCount, glyphCount));
+  float altIdx = floor(mod(baseIdx + 1.0, glyphCount));
+  float glyphIndex = mix(baseIdx, altIdx, flipMask);
 
   float glyphMask = sampleAtlas(glyphIndex, cellUv);
 
-  float secondaryMix = smoothstep(0.35, 0.95, fract(colSeed * 3.17 + screenUv.y * 0.25 + influence * 0.45));
+  float secondaryMix = smoothstep(0.55, 1.0, fract(colSeed * 3.17 + screenUv.y * 0.18 + influence * 0.25)) * 0.45;
   vec3 trailColor = mix(uPrimaryColor, uSecondaryColor, secondaryMix);
-  vec3 finalRgb = mix(trailColor, uHeadColor, clamp(headMask + influence * 0.35, 0.0, 1.0));
+  vec3 finalRgb = mix(trailColor, uHeadColor, clamp(headMask * 0.85 + influence * 0.15, 0.0, 1.0));
 
   float hc = uAtlasInfo.w;
   float contrastMask = hc > 0.5 ? smoothstep(0.18, 0.55, glyphMask) : glyphMask;
-  float lumBoost = hc > 0.5 ? 1.45 : (1.0 + headMask * 0.55 + influence * 0.4);
+  float lumBoost = hc > 0.5 ? 1.3 : (0.85 + headMask * 0.28 + influence * 0.16);
+  float colDepth = 0.55 + colSeed * 0.45;
 
-  float alpha = contrastMask * inTrail * max(headMask * 0.98, decayCurve * 0.78) * isActiveCol * layerAlpha;
+  float alpha = contrastMask * inTrail * max(headMask * 0.68, decayCurve * 0.36) * isActiveCol * colDepth * layerAlpha;
   return vec4(finalRgb * lumBoost, clamp(alpha, 0.0, 1.0));
 }
 
 void main() {
   vec2 screenUv = vec2(vUv.x, 1.0 - vUv.y);
 
-  vec4 fg = computeLayer(screenUv, 1.0, 1.0, 1.0, 0.95);
-  vec4 bg = computeLayer(screenUv + vec2(0.017, 0.0), 1.45, 0.62, 7.3, 0.42);
+  vec4 fg = computeLayer(screenUv, 1.0, 1.0, 1.0, 0.72);
+  vec4 bg = computeLayer(screenUv + vec2(0.021, 0.0), 1.55, 0.55, 7.3, 0.26);
 
   vec3 blendedRgb = fg.rgb * fg.a + bg.rgb * bg.a * (1.0 - fg.a * 0.65);
   float blendedAlpha = clamp(fg.a + bg.a * (1.0 - fg.a), 0.0, 1.0);

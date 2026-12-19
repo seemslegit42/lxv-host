@@ -64,7 +64,7 @@ export class WebGLRainEngine {
   private ctx2d: CanvasRenderingContext2D | null = null;
   private readonly fallbackColumns = new Float32Array(MAX_FALLBACK_COLUMNS * FALLBACK_STRIDE);
   private fallbackColumnCount = 0;
-  private fallbackGlyphChars = Array.from(DIGITAL_RAIN_GLYPH_SETS.letters.glyphs);
+  private fallbackGlyphChars = Array.from(DIGITAL_RAIN_GLYPH_SETS.binary.glyphs);
 
   private readonly colorBuffer = new Float32Array(9);
   private readonly frameTimeRing = new Float64Array(FRAME_RING_SIZE);
@@ -330,7 +330,7 @@ export class WebGLRainEngine {
   }
 
   private syncColorsAndAtlas(): void {
-    const def = DIGITAL_RAIN_GLYPH_SETS[this.config.glyphSet] ?? DIGITAL_RAIN_GLYPH_SETS.letters;
+    const def = DIGITAL_RAIN_GLYPH_SETS[this.config.glyphSet] ?? DIGITAL_RAIN_GLYPH_SETS.binary;
     this.fallbackGlyphChars = Array.from(def.glyphs);
 
     if (this.atlas) {
@@ -558,7 +558,7 @@ export class WebGLRainEngine {
 
   private computeEstimatedColumnCount(): number {
     const densityNorm = Math.min(1, Math.max(0, (this.config.density - 0.3) / 1.7));
-    const cellPx = 24 - densityNorm * 13;
+    const cellPx = 30 - densityNorm * 16;
     return Math.max(8, Math.floor(this.cssWidth / cellPx));
   }
 
@@ -588,9 +588,10 @@ export class WebGLRainEngine {
       const base = i * FALLBACK_STRIDE;
       this.fallbackColumns[base] = i * gutter + gutter * 0.25;
       this.fallbackColumns[base + 1] = Math.random() * this.cssHeight;
-      this.fallbackColumns[base + 2] = 0.65 + Math.random() * 0.9;
-      this.fallbackColumns[base + 3] = 8 + Math.floor(Math.random() * 7);
-      this.fallbackColumns[base + 4] = i % 5 === 0 ? 1 : 0;
+      this.fallbackColumns[base + 2] = 0.45 + Math.random() * 0.65;
+      this.fallbackColumns[base + 3] = 10 + Math.floor(Math.random() * 10);
+      // Flag ~45% of columns as secondary-tinted or inactive in draw pass via fractional value.
+      this.fallbackColumns[base + 4] = Math.random();
     }
   }
 
@@ -600,38 +601,44 @@ export class WebGLRainEngine {
 
     ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
     const glyphSize = this.cssWidth < 640 ? 15 : 14;
-    ctx.font = `${this.effectiveHighContrast ? '700' : '500'} ${glyphSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.font = `${this.effectiveHighContrast ? '700' : '300'} ${glyphSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.textBaseline = 'top';
 
-    const speedStep = dtSec * 60 * this.config.velocity;
+    const densityNorm = Math.min(1, Math.max(0, (this.config.density - 0.3) / 1.7));
+    const activeCutoff = Math.min(0.62, Math.max(0.14, 0.18 + densityNorm * 0.34));
+    const speedStep = dtSec * 18 * this.config.velocity;
     const decayMultiplier = Math.max(0.45, Math.min(1.6, 1.35 - this.config.decayRate * 0.3));
     const chars = this.fallbackGlyphChars;
     const charLen = Math.max(1, chars.length);
 
     for (let c = 0; c < this.fallbackColumnCount; c++) {
       const base = c * FALLBACK_STRIDE;
+      const colSeed = this.fallbackColumns[base + 4];
+      if (colSeed > activeCutoff) continue;
+
       const x = this.fallbackColumns[base];
       let y = this.fallbackColumns[base + 1] + this.fallbackColumns[base + 2] * speedStep;
-      const trail = Math.max(4, Math.floor(this.fallbackColumns[base + 3] * decayMultiplier));
-      const isSecondary = this.fallbackColumns[base + 4] > 0.5;
+      const trail = Math.max(5, Math.floor(this.fallbackColumns[base + 3] * decayMultiplier));
+      const isSecondary = colSeed > activeCutoff * 0.82;
 
-      if (y - trail * glyphSize > this.cssHeight + glyphSize) {
-        y = -Math.random() * this.cssHeight * 0.35;
+      if (y - trail * glyphSize > this.cssHeight + glyphSize * 8) {
+        y = -Math.random() * this.cssHeight * 0.65 - glyphSize * 4;
       }
       this.fallbackColumns[base + 1] = y;
 
       for (let i = 0; i < trail; i++) {
         const gy = y - i * glyphSize;
         if (gy < -glyphSize || gy > this.cssHeight) continue;
-        const fade = 1 - i / trail;
+        const fade = Math.pow(1 - i / trail, 1.45);
         ctx.fillStyle =
           i === 0
             ? this.config.customHeadColor
             : isSecondary
               ? this.config.customSecondaryColor
               : this.config.customPrimaryColor;
-        ctx.globalAlpha = fade * (i === 0 ? 0.92 : this.effectiveHighContrast ? 0.82 : 0.55);
-        const ch = chars[(Math.floor(y / glyphSize) + i + c) % charLen] ?? '0';
+        ctx.globalAlpha = fade * (i === 0 ? 0.58 : this.effectiveHighContrast ? 0.65 : 0.28);
+        const bitHash = Math.abs(Math.sin((c + 1) * 12.9898 + (i + 1) * 78.233) * 43758.5453);
+        const ch = chars[Math.floor(bitHash) % charLen] ?? '0';
         ctx.fillText(ch, x, gy);
       }
     }

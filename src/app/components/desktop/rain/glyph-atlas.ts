@@ -15,7 +15,7 @@ export interface GlyphAtlasLayout {
 }
 
 export function getGlyphAtlasLayout(glyphSet: GlyphSetId): GlyphAtlasLayout {
-  const def = DIGITAL_RAIN_GLYPH_SETS[glyphSet] ?? DIGITAL_RAIN_GLYPH_SETS.letters;
+  const def = DIGITAL_RAIN_GLYPH_SETS[glyphSet] ?? DIGITAL_RAIN_GLYPH_SETS.binary;
   const maxCells = ATLAS_GRID_COLS * ATLAS_GRID_ROWS;
   const chars = Array.from(def.glyphs).slice(0, maxCells);
   return {
@@ -51,7 +51,7 @@ export class GlyphTextureAtlas {
     this.texture.magFilter = THREE.LinearFilter;
     this.texture.anisotropy = Math.max(1, Math.min(4, maxAnisotropy));
 
-    this.update('letters', false);
+    this.update('binary', false);
   }
 
   get glyphCount(): number {
@@ -77,8 +77,8 @@ export class GlyphTextureAtlas {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const fontSize = highContrast ? Math.floor(ATLAS_CELL_PX * 0.72) : Math.floor(ATLAS_CELL_PX * 0.66);
-    const fontWeight = highContrast ? '800' : '600';
+    const fontSize = highContrast ? Math.floor(ATLAS_CELL_PX * 0.68) : Math.floor(ATLAS_CELL_PX * 0.54);
+    const fontWeight = highContrast ? '700' : '300';
     ctx.font = `${fontWeight} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
 
     const count = layout.glyphs.length;
@@ -94,8 +94,8 @@ export class GlyphTextureAtlas {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
         ctx.strokeText(ch, cx, cy);
       } else {
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.16)';
+        ctx.shadowBlur = 1.5;
       }
 
       ctx.fillStyle = '#FFFFFF';

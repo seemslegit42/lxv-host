@@ -25,7 +25,7 @@ import { WebGLRainEngine } from './rain/webgl-rain-engine';
       inset: 0;
       pointer-events: none;
       mix-blend-mode: screen;
-      opacity: 0.72;
+      opacity: 0.42;
       z-index: 1;
     }
   `,
