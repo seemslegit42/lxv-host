@@ -4,28 +4,28 @@
 
 // Contracts
 export type {
-  CartridgeLifecycleState,
-  ResourceQuota,
   CartridgeDescriptor,
   CartridgeHealthReport,
-  CartridgeProvisionResult,
-  CartridgeWakeResult,
   CartridgeHibernationResult,
-  CartridgeTeardownResult,
-  CartridgeSupervisor,
+  CartridgeLifecycleState,
+  CartridgeProvisionResult,
   CartridgeRegistry,
+  CartridgeSupervisor,
+  CartridgeTeardownResult,
+  CartridgeWakeResult,
+  ResourceQuota,
 } from './contracts/cartridge-manifest.js';
 
 // Registry
 export {
+  type CartridgeStateManager,
   InMemoryCartridgeRegistry,
   InMemoryCartridgeStateManager,
-  type CartridgeStateManager,
 } from './registry/cartridge-registry.js';
 
 // Services
 export {
-  CartridgeSupervisorImpl,
-  type CartridgeSupervisorConfig,
   type CartridgeProcessHandle,
+  type CartridgeSupervisorConfig,
+  CartridgeSupervisorImpl,
 } from './services/cartridge-supervisor.js';

@@ -225,14 +225,12 @@ describe('AppwriteDatabaseService', () => {
 
     expect(inserted.$id).toBeDefined();
     expect(inserted.$createdAt).toBeDefined();
-    expect(inserted['email']).toBe('alex.vance@verdigris.cloud');
+    expect(inserted.email).toBe('alex.vance@verdigris.cloud');
 
     const updatedDb = dbService.getDatabase('db_enterprise_core')!;
     const updatedUsersTable = updatedDb.tables.find((t) => t.id === 'tbl_users')!;
     expect(updatedUsersTable.recordsCount).toBe(initialRecords + 1);
-    expect(updatedUsersTable.sampleRecords?.some((r) => r['email'] === 'alex.vance@verdigris.cloud')).toBe(
-      true,
-    );
+    expect(updatedUsersTable.sampleRecords?.some((r) => r.email === 'alex.vance@verdigris.cloud')).toBe(true);
 
     const auditEvent = auditService.allLogs()[0];
     expect(auditEvent.action).toBe('APPWRITE_RECORD_INSERTED');

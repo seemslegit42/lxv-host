@@ -39,7 +39,7 @@ export class WallpaperService {
   private hydrate(): void {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && stored.startsWith('data:image/')) {
+      if (stored?.startsWith('data:image/')) {
         this.customImage.set(stored);
       }
     } catch {

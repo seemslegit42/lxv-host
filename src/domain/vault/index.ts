@@ -5,21 +5,21 @@
 // Contracts
 export type {
   AeadCipher,
-  VaultOpenOptions,
-  VaultResult,
+  ColumnDef,
+  EncryptionKey,
+  IndexDef,
+  KeyManager,
+  SchemaMigration,
+  TableSchema,
   VaultEngine,
   VaultManager,
-  VectorEncoding,
-  VectorDistanceFn,
+  VaultOpenOptions,
+  VaultResult,
   VectorColumnDef,
-  TableSchema,
-  ColumnDef,
-  IndexDef,
-  SchemaMigration,
-  EncryptionKey,
-  KeyManager,
+  VectorDistanceFn,
+  VectorEncoding,
 } from './contracts/vault.js';
 
 // Services
 export { VaultEngineImpl } from './services/vault-engine.js';
-export { VaultManagerImpl, KeyManagerImpl } from './services/vault-manager.js';
+export { KeyManagerImpl, VaultManagerImpl } from './services/vault-manager.js';

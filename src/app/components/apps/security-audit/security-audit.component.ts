@@ -1,11 +1,11 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
 import { AuditService } from '../../../services/audit.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
 import { NotificationService } from '../../../services/notification.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-security-audit',
@@ -426,7 +426,7 @@ export class SecurityAuditComponent {
           l.action.toLowerCase().includes(q) ||
           l.details.toLowerCase().includes(q) ||
           l.userId.toLowerCase().includes(q) ||
-          (l.targetEntity && l.targetEntity.toLowerCase().includes(q)),
+          l.targetEntity?.toLowerCase().includes(q),
       );
     }
 

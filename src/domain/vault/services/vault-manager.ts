@@ -4,12 +4,12 @@
  */
 
 import type {
-  VaultOpenOptions,
-  VaultEngine,
-  VaultManager,
+  AeadCipher,
   EncryptionKey,
   KeyManager,
-  AeadCipher,
+  VaultEngine,
+  VaultManager,
+  VaultOpenOptions,
 } from '../contracts/vault.js';
 import { VaultEngineImpl } from './vault-engine.js';
 
@@ -60,7 +60,7 @@ export class VaultManagerImpl implements VaultManager {
   }
 
   private validateEncryptionKey(hexKey: string): void {
-    if (!hexKey || hexKey.length !== 64) {
+    if (hexKey?.length !== 64) {
       throw new Error('Encryption key must be 64 hex characters (32 bytes)');
     }
     // Verify it's valid hex

@@ -5,10 +5,10 @@
 
 import type {
   AeadCipher,
-  VectorDistanceFn,
-  TableSchema,
-  SchemaMigration,
   EncryptionKey,
+  SchemaMigration,
+  TableSchema,
+  VectorDistanceFn,
 } from '../../../domain/vault/index.js';
 
 export type CreateVaultRequest = Readonly<{

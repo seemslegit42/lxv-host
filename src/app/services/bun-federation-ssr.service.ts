@@ -11,7 +11,9 @@ export type SSRRemoteManifest = Readonly<{
   readonly version: string;
   readonly entryModuleUrl: string;
   readonly integrityDigest: string;
-  readonly sharedDependencies: Readonly<Record<string, { readonly version: string; readonly singleton: boolean; readonly poolId?: string }>>;
+  readonly sharedDependencies: Readonly<
+    Record<string, { readonly version: string; readonly singleton: boolean; readonly poolId?: string }>
+  >;
   readonly exposedModules: Readonly<Record<string, string>>;
 }>;
 
@@ -79,7 +81,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
    * Get federation manifest for a remote
    */
   getRemoteManifest(remoteName: string): SSRRemoteConfig | undefined {
-    return this.config?.remotes.find(r => r.name === remoteName);
+    return this.config?.remotes.find((r) => r.name === remoteName);
   }
 
   /**
@@ -136,7 +138,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
         }
       }
 
-      const allValid = chunkResults.every(r => r.valid);
+      const allValid = chunkResults.every((r) => r.valid);
       return {
         valid: entryValid && allValid,
         entryValid,
@@ -195,7 +197,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
         } catch {
           // Ignore preload failures
         }
-      })
+      }),
     );
   }
 
@@ -249,7 +251,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
   updateRemoteConfig(remoteName: string, updates: Partial<SSRRemoteConfig>): boolean {
     if (!this.config) return false;
 
-    const index = this.config.remotes.findIndex(r => r.name === remoteName);
+    const index = this.config.remotes.findIndex((r) => r.name === remoteName);
     if (index === -1) return false;
 
     const updatedRemotes = [...this.config.remotes];
@@ -267,7 +269,7 @@ ${JSON.stringify(this.importMapCache, null, 2)}
   addRemote(remote: SSRRemoteConfig): void {
     if (!this.config) return;
 
-    if (this.config.remotes.some(r => r.name === remote.name)) {
+    if (this.config.remotes.some((r) => r.name === remote.name)) {
       throw new Error(`Remote ${remote.name} already exists`);
     }
 
@@ -281,10 +283,10 @@ ${JSON.stringify(this.importMapCache, null, 2)}
   removeRemote(remoteName: string): boolean {
     if (!this.config) return false;
 
-    const index = this.config.remotes.findIndex(r => r.name === remoteName);
+    const index = this.config.remotes.findIndex((r) => r.name === remoteName);
     if (index === -1) return false;
 
-    const updatedRemotes = this.config.remotes.filter(r => r.name !== remoteName);
+    const updatedRemotes = this.config.remotes.filter((r) => r.name !== remoteName);
     this.config = { ...this.config!, remotes: updatedRemotes };
     this.manifestCache.delete(remoteName);
     this.importMapCache = null;

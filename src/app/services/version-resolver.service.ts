@@ -13,7 +13,6 @@ import type {
 
 @Injectable({ providedIn: 'root' })
 export class VersionResolverService {
-
   /**
    * Resolve shared dependency versions across all registered remotes
    * Returns resolved versions and any conflicts detected
@@ -78,7 +77,7 @@ export class VersionResolverService {
 
     for (const manifest of remotes) {
       const poolId = this.determinePoolId(manifest, resolution);
-      
+
       if (!pools.has(poolId)) {
         pools.set(poolId, {
           poolId,
@@ -86,7 +85,7 @@ export class VersionResolverService {
           remotes: [],
         });
       }
-      
+
       const pool = pools.get(poolId)!;
       if (!pool.remotes.includes(manifest.name)) {
         pools.set(poolId, {
@@ -101,10 +100,10 @@ export class VersionResolverService {
 
   private determinePoolId(manifest: RemoteEntryManifest, resolution: VersionResolutionResult): string {
     // If this remote has no conflicts, use default pool
-    const hasConflicts = Object.entries(manifest.sharedDependencies).some(
-      ([depName, config]) => resolution.conflicts[depName]?.includes(config.version)
+    const hasConflicts = Object.entries(manifest.sharedDependencies).some(([depName, config]) =>
+      resolution.conflicts[depName]?.includes(config.version),
     );
-    
+
     if (!hasConflicts) {
       return 'default';
     }

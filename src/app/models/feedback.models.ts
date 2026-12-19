@@ -1,12 +1,7 @@
 export type FeedbackRating = 1 | 2 | 3 | 4 | 5;
 
 export type FeedbackCategory =
-  | 'bug_report'
-  | 'feature_request'
-  | 'usability_ux'
-  | 'performance'
-  | 'integration_api'
-  | 'praise';
+  'bug_report' | 'feature_request' | 'usability_ux' | 'performance' | 'integration_api' | 'praise';
 
 export type FeedbackSentiment = 'positive' | 'neutral' | 'negative';
 

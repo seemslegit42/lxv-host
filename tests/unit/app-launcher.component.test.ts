@@ -4,12 +4,12 @@ import {
   AppLauncherComponent,
   type AppLauncherItem,
 } from '../../src/app/components/apps/app-launcher/app-launcher.component';
+import { BunFederationSSRService } from '../../src/app/services/bun-federation-ssr.service';
+import { DependencyPoolManager } from '../../src/app/services/dependency-pool-manager.service';
 import { NativeFederationService } from '../../src/app/services/native-federation.service';
+import { NFEventRegistryService } from '../../src/app/services/nf-event-registry.service';
 import { SRIValidatorService } from '../../src/app/services/sri-validator.service';
 import { VersionResolverService } from '../../src/app/services/version-resolver.service';
-import { DependencyPoolManager } from '../../src/app/services/dependency-pool-manager.service';
-import { NFEventRegistryService } from '../../src/app/services/nf-event-registry.service';
-import { BunFederationSSRService } from '../../src/app/services/bun-federation-ssr.service';
 import { WindowManagerService } from '../../src/app/services/window-manager.service';
 
 describe('AppLauncherComponent', () => {

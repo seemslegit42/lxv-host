@@ -102,32 +102,32 @@ class MockProjectRepository {
     const existing = this.getWithOwnership(projectId, userId, userTeams);
 
     // Enforce immutability of createdBy
-    if ('createdBy' in updates && updates['createdBy'] !== existing.createdBy) {
+    if ('createdBy' in updates && updates.createdBy !== existing.createdBy) {
       throw new Error(
-        `appwrite: validation error - createdBy is immutable and cannot be updated from ${existing.createdBy} to ${updates['createdBy']}`,
+        `appwrite: validation error - createdBy is immutable and cannot be updated from ${existing.createdBy} to ${updates.createdBy}`,
       );
     }
 
     // Enforce immutability of teamId
-    if ('teamId' in updates && updates['teamId'] !== existing.teamId) {
+    if ('teamId' in updates && updates.teamId !== existing.teamId) {
       throw new Error(
-        `appwrite: validation error - teamId is immutable and cannot be updated from ${existing.teamId} to ${updates['teamId']}`,
+        `appwrite: validation error - teamId is immutable and cannot be updated from ${existing.teamId} to ${updates.teamId}`,
       );
     }
 
     // Strip immutable fields from application
     const cleanUpdates = { ...updates };
-    delete cleanUpdates['createdBy'];
-    delete cleanUpdates['teamId'];
-    delete cleanUpdates['$id'];
-    delete cleanUpdates['$createdAt'];
-    delete cleanUpdates['$updatedAt'];
+    delete cleanUpdates.createdBy;
+    delete cleanUpdates.teamId;
+    delete cleanUpdates.$id;
+    delete cleanUpdates.$createdAt;
+    delete cleanUpdates.$updatedAt;
 
-    if (typeof cleanUpdates['name'] === 'string') {
-      existing.name = cleanUpdates['name'].trim();
+    if (typeof cleanUpdates.name === 'string') {
+      existing.name = cleanUpdates.name.trim();
     }
-    if (typeof cleanUpdates['description'] === 'string') {
-      existing.description = cleanUpdates['description'];
+    if (typeof cleanUpdates.description === 'string') {
+      existing.description = cleanUpdates.description;
     }
     existing.$updatedAt = new Date().toISOString();
 

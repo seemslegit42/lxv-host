@@ -116,7 +116,7 @@ export class AuditService {
       targetEntity: event.targetEntity,
       status: event.status || 'success',
       details: event.details,
-      ipAddress: '192.168.1.' + Math.floor(Math.random() * 100 + 10),
+      ipAddress: `192.168.1.${Math.floor(Math.random() * 100 + 10)}`,
     };
 
     this.auditLogs.update((logs) => [entry, ...logs]);

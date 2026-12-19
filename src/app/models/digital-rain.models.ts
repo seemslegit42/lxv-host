@@ -1,11 +1,7 @@
 export type GlyphSetId = 'letters' | 'greek' | 'binary' | 'katakana';
 
 export type ColorGradientPresetId =
-  | 'verdigris-neon'
-  | 'cyber-magenta'
-  | 'emerald-core'
-  | 'amber-terminal'
-  | 'high-contrast';
+  'verdigris-neon' | 'cyber-magenta' | 'emerald-core' | 'amber-terminal' | 'high-contrast';
 
 export type RainRendererMode = 'webgl2' | 'webgl1' | 'canvas2d-fallback' | 'reduced-motion';
 

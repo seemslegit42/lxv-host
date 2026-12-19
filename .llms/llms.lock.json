@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-22T23:48:16.712Z",
+  "updatedAt": "2026-12-19T13:04:23.213Z",
   "entries": {
     "hono": {
       "slug": "hono",
@@ -12,6 +12,50 @@
       "checksum": "05b10a86d9b1f5e9fe0cc06501e6aa2d8dd1fced586557eb7fdc40c8131bd176",
       "size": 5927,
       "name": "Hono"
+    },
+    "material-ui-aka-mui": {
+      "slug": "material-ui-aka-mui",
+      "format": "llms.txt",
+      "sourceUrl": "https://mui.com/material-ui/llms.txt",
+      "etag": "W/\"5a32cce0b9f8b50dccb47da2c76c52fc-ssl\"",
+      "lastModified": null,
+      "fetchedAt": "2026-12-19T13:04:21.839Z",
+      "checksum": "a058ea5ebd32a7f4fb6de80fc72413c52493cae8283ae06f4b84a3033089a244",
+      "size": 22761,
+      "name": "Material UI (aka MUI)"
+    },
+    "genaiscript": {
+      "slug": "genaiscript",
+      "format": "llms.txt",
+      "sourceUrl": "https://microsoft.github.io/genaiscript/llms.txt",
+      "etag": "W/\"68d6ad39-996\"",
+      "lastModified": "Fri, 26 Sep 2025 15:11:53 GMT",
+      "fetchedAt": "2026-12-19T13:04:22.038Z",
+      "checksum": "5fd97e28a3c3ffaaa7c5bb67f6ca0d8d7f4c25d15fdb5d2d26c2ad5f20116243",
+      "size": 2454,
+      "name": "GenAIScript"
+    },
+    "llms-txtio": {
+      "slug": "llms-txtio",
+      "format": "llms.txt",
+      "sourceUrl": "https://llms-txt.io/llms.txt",
+      "etag": null,
+      "lastModified": null,
+      "fetchedAt": "2026-12-19T13:04:22.536Z",
+      "checksum": "23ef7185149ec6d5583f274c94cdc7f212c17e180d28435405cff5a36586248f",
+      "size": 6462,
+      "name": "llms-txt.io"
+    },
+    "analog": {
+      "slug": "analog",
+      "format": "llms.txt",
+      "sourceUrl": "https://analogjs.org/llms.txt",
+      "etag": "W/\"6b254a4c-147f\"",
+      "lastModified": "Fri, 18 Dec 2026 14:59:24 GMT",
+      "fetchedAt": "2026-12-19T13:04:23.213Z",
+      "checksum": "8086a6e69d8352a5e5b52d19f50c608661697bc058e8dd44ba422e6603db1500",
+      "size": 5247,
+      "name": "Analog"
     }
   }
 }

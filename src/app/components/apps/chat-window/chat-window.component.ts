@@ -12,7 +12,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { BladesService } from '../../../services/blades.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
 
@@ -224,7 +223,6 @@ export class ChatWindowComponent implements AfterViewChecked, OnDestroy {
 
   private readonly http = inject(HttpClient);
   private readonly windowManager = inject(WindowManagerService);
-  private readonly bladesService = inject(BladesService);
 
   public readonly inputControl = new FormControl<string>('', { nonNullable: true });
   public readonly isGenerating = signal<boolean>(false);

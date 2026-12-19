@@ -5,21 +5,20 @@
 
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-
-import { GatewaySecurityEngineImpl, defaultGatewayConfig } from '../../../domain/gateway/index.js';
 import {
+  CartridgeSupervisorImpl,
   InMemoryCartridgeRegistry,
   InMemoryCartridgeStateManager,
-  CartridgeSupervisorImpl,
 } from '../../../domain/cartridge/index.js';
-import { VaultManagerImpl, KeyManagerImpl } from '../../../domain/vault/index.js';
 import { FederationOrchestratorImpl } from '../../../domain/federation/index.js';
+import { defaultGatewayConfig, GatewaySecurityEngineImpl } from '../../../domain/gateway/index.js';
+import { KeyManagerImpl, VaultManagerImpl } from '../../../domain/vault/index.js';
 
 import { CartridgeApplicationServiceImpl } from '../../cartridge/services/cartridge-application.service.js';
-import { VaultApplicationServiceImpl } from '../../vault/services/vault-application.service.js';
 import { FederationApplicationServiceImpl } from '../../federation/services/federation-application.service.js';
-import { GatewayApplicationServiceImpl } from '../services/gateway-application.service.js';
+import { VaultApplicationServiceImpl } from '../../vault/services/vault-application.service.js';
 import { createGatewayRoutes } from '../routes/gateway.routes.js';
+import { GatewayApplicationServiceImpl } from '../services/gateway-application.service.js';
 
 export interface GatewayServerConfig {
   port: number;

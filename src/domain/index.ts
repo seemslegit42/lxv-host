@@ -5,12 +5,9 @@
 
 // Cartridge Runtime Domain
 export * from './cartridge/index.js';
-
-// Data Vault Domain
-export * from './vault/index.js';
-
 // Native Federation Domain
 export * from './federation/index.js';
-
 // Zero-Trust Gateway Domain
 export * from './gateway/index.js';
+// Data Vault Domain
+export * from './vault/index.js';

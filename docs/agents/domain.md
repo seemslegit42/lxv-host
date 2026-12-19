@@ -1,41 +1,35 @@
-# Domain Docs: Mintlify
+# Domain Docs
 
-This repo uses **Mintlify** for documentation. The engineering skills should consume domain documentation as follows:
+How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
 ## Before exploring, read these
 
-- **Mintlify docs site**: The authoritative source for domain concepts, API references, and guides. URL: configured in `mint.json` at repo root.
-- **`GLOSSARY.md`** at the repo root (if present): local term definitions that may not yet be in Mintlify.
-- **`docs/adr/`**: Architecture Decision Records for significant technical decisions.
-- **Mintlify navigation structure**: The sidebar/categories in Mintlify reflect the domain boundaries — use them to understand context separation.
+- **`GLOSSARY.md`** at the repo root.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in.
+
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
 
+Single-context repo:
+
 ```
 /
-├── mint.json                 # Mintlify config (source of truth for doc structure)
-├── GLOSSARY.md               # Local term definitions (supplement to Mintlify)
-├── docs/adr/                 # ADRs (numbered: 0001-title.md)
-│   ├── 0001-*.md
-│   └── ...
-├── docs/agents/              # Agent-specific configs (this folder)
-└── src/                      # Application code
+├── GLOSSARY.md
+├── docs/adr/
+│   ├── 0001-event-sourced-orders.md
+│   └── 0002-postgres-for-write-model.md
+└── src/
 ```
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in **Mintlify** (primary) or `GLOSSARY.md` (local supplement). Don't drift to synonyms the docs explicitly avoid.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
 
-If the concept you need isn't in Mintlify or the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
 ## Flag ADR conflicts
 
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
-
-## Mintlify-specific notes
-
-- **API references** in Mintlify are generated from OpenAPI specs (`contracts/openapi/webos.v1.yaml`) — prefer those for endpoint/contract details.
-- **Versioned docs**: Mintlify supports versioning; check the version dropdown when referencing docs.
-- **Edit links**: Mintlify pages show "Edit this page" links pointing to the source (usually the repo) — use them to trace back to source files.

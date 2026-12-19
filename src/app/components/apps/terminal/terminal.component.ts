@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 interface TerminalLog {
   time: string;

@@ -4,21 +4,21 @@
 
 // Contracts
 export type {
-  RemoteEntryManifest,
-  SharedDependencyConfig,
-  ImportMapConfig,
-  RemoteMountState,
-  FederationOrchestrator,
-  VersionResolutionResult,
   DependencyPool,
-  SRIValidator,
   FederationEvent,
   FederationEventBus,
+  FederationOrchestrator,
+  ImportMapConfig,
+  RemoteEntryManifest,
+  RemoteMountState,
+  SharedDependencyConfig,
+  SRIValidator,
+  VersionResolutionResult,
 } from './contracts/federation.js';
 
 // Services
 export {
+  DependencyPoolManager,
   FederationOrchestratorImpl,
   VersionResolver,
-  DependencyPoolManager,
 } from './services/federation-orchestrator.js';

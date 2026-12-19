@@ -66,15 +66,7 @@ export const AuditCategory = {
   PROCESS: 'process',
 } as const;
 export type AuditCategory =
-  | 'database'
-  | 'system'
-  | 'security'
-  | 'auth'
-  | 'wopi'
-  | 'rbac'
-  | 'filesystem'
-  | 'process'
-  | string;
+  'database' | 'system' | 'security' | 'auth' | 'wopi' | 'rbac' | 'filesystem' | 'process' | string;
 
 export const AuditSeverity = {
   INFO: 'info',
@@ -224,14 +216,7 @@ export interface AuditLogEntry {
 }
 
 export type NotificationCategory =
-  | 'task'
-  | 'update'
-  | 'security'
-  | 'message'
-  | 'database'
-  | 'system'
-  | 'audit'
-  | string;
+  'task' | 'update' | 'security' | 'message' | 'database' | 'system' | 'audit' | string;
 export type NotificationPriority = 'low' | 'normal' | 'high' | 'critical' | string;
 
 export interface WebOsNotification {

@@ -3,7 +3,7 @@
  * Reactive state management for vault operations in Angular shell
  */
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { computed, Injectable, inject, signal } from '@angular/core';
 import { ApiClientService } from './api-client.service';
 
 export interface VaultInfo {

@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import {
-  clampRainNumber,
   ColorGradientPresetId,
+  clampRainNumber,
   DEFAULT_DIGITAL_RAIN_CONFIG,
   DIGITAL_RAIN_GLYPH_SETS,
   DIGITAL_RAIN_GRADIENTS,

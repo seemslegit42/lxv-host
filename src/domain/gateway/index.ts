@@ -4,30 +4,30 @@
 
 // Contracts
 export type {
+  GatewayAuthResult,
+  GatewayAuthzResult,
+  GatewayConfig,
+  GatewayMiddleware,
+  GatewayRateLimitResult,
+  GatewayRequest,
+  GatewaySecurityEngine,
+  GatewaySSRFResult,
+  JWK,
+  JWKS,
+  JWKSProvider,
   ProtectedResourceMetadata,
-  VerifiedIdentity,
-  TokenValidationResult,
-  TokenValidationError,
   RateLimitConfig,
   RateLimitResult,
   SSRFCheckResult,
   SSRFError,
-  GatewaySecurityEngine,
-  GatewayMiddleware,
-  GatewayRequest,
-  GatewayAuthResult,
-  GatewayAuthzResult,
-  GatewayRateLimitResult,
-  GatewaySSRFResult,
-  JWKSProvider,
-  JWKS,
-  JWK,
-  GatewayConfig,
+  TokenValidationError,
+  TokenValidationResult,
+  VerifiedIdentity,
 } from './contracts/gateway.js';
 
 // Services
 export {
-  GatewaySecurityEngineImpl,
-  GatewayMiddlewareFactory,
   defaultGatewayConfig,
+  GatewayMiddlewareFactory,
+  GatewaySecurityEngineImpl,
 } from './services/gateway-security.js';

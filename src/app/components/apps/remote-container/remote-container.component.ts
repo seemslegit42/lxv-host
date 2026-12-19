@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
-import { Component, Input, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, inject, OnInit, signal } from '@angular/core';
 import { ProcessDescriptor, RemoteDefinition } from '../../../models/webos.models';
 import { NativeFederationService } from '../../../services/native-federation.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-remote-container',
@@ -170,9 +170,6 @@ import { NativeFederationService } from '../../../services/native-federation.ser
 export class RemoteContainerComponent implements OnInit {
   @Input({ required: true }) pid!: string;
   @Input() descriptor?: ProcessDescriptor;
-
-  @ViewChild('dynamicMountContainer', { read: ViewContainerRef })
-  private dynamicMountContainer?: ViewContainerRef;
 
   protected readonly federationService = inject(NativeFederationService);
 

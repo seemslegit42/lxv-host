@@ -3,16 +3,16 @@
  * Data Transfer Objects for cartridge lifecycle management API
  */
 
-import type { PaginatedResponse } from '../../common/dtos/base.js';
 import type {
-  CartridgeLifecycleState,
-  ResourceQuota,
   CartridgeDescriptor,
   CartridgeHealthReport,
+  CartridgeLifecycleState,
   CartridgeProvisionResult,
-  CartridgeWakeResult,
   CartridgeTeardownResult,
+  CartridgeWakeResult,
+  ResourceQuota,
 } from '../../../domain/cartridge/index.js';
+import type { PaginatedResponse } from '../../common/dtos/base.js';
 
 export type CreateCartridgeRequest = Readonly<{
   readonly cartridgeId: string;

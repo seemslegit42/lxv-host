@@ -4,36 +4,75 @@ include:
   - path: appwrite/docker-compose.yml
 
 services:
-  lexvos-ssr:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    environment:
-      - PORT=3001
-    networks:
-      - gateway
-
   lexvos-api:
     build:
       context: ./go
       dockerfile: Dockerfile
+    container_name: lexvos-api
+    env_file:
+      - .env
     environment:
       - PORT=8080
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     networks:
       - gateway
       - appwrite
+    volumes:
+      - lexvos-tenants-data:/app/data/tenants
+    restart: unless-stopped
+
+  lexvos-ssr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lexvos-ssr
+    env_file:
+      - .env
+    environment:
+      - PORT=3001
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - gateway
+    depends_on:
+      lexvos-api:
+        condition: service_healthy
+    restart: unless-stopped
 
   caddy:
     image: caddy:latest
+    container_name: lexvos-caddy
     ports:
       - "3000:3000"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      lexvos-ssr:
+        condition: service_healthy
+      lexvos-api:
+        condition: service_healthy
     networks:
       - gateway
+    restart: unless-stopped
 
 networks:
   gateway:
     name: gateway
   appwrite:
     name: appwrite
+
+volumes:
+  lexvos-tenants-data:

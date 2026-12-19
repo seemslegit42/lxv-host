@@ -4,13 +4,13 @@
  */
 
 import type {
-  RemoteEntryManifest,
-  SharedDependencyConfig,
-  ImportMapConfig,
-  RemoteMountState,
-  VersionResolutionResult,
   DependencyPool,
   FederationEvent,
+  ImportMapConfig,
+  RemoteEntryManifest,
+  RemoteMountState,
+  SharedDependencyConfig,
+  VersionResolutionResult,
 } from '../../../domain/federation/index.js';
 
 export type RegisterRemoteRequest = Readonly<{

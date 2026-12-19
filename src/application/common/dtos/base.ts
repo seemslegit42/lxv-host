@@ -4,8 +4,7 @@
  */
 
 export type Result<T, E = ApplicationError> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
 export type ApplicationError = Readonly<{
   readonly code: string;

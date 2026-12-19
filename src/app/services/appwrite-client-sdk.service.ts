@@ -1,15 +1,5 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import {
-  Account,
-  Channel,
-  Client,
-  ID,
-  Query,
-  Realtime,
-  Storage,
-  TablesDB,
-  Teams,
-} from 'appwrite';
+import { Account, Channel, Client, ID, Query, Realtime, Storage, TablesDB, Teams } from 'appwrite';
 import { environment } from '../../environments/environment';
 
 export interface RealtimeStreamEvent {
@@ -154,9 +144,7 @@ export class AppwriteClientSdkService {
     this.realtimeEvents.update((prev) => [
       {
         id: ID.unique(),
-        channels: [
-          `tablesdb.${environment.appwrite.databaseId}.tables.projects.rows`,
-        ],
+        channels: [`tablesdb.${environment.appwrite.databaseId}.tables.projects.rows`],
         events: [eventType],
         timestamp: new Date().toISOString(),
         payloadSummary,

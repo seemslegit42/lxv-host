@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { PolarBenefitType, PolarIngestEvent, PolarMeter } from '../../src/app/models/webos.models';
+import { PolarIngestEvent } from '../../src/app/models/webos.models';
 import { PolarBillingService } from '../../src/app/services/polar-billing.service';
 
 describe('PolarBillingService', () => {

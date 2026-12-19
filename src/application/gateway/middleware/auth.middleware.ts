@@ -6,8 +6,8 @@
 import type { Context, Next } from 'hono';
 import type {
   GatewaySecurityEngine,
-  VerifiedIdentity,
   RateLimitConfig,
+  VerifiedIdentity,
 } from '../../../domain/gateway/index.js';
 import { createErrorResponse } from '../../common/dtos/base.js';
 
@@ -31,7 +31,7 @@ export function createAuthMiddleware(engine: GatewaySecurityEngine, expectedAudi
   return async (c: Context, next: Next) => {
     const authHeader = c.req.header('Authorization');
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       const metadata = await engine.discoverResourceMetadata(new URL(c.req.url).origin);
       return c.json(
         createErrorResponse({

@@ -1,5 +1,4 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { TablerIconComponent } from '../common/tabler-icon.component';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { AuditCategory, AuditSeverity, UserRole } from '../../models/webos.models';
 import { AuditService } from '../../services/audit.service';
@@ -7,6 +6,7 @@ import { AuthRbacService } from '../../services/auth-rbac.service';
 import { GatewayService } from '../../services/gateway.service';
 import { NotificationService } from '../../services/notification.service';
 import { WindowManagerService } from '../../services/window-manager.service';
+import { TablerIconComponent } from '../common/tabler-icon.component';
 
 @Component({
   selector: 'app-status-bar',

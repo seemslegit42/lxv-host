@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { NativeFederationService } from '../../../services/native-federation.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-native-federation-studio',

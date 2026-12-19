@@ -4,13 +4,13 @@
  */
 
 import type {
+  GatewayConfig,
+  JWKS,
   ProtectedResourceMetadata,
-  TokenValidationResult,
   RateLimitConfig,
   RateLimitResult,
   SSRFCheckResult,
-  GatewayConfig,
-  JWKS,
+  TokenValidationResult,
 } from '../../../domain/gateway/index.js';
 
 export type TokenValidationRequest = Readonly<{

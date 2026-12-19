@@ -1,8 +1,8 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { TablerIconComponent } from '../common/tabler-icon.component';
 import { Component, inject } from '@angular/core';
 import { NotificationService } from '../../services/notification.service';
 import { WindowManagerService } from '../../services/window-manager.service';
+import { TablerIconComponent } from '../common/tabler-icon.component';
 import { DockComponent } from '../dock/dock.component';
 import { StatusBarComponent } from '../status-bar/status-bar.component';
 import { WindowComponent } from '../window/window.component';

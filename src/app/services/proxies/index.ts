@@ -9,29 +9,29 @@ export {
   type PaginatedResponse,
 } from './api-client.service.js';
 export {
-  CartridgeStateService,
   type CartridgeDescriptor,
-  type CartridgeHealthReport,
   type CartridgeDetail,
+  type CartridgeHealthReport,
+  CartridgeStateService,
 } from './cartridge-state.service.js';
 export {
-  VaultStateService,
-  type VaultInfo,
-  type VaultHealth,
-  type EncryptionKeyInfo,
-} from './vault-state.service.js';
-export {
+  type DependencyPool,
   FederationStateService,
+  type ImportMapConfig,
   type RemoteEntryManifest,
   type RemoteMountState,
-  type ImportMapConfig,
   type VersionResolutionResult,
-  type DependencyPool,
 } from './federation-state.service.js';
 export {
   GatewayStateService,
-  type VerifiedIdentity,
-  type ResourceMetadata,
   type RateLimitInfo,
+  type ResourceMetadata,
   type SSRFValidationResult,
+  type VerifiedIdentity,
 } from './gateway-state.service.js';
+export {
+  type EncryptionKeyInfo,
+  type VaultHealth,
+  type VaultInfo,
+  VaultStateService,
+} from './vault-state.service.js';

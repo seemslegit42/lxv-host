@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, Input, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { ProcessDescriptor } from '../../../models/webos.models';
 import { NativeFederationService, RemoteDefinition } from '../../../services/native-federation.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 export interface AppLauncherItem {
   id: string;
@@ -327,7 +327,7 @@ export class AppLauncherComponent {
     const remotes = this.federationService.remotes();
     const federatedItems: AppLauncherItem[] = remotes.map((rem: RemoteDefinition) => ({
       id: `remote-${rem.name}`,
-      name: rem.name.replace(/^remote-/, '').toUpperCase() + ' (Micro-Frontend)',
+      name: `${rem.name.replace(/^remote-/, '').toUpperCase()} (Micro-Frontend)`,
       category: rem.name.includes('copilot') ? 'ai' : 'federated',
       icon: rem.name.includes('analytics')
         ? 'insights'

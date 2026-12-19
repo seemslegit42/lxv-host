@@ -27,14 +27,23 @@ export type NFRemoteRegistration = Readonly<{
 export type NFRegistryEvent =
   | { readonly type: 'remote:registered'; readonly remote: NFRemoteRegistration }
   | { readonly type: 'remote:unregistered'; readonly remoteName: string }
-  | { readonly type: 'event:published'; readonly remoteName: string; readonly eventType: NFEventType; readonly payload: NFEventPayload }
+  | {
+      readonly type: 'event:published';
+      readonly remoteName: string;
+      readonly eventType: NFEventType;
+      readonly payload: NFEventPayload;
+    }
   | { readonly type: 'event:subscribed'; readonly remoteName: string; readonly eventType: NFEventType }
   | { readonly type: 'event:unsubscribed'; readonly remoteName: string; readonly eventType: NFEventType };
 
 export type NFEventRegistry = Readonly<{
   readonly registerRemote: (registration: NFRemoteRegistration) => Promise<void>;
   readonly unregisterRemote: (remoteName: string) => Promise<void>;
-  readonly subscribe: (remoteName: string, eventType: NFEventType, callback: NFEventCallback) => Promise<() => void>;
+  readonly subscribe: (
+    remoteName: string,
+    eventType: NFEventType,
+    callback: NFEventCallback,
+  ) => Promise<() => void>;
   readonly publish: (remoteName: string, eventType: NFEventType, payload: NFEventPayload) => Promise<void>;
   readonly getRemote: (remoteName: string) => NFRemoteRegistration | undefined;
   readonly listRemotes: () => readonly NFRemoteRegistration[];
@@ -95,8 +104,10 @@ export class NFEventRegistryService implements NFEventRegistry {
     if (this.remotes.has(name)) {
       // Update existing registration
       const existing = this.remotes.get(name)!;
-      if (JSON.stringify(existing.eventChannels) !== JSON.stringify(eventChannels) ||
-          JSON.stringify(existing.exposedModules) !== JSON.stringify(exposedModules)) {
+      if (
+        JSON.stringify(existing.eventChannels) !== JSON.stringify(eventChannels) ||
+        JSON.stringify(existing.exposedModules) !== JSON.stringify(exposedModules)
+      ) {
         this.remotes.set(name, { name, eventChannels, exposedModules });
         this.emit({ type: 'remote:registered', remote: { name, eventChannels, exposedModules } });
       }
@@ -147,7 +158,7 @@ export class NFEventRegistryService implements NFEventRegistry {
   async subscribe(
     remoteName: string,
     eventType: NFEventType,
-    callback: NFEventCallback
+    callback: NFEventCallback,
   ): Promise<() => void> {
     // Wait for remote to be registered if not yet available
     await this.waitForRemote(remoteName);
@@ -177,11 +188,7 @@ export class NFEventRegistryService implements NFEventRegistry {
   /**
    * Publish an event to a remote's subscribers
    */
-  async publish(
-    remoteName: string,
-    eventType: NFEventType,
-    payload: unknown
-  ): Promise<void> {
+  async publish(remoteName: string, eventType: NFEventType, payload: unknown): Promise<void> {
     const channels = this.subscriptions.get(remoteName);
     if (!channels) {
       // Remote not registered, silently ignore or queue for later
@@ -244,13 +251,16 @@ export class NFEventRegistryService implements NFEventRegistry {
       await Promise.race([
         initEntry.promise,
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`Timeout waiting for remote ${remoteName}`)), timeoutMs)
+          setTimeout(() => reject(new Error(`Timeout waiting for remote ${remoteName}`)), timeoutMs),
         ),
       ]);
     } else {
       // Wait for registration via event listener
       await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error(`Timeout waiting for remote ${remoteName}`)), timeoutMs);
+        const timeout = setTimeout(
+          () => reject(new Error(`Timeout waiting for remote ${remoteName}`)),
+          timeoutMs,
+        );
         const unsubscribe = this.onEvent((event) => {
           if (event.type === 'remote:registered' && event.remote.name === remoteName) {
             clearTimeout(timeout);

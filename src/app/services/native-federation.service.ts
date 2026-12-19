@@ -7,11 +7,11 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { loadRemoteModule } from '@angular-architects/native-federation';
 import { RemoteDefinition } from '../models/webos.models';
-import { SRIValidatorService } from './sri-validator.service';
-import { VersionResolverService } from './version-resolver.service';
+import { BunFederationSSRService, type SSRRemoteConfig } from './bun-federation-ssr.service';
 import { DependencyPoolManager } from './dependency-pool-manager.service';
 import { NFEventRegistryService } from './nf-event-registry.service';
-import { BunFederationSSRService, type SSRRemoteConfig } from './bun-federation-ssr.service';
+import { SRIValidatorService } from './sri-validator.service';
+import { VersionResolverService } from './version-resolver.service';
 
 export type { RemoteDefinition } from '../models/webos.models';
 
@@ -67,7 +67,6 @@ export class NativeFederationService {
 
   // Cache for ETag-based remote entry caching
   private etagCache = new Map<string, { etag: string; timestamp: number }>();
-  private manifestCache = new Map<string, { manifest: string; etag?: string; timestamp: number }>();
 
   constructor() {
     this.hydrateFromStorage();
@@ -165,7 +164,8 @@ export class NativeFederationService {
       const cached = this.etagCache.get('/federation.manifest.json');
       const headers: Record<string, string> = { 'Cache-Control': 'no-cache' };
 
-      if (cached && Date.now() - cached.timestamp < 60000) { // 1 minute cache
+      if (cached && Date.now() - cached.timestamp < 60000) {
+        // 1 minute cache
         headers['If-None-Match'] = cached.etag;
       }
 
@@ -318,7 +318,7 @@ export class NativeFederationService {
    * Get remote configuration by name
    */
   private getRemoteConfig(name: string): RemoteDefinition | undefined {
-    return this.remotes().find(r => r.name === name);
+    return this.remotes().find((r) => r.name === name);
   }
 
   private updateRemoteStatus(name: string, status: RemoteDefinition['status'], latencyMs?: number): void {
@@ -350,7 +350,7 @@ export class NativeFederationService {
       integrityDigest?: string;
       sharedDependencies?: Record<string, { version: string; singleton: boolean; poolId?: string }>;
       exposedModules?: Record<string, string>;
-    } = {}
+    } = {},
   ): void {
     this.remotes.update((list) => [
       ...list.filter((r) => r.name !== name),
@@ -377,7 +377,10 @@ export class NativeFederationService {
     this.registerWithBunSSR(name, url, exposedModule, options);
 
     // Register with event registry
-    this.registerWithEventRegistry(name, options.exposedModules ? Object.values(options.exposedModules)[0] : './Component');
+    this.registerWithEventRegistry(
+      name,
+      options.exposedModules ? Object.values(options.exposedModules)[0] : './Component',
+    );
 
     this.addLog(`[Registry] Registered dynamic remote '${name}' -> ${url}`);
     this.persistRemoteConfigs();
@@ -395,7 +398,7 @@ export class NativeFederationService {
       integrityDigest?: string;
       sharedDependencies?: Record<string, { version: string; singleton: boolean; poolId?: string }>;
       exposedModules?: Record<string, string>;
-    } = {}
+    } = {},
   ): void {
     const remoteConfig: SSRRemoteConfig = {
       name,
@@ -475,7 +478,6 @@ export class NativeFederationService {
     );
   }
 
-
   public knownRemotes(): RemoteDefinition[] {
     return this.remotes().map((r) => ({
       ...r,
@@ -524,7 +526,7 @@ export class NativeFederationService {
    * Get all registered remotes for Bun SSR
    */
   getBunSSRRemotes(): SSRRemoteConfig[] {
-    return this.remotes().map(r => {
+    return this.remotes().map((r) => {
       return {
         name: r.name,
         version: r.version ?? '1.0.0',
@@ -556,7 +558,12 @@ export class NativeFederationService {
       await this.bunSSR.initialize({
         remotes: this.getBunSSRRemotes(),
         sharedDependencies: sharedDeps,
-        trustedOrigins: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3003'],
+        trustedOrigins: [
+          'http://localhost:3000',
+          'http://localhost:3001',
+          'http://localhost:3002',
+          'http://localhost:3003',
+        ],
         sriValidation: true,
       });
     }
@@ -571,7 +578,7 @@ export class NativeFederationService {
   async subscribeToRemoteEvents(
     remoteName: string,
     eventType: string,
-    callback: (payload: unknown) => void | Promise<void>
+    callback: (payload: unknown) => void | Promise<void>,
   ): Promise<() => void> {
     return this.eventRegistry.subscribe(remoteName, eventType, callback);
   }

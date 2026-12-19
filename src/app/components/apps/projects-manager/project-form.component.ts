@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService } from '../../../services/project.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-project-form',

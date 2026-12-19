@@ -1,9 +1,9 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProjectRecord } from '../../../services/appwrite-backend-api.service';
 import { ProjectService } from '../../../services/project.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { ProjectFormComponent } from './project-form.component';
 
 @Component({
@@ -217,9 +217,7 @@ export class ProjectListComponent {
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return list;
     return list.filter(
-      (p) =>
-        p.name.toLowerCase().includes(query) ||
-        (p.description && p.description.toLowerCase().includes(query)),
+      (p) => p.name.toLowerCase().includes(query) || p.description?.toLowerCase().includes(query),
     );
   });
 

@@ -5,10 +5,10 @@
 
 import type {
   CartridgeDescriptor,
-  CartridgeProvisionResult,
-  CartridgeWakeResult,
   CartridgeHealthReport,
+  CartridgeProvisionResult,
   CartridgeSupervisor,
+  CartridgeWakeResult,
   ResourceQuota,
 } from '../contracts/cartridge-manifest.js';
 import { InMemoryCartridgeRegistry, InMemoryCartridgeStateManager } from '../registry/cartridge-registry.js';

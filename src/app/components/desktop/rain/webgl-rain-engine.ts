@@ -629,7 +629,7 @@ export class WebGLRainEngine {
       for (let i = 0; i < trail; i++) {
         const gy = y - i * glyphSize;
         if (gy < -glyphSize || gy > this.cssHeight) continue;
-        const fade = Math.pow(1 - i / trail, 1.45);
+        const fade = (1 - i / trail) ** 1.45;
         ctx.fillStyle =
           i === 0
             ? this.config.customHeadColor

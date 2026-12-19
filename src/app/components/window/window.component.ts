@@ -1,5 +1,4 @@
 import { Component, computed, Input, inject, signal } from '@angular/core';
-import { TablerIconComponent } from '../common/tabler-icon.component';
 import { ProcessDescriptor, WindowBounds } from '../../models/webos.models';
 import { WindowManagerService } from '../../services/window-manager.service';
 import { AgentFsExplorerComponent } from '../apps/agentfs-explorer/agentfs-explorer.component';
@@ -18,6 +17,7 @@ import { SettingsComponent } from '../apps/settings/settings.component';
 import { TerminalComponent } from '../apps/terminal/terminal.component';
 import { UatPortalComponent } from '../apps/uat-portal/uat-portal.component';
 import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
+import { TablerIconComponent } from '../common/tabler-icon.component';
 
 @Component({
   selector: 'app-window',

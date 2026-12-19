@@ -6,23 +6,23 @@
 import type {
   CartridgeDescriptor,
   CartridgeLifecycleState,
-  CartridgeSupervisor,
   CartridgeRegistry,
+  CartridgeSupervisor,
 } from '../../../domain/cartridge/index.js';
+import type { ApplicationError, Result } from '../../common/dtos/base.js';
 import type {
-  CreateCartridgeRequest,
-  UpdateCartridgeRequest,
-  CartridgeQueryParams,
-  CartridgeListResponse,
   CartridgeDetailResponse,
-  ProvisionCartridgeResponse,
-  WakeCartridgeResponse,
-  HibernateCartridgesResponse,
-  TeardownCartridgeResponse,
   CartridgeHealthResponse,
+  CartridgeListResponse,
+  CartridgeQueryParams,
   CartridgeStateTransitionEvent,
+  CreateCartridgeRequest,
+  HibernateCartridgesResponse,
+  ProvisionCartridgeResponse,
+  TeardownCartridgeResponse,
+  UpdateCartridgeRequest,
+  WakeCartridgeResponse,
 } from '../dtos/cartridge.dtos.js';
-import type { Result, ApplicationError } from '../../common/dtos/base.js';
 
 export interface CartridgeApplicationService {
   provisionCartridge(

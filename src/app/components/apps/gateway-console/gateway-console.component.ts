@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PoAContributionParams, PoARewardResult } from '../../../models/webos.models';
 import { GatewayService } from '../../../services/gateway.service';
 import { LicenseValidationResult, PolarBillingService } from '../../../services/polar-billing.service';
 import { XiEconomyService } from '../../../services/xi-economy.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-gateway-console',

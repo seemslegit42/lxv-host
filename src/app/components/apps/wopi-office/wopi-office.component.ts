@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, WopiDocument } from '../../../models/webos.models';
@@ -7,6 +6,7 @@ import { AuditService } from '../../../services/audit.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
 import { NotificationService } from '../../../services/notification.service';
 import { WopiService } from '../../../services/wopi.service';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 @Component({
   selector: 'app-wopi-office',

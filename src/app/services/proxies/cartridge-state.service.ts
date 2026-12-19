@@ -3,7 +3,7 @@
  * Reactive state management for cartridge lifecycle in Angular shell
  */
 
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { computed, effect, Injectable, inject, signal } from '@angular/core';
 import { ApiClientService } from './api-client.service';
 
 export interface CartridgeDescriptor {

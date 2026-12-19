@@ -92,11 +92,7 @@ describe('DigitalRain Three.js Subsystems', () => {
     });
 
     engine.resize(1440, 900);
-    engine.applyConfig(
-      { ...DEFAULT_DIGITAL_RAIN_CONFIG, density: 1.5, highContrast: true },
-      true,
-      false,
-    );
+    engine.applyConfig({ ...DEFAULT_DIGITAL_RAIN_CONFIG, density: 1.5, highContrast: true }, true, false);
 
     const last = recorded.at(-1);
     expect(last).toBeDefined();
