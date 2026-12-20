@@ -40,7 +40,9 @@ import {
   ResilientHttpClient,
 } from './server/resilient-http-client';
 
-const browserDistFolder = join(import.meta.dirname, '../browser');
+const browserDistFolder = existsSync(join(import.meta.dirname, '../browser'))
+  ? join(import.meta.dirname, '../browser')
+  : join(import.meta.dirname, '../dist/app/browser');
 
 const app = new Hono();
 
@@ -1304,15 +1306,17 @@ app.all('/api/*', async (c) => {
 // STATIC FILES + ANGULAR SSR / SPA FALLBACK
 // ============================================
 
-app.use('/assets/*', serveStatic({ root: browserDistFolder }));
-app.use('/*.ico', serveStatic({ root: browserDistFolder }));
-app.use('/*.png', serveStatic({ root: browserDistFolder }));
-app.use('/*.jpg', serveStatic({ root: browserDistFolder }));
-app.use('/*.svg', serveStatic({ root: browserDistFolder }));
-app.use('/*.webp', serveStatic({ root: browserDistFolder }));
-app.use('/*.json', serveStatic({ root: browserDistFolder }));
-app.use('/*.txt', serveStatic({ root: browserDistFolder }));
-app.use('/*.xml', serveStatic({ root: browserDistFolder }));
+if (existsSync(browserDistFolder)) {
+  app.use('/assets/*', serveStatic({ root: browserDistFolder }));
+  app.use('/*.ico', serveStatic({ root: browserDistFolder }));
+  app.use('/*.png', serveStatic({ root: browserDistFolder }));
+  app.use('/*.jpg', serveStatic({ root: browserDistFolder }));
+  app.use('/*.svg', serveStatic({ root: browserDistFolder }));
+  app.use('/*.webp', serveStatic({ root: browserDistFolder }));
+  app.use('/*.json', serveStatic({ root: browserDistFolder }));
+  app.use('/*.txt', serveStatic({ root: browserDistFolder }));
+  app.use('/*.xml', serveStatic({ root: browserDistFolder }));
+}
 
 const fallbackHtml = `<!doctype html>
 <html lang="en">
