@@ -1,0 +1,29 @@
+# Local Git hooks, installed by `bun run prepare` (or `bunx lefthook install`).
+# Documented in docs/gitlab-flow-guide.md section 3.
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{ts,js,json}"
+      run: bunx biome check --no-errors-on-unmatched {staged_files}
+    typecheck:
+      run: bunx tsc --noEmit -p tsconfig.app.json
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: |
+        head -n 1 {1} | grep -qE '^(feat|fix|chore|docs|test|ci|refactor|perf|build|style|revert)(\([^)]+\))?: .+' \
+          || { echo "Commit message must follow Conventional Commits: <type>(<scope>): <summary>"; exit 1; }
+
+pre-push:
+  commands:
+    tests:
+      run: bun test tests/unit tests/integration
+    go-tests:
+      run: |
+        if command -v go >/dev/null 2>&1; then
+          (cd go && go test ./...)
+        else
+          echo "Go toolchain not found; skipping go test"
+        fi
