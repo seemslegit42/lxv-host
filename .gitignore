@@ -50,3 +50,12 @@ Thumbs.db
 .go-cache/
 /bin/
 
+# Large third-party checkouts (do not commit)
+/third-party/
+
+# Scratch design specs (not part of the repo)
+/docs/superpowers/
+
+# Project coordination instructions (coordinator-side, not repo code)
+/SOUL.md
+

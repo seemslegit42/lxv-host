@@ -44,7 +44,7 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
             class="px-4 py-2 rounded-lg bg-[#3EB991] hover:bg-[#52caa1] text-[#0E1015] font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
           >
             <app-tabler-icon [name]="cicdService.isRunning() ? 'refresh' : 'player-play'" size="16" [class]="cicdService.isRunning() ? 'animate-spin' : ''" />
-            <span>{{ cicdService.isRunning() ? 'Running Pipeline...' : 'Run Pipeline' }}</span>
+            <span>{{ cicdService.isRunning() ? 'Pipeline is running' : 'Run Pipeline' }}</span>
           </button>
         </div>
       </header>
@@ -158,6 +158,13 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
                         </div>
                       </button>
                     }
+                    } @else {
+                      <div class="flex flex-col items-center justify-center py-10 text-center opacity-60">
+                        <app-tabler-icon name="git-pull-request" size="32" class="text-[#8C94A8] mb-2" />
+                        <p class="text-xs text-[#8C94A8] font-medium">No pipeline runs yet.</p>
+                        <p class="text-[11px] text-[#F5FFFA]/70 mt-1">Run a pipeline to see results here.</p>
+                      </div>
+                    }
                   </div>
                 </div>
 
@@ -211,7 +218,7 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
                                 <div>{{ log }}</div>
                               }
                               @if (step.logs.length === 0) {
-                                <div class="text-[#8C94A8]">Waiting for runner slot...</div>
+                                <div class="text-[#8C94A8]">Waiting for a runner slot — your pipeline is queued.</div>
                               }
                             </div>
                           }

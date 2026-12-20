@@ -57,26 +57,29 @@ The Hono API gateway handles:
 ## 🛠️ Development & Operations
 
 ### Prerequisites & Runtime
-- **Node.js**: v22+ (Strict type checking & ESM support)
-- **Package Manager**: `npm` / `bun`
+- **Bun**: v1.3.14 (strict type checking & ESM support)
+- **Package Manager**: `bun`
 
 ### Essential Commands
 
 ```bash
 # Install dependencies
-npm install
+bun install
 
 # Start development server on port 3000
-npm run start
+bun run start
 
-# Run unit and end-to-end test suites
+# Run unit, integration and end-to-end test suites
 bun test
 
-# Run Vitest unit tests
-npm run test:unit
+# Run unit and integration tests
+bun run test:unit
+
+# Run end-to-end tests
+bun run test:e2e
 
 # Compile and verify production build
-npm run build
+bun run build
 ```
 
 ---
