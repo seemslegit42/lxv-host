@@ -5,20 +5,20 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+  GatewayAuthResult,
+  GatewayAuthzResult,
+  GatewayConfig,
+  GatewayMiddleware,
+  GatewayRateLimitResult,
+  GatewayRequest,
+  GatewaySecurityEngine,
+  GatewaySSRFResult,
   ProtectedResourceMetadata,
-  VerifiedIdentity,
-  TokenValidationResult,
   RateLimitConfig,
   RateLimitResult,
   SSRFCheckResult,
-  GatewaySecurityEngine,
-  GatewayRequest,
-  GatewayMiddleware,
-  GatewayAuthResult,
-  GatewayAuthzResult,
-  GatewayRateLimitResult,
-  GatewaySSRFResult,
-  GatewayConfig,
+  TokenValidationResult,
+  VerifiedIdentity,
 } from '../contracts/gateway.js';
 
 export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
@@ -49,7 +49,7 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
       tokenCacheTtlSeconds: config.tokenCacheTtlSeconds ?? 300,
       jwksCacheTtlSeconds: config.jwksCacheTtlSeconds ?? 3600,
       maxRedirects: config.maxRedirects ?? 5,
-      hs256Secret: config.hs256Secret ?? process.env['GATEWAY_JWT_SECRET'] ?? 'lxvos-dev-gateway-secret',
+      hs256Secret: config.hs256Secret ?? process.env['GATEWAY_JWT_SECRET'],
     };
 
     this.blockedCidrs = this.config.ssrfBlockedCidrs
@@ -209,7 +209,11 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
     if (this.isBlockedHostname(hostname) || this.isIpInBlockedCidrs(hostname)) {
       return {
         ok: false,
-        error: { code: 'blocked_cidr', message: 'Hostname or IP resolves to blocked CIDR', blockedCidr: 'private' },
+        error: {
+          code: 'blocked_cidr',
+          message: 'Hostname or IP resolves to blocked CIDR',
+          blockedCidr: 'private',
+        },
       };
     }
 
@@ -418,8 +422,13 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
     const [ip, prefixStr] = cidr.split('/');
     const prefix = parseInt(prefixStr ?? '32', 10);
     const ipParts = ip.split('.').map(Number);
-    const ipNum = (((ipParts[0] ?? 0) << 24) | ((ipParts[1] ?? 0) << 16) | ((ipParts[2] ?? 0) << 8) | (ipParts[3] ?? 0)) >>> 0;
-    const mask = prefix === 0 ? 0 : (~((1 << (32 - prefix)) - 1)) >>> 0;
+    const ipNum =
+      (((ipParts[0] ?? 0) << 24) |
+        ((ipParts[1] ?? 0) << 16) |
+        ((ipParts[2] ?? 0) << 8) |
+        (ipParts[3] ?? 0)) >>>
+      0;
+    const mask = prefix === 0 ? 0 : ~((1 << (32 - prefix)) - 1) >>> 0;
     const start = (ipNum & mask) >>> 0;
     const end = (start | (~mask >>> 0)) >>> 0;
     return { start, end, prefix };
