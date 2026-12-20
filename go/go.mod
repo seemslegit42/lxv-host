@@ -5,6 +5,7 @@ go 1.26.5
 require (
 	github.com/appwrite/sdk-for-go/v7 v7.0.0
 	github.com/gin-gonic/gin v1.10.0
+	github.com/go-kratos/blades v0.6.0
 	golang.org/x/sync v0.7.0
 )
 
@@ -19,6 +20,8 @@ require (
 	github.com/go-playground/universal-translator v0.18.1 // indirect
 	github.com/go-playground/validator/v10 v10.20.0 // indirect
 	github.com/goccy/go-json v0.10.2 // indirect
+	github.com/google/jsonschema-go v0.3.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.2.7 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect

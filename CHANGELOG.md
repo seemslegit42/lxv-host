@@ -22,6 +22,9 @@ All notable changes to the lxvOS Host workspace are documented in this file.
 ### Removed
 - **Legacy GitHub Actions Node/npm Workflow**: Removed `.github/workflows/ci-cd.yml` in favor of `.gitlab-ci.yml`.
 
+### Fixed
+- **Restored quality gates (remediation pass)**: `bun run lint` is now the Biome gate (the angular-eslint flat-config path is broken upstream), `.gitlab-ci.yml` and `lefthook.yml` were restored from history, the Go module builds/vets/tests again, and `bun audit` is clean via a `minimatch` override.
+
 ## [Unreleased] - 2026-10-20
 
 ### Added

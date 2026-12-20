@@ -105,4 +105,38 @@ describe('GatewaySecurityEngineImpl', () => {
     expect(third.remaining).toBe(0);
     expect(third.retryAfterSeconds).toBeGreaterThan(0);
   });
+
+  it('rejects HS256 tokens when no secret is configured (fail closed)', async () => {
+    const previousSecret = process.env['GATEWAY_JWT_SECRET'];
+    delete process.env['GATEWAY_JWT_SECRET'];
+    try {
+      const engine = new GatewaySecurityEngineImpl({
+        issuerAllowlist: ['https://auth.example.com'],
+        audienceAllowlist: ['api.example.com'],
+      });
+      const now = Math.floor(Date.now() / 1000);
+      const token = signHs256Jwt(
+        {
+          iss: 'https://auth.example.com',
+          aud: 'api.example.com',
+          sub: 'usr_operator',
+          iat: now - 10,
+          exp: now + 300,
+        },
+        'lxvos-dev-gateway-secret',
+      );
+
+      const result = await engine.verifyBearerToken(token, 'api.example.com');
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.code).toBe('invalid_signature');
+      }
+    } finally {
+      if (previousSecret === undefined) {
+        delete process.env['GATEWAY_JWT_SECRET'];
+      } else {
+        process.env['GATEWAY_JWT_SECRET'] = previousSecret;
+      }
+    }
+  });
 });

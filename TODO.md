@@ -6,7 +6,7 @@
 - [x] Fix dev server startup arguments and configuration in `package.json`
 - [x] Fix TypeScript strict typing violations and Angular AOT compiler errors
 - [x] Implement `AppLauncherComponent` grid with category filtering and `WindowManagerService` integration
-- [x] Pass all unit tests (14/14 green) and ESLint checks (0 errors)
+- [x] Pass the full test suite (Bun unit/integration/e2e + the Vitest specs) and the Biome lint gate
 
 - [x] Refactor `go/app.go` with Gin web framework and Appwrite Go SDK best practices (multi-tenancy, team isolation, TablesDB CRUD, Blades AI agent)
 - [ ] Implement drag-and-drop custom desktop icon rearrangement

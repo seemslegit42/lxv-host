@@ -1,4 +1,4 @@
-version: '3.8'
+# Usage: docker compose --env-file .env up -d (a .env file is required; copy .env.example)
 
 include:
   - path: appwrite/docker-compose.yml

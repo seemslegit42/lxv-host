@@ -4,13 +4,13 @@ Compact instruction file for OpenCode sessions. Only repo-specific, non-obvious 
 
 ## What this repo is
 
-Angular v22 standalone-component desktop shell (`src/`) + Node.js/Express SSR gateway (`src/server.ts`) + Go backend (`go/cmd/server/main.go`). A Hono gateway (`src/server.hono.ts`, :4201) is the API layer in dev; Caddy reverse-proxies `:3000` → static assets, API (`:8080`), SSR (`:3001`). Bun is the test/runtime toolchain; npm scripts wrap Angular CLI.
+Angular v22 standalone-component desktop shell (`src/`) + Node.js Hono SSR gateway (`src/server.hono.ts`, :4201 in dev) + Go backend (`go/cmd/server/main.go`). Caddy reverse-proxies `:3000` → static assets, API (`:8080`), SSR (`:3001`). Bun is the package manager and test/runtime toolchain (npm is banned on this machine); bun scripts wrap the Angular CLI.
 
 ## Developer commands (exact)
 
 | Purpose | Command | Notes |
 |---|---|---|
-| Install deps | `bun install` | Lockfile: `bun.lock` (`npm install` also works) |
+| Install deps | `bun install` | Lockfile: `bun.lock` (`--frozen-lockfile` in CI) |
 | Dev server | `bun run dev` / `bun run start` | `scripts/dev.ts`: Go API + Hono (`:4201`) + Angular (`:3000`, falls back to 4200/4000/5173/3010). Prints `[dev] ready <url>`. |
 | SSR serve | `bun run build` then `bun run serve:ssr:app` | Serves `dist/app/server/server.mjs` via `scripts/dev.ts --ssr`; build required first |
 | All tests | `bun test` | Vitest; `bunfig.toml` root = `tests` |
@@ -18,7 +18,7 @@ Angular v22 standalone-component desktop shell (`src/`) + Node.js/Express SSR ga
 | Single test file | `bun test tests/unit/<name>.test.ts` | `tests/` dirs run via path; `src/**/*.spec.ts` is vitest `include` |
 | Build (SSR) | `bun run build` | `ng build` (Native Federation builder, `tsconfig.federation.json`) → `dist/` |
 | Typecheck | `bun run typecheck` | `tsc --noEmit -p tsconfig.app.json` (strict) |
-| Lint | `npm run lint` | `ng lint` via angular-eslint |
+| Lint | `bun run lint` | `biome lint .` (the angular-eslint path is retired; see REMEDIATION_LOG H1) |
 | Lint (Biome) | `bun run lint:biome` | Curated file list in `package.json` |
 | Format | `bun run format` | `biome format --write .` (2-space, single quotes, semicolons, width 110) |
 
@@ -26,13 +26,12 @@ Angular v22 standalone-component desktop shell (`src/`) + Node.js/Express SSR ga
 
 ## Entrypoints & structure
 
-- `src/server.ts` — Express + Angular SSR gateway. Port from `PORT` (default 3000). Proxies `/api/*` and `/health` to the Hono sidecar (`HONO_GATEWAY_URL`, default :4201), falls back to in-process Hono, then Angular SSR; SPA fallback for document requests.
-- `src/server.hono.ts` — Hono API gateway (:4201). Proxies `/api/*` to `GO_BACKEND_URL`, falls back to `node-appwrite` SDK. Hosts `/api/ai/chat` (Gemini, needs `GEMINI_API_KEY`), `/api/xi/*`, `/api/uat/*`, `/api/cicd/*`, `/api/feedback/*`, `/api/v1/*`, static assets from `dist/browser`.
+- `src/server.hono.ts` — Hono gateway and Angular SSR entry (the `server` entry in `angular.json`; `scripts/dev.ts` runs it at :4201 in dev). Port from `PORT` (default 3000). Proxies `/api/*` and `/health` to `GO_BACKEND_URL`, falls back to the `node-appwrite` SDK. Hosts `/api/ai/chat` (Gemini, needs `GEMINI_API_KEY`), `/api/xi/*`, `/api/uat/*`, `/api/cicd/*`, `/api/feedback/*`, `/api/v1/*`; serves static assets and Angular SSR.
 - `src/main.ts` — client bootstrap (Native Federation `initFederation`, then `./bootstrap`).
 - `src/main.server.ts` / `src/app/app.ts` — server bootstrap, standalone `App` component.
 - `go/cmd/server/main.go` — Go backend used by `dev.ts`, CI, and Docker (:8080, stdlib mux). Routes: `/items`, `/projects`, `/storage`, `/messaging`, `/console`, `/api/xi/*`, `/api/telemetry/sse`, `/health`. Module `go-appwrite/main` (go 1.26.5).
 - `go/app.go` — separate Gin + Blades AI server with its own `main()`. **NOT** wired into `scripts/dev.ts`, CI, or Docker; do not treat it as the dev backend.
-- `contracts/openapi/host.v1.yaml` — canonical API spec. `contracts/scripts/codegen-ts.sh` → `src/generated/api.types.ts` (openapi-typescript); `codegen-go.sh` → `go/pkg/contracts` (oapi-codegen + sqlc). Run manually; no npm script. Generated code: do not hand-edit.
+- `contracts/openapi/host.v1.yaml` — canonical API spec. `contracts/scripts/codegen-ts.sh` → `src/generated/api.types.ts` (openapi-typescript); `codegen-go.sh` targets `go/pkg/contracts` (oapi-codegen + sqlc), but that directory is not present and the tools are not installed. Run manually; no bun script. Generated code: do not hand-edit.
 - `src/generated/` — excluded from Biome, listed in `tsconfig.app.json` — do not hand-edit.
 - `dist/`, `out-tsc/`, `bin/` — build artifacts, gitignored.
 

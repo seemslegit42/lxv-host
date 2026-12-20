@@ -1,5 +1,3 @@
-github.com/appwrite/sdk-for-go v1.0.0 h1:ThD2kz0Aiytyl/+HYCUyCV3KdlvykySz4h8l/hVOfac=
-github.com/appwrite/sdk-for-go v1.0.0/go.mod h1:aFiOAbfOzGS3811eMCt3T9WDBvjvPVAfOjw10Vghi4E=
 github.com/appwrite/sdk-for-go/v7 v7.0.0 h1:4WbIcfRRzl44l5wABLxmY8muOJJmzgz0sMEvJSKiUBo=
 github.com/appwrite/sdk-for-go/v7 v7.0.0/go.mod h1:gs7R/l/x852w53TdpjUQOdwU41y3iMxhtlaPhL83RRs=
 github.com/bytedance/sonic v1.11.6 h1:oUp34TzMlL+OY1OUWxHqsdkgC/Zfc85zGqw9siXjrc0=

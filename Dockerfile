@@ -1,16 +1,16 @@
 FROM oven/bun:latest AS builder
 
 WORKDIR /app
-COPY package*.json ./
-RUN bun install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY . .
 RUN bun run build
 
 FROM oven/bun:latest
 WORKDIR /app
-COPY package*.json ./
-RUN bun install --production
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 COPY --from=builder /app/dist /app/dist
 
