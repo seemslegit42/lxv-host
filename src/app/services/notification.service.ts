@@ -3,12 +3,12 @@ import {
   NotificationCategory,
   NotificationPreferences,
   NotificationPriority,
-  WebOsNotification,
-} from '../models/webos.models';
+  HostNotification,
+} from '../models/host.models';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private notifications = signal<WebOsNotification[]>([
+  private notifications = signal<HostNotification[]>([
     {
       id: 'notif_001',
       timestamp: Date.now() - 3600000,
@@ -53,7 +53,7 @@ export class NotificationService {
     },
   ]);
 
-  private activeToasts = signal<WebOsNotification[]>([]);
+  private activeToasts = signal<HostNotification[]>([]);
 
   private preferences = signal<NotificationPreferences>({
     soundEnabled: true,
@@ -82,9 +82,9 @@ export class NotificationService {
     priority?: NotificationPriority;
     sourceApp?: string;
     actionLabel?: string;
-  }): WebOsNotification {
+  }): HostNotification {
     const category = payload.category || 'update';
-    const notif: WebOsNotification = {
+    const notif: HostNotification = {
       id: `notif_${crypto.randomUUID().slice(0, 8)}`,
       timestamp: Date.now(),
       title: payload.title,

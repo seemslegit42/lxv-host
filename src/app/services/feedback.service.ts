@@ -8,7 +8,7 @@ import type {
   FeedbackStatus,
   FeedbackSubmissionPayload,
 } from '../models/feedback.models';
-import { AuditCategory, AuditSeverity } from '../models/webos.models';
+import { AuditCategory, AuditSeverity } from '../models/host.models';
 import { ApiClientService } from './api-client.service';
 import { AuditService } from './audit.service';
 import { NotificationService } from './notification.service';

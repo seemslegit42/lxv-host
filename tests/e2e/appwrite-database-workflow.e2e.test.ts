@@ -106,7 +106,7 @@ describe('E2E: Appwrite Databases & Server SDK Workflow', () => {
     // 7. Server SDK Code Generation Across Multiple Languages
     const sdkParams = {
       endpoint: 'https://edge.appwrite.io/v1',
-      projectId: 'verdigris-production',
+      projectId: 'lxvos-production',
       apiKey: 'sec_prod_key_7788',
       databaseId: 'iot_edge_mesh_dedicated',
       name: 'Industrial IoT Telemetry',

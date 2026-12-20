@@ -1,5 +1,5 @@
 import { computed, Injectable, inject, signal } from '@angular/core';
-import { AuditCategory, AuditLogEntry, AuditSeverity } from '../models/webos.models';
+import { AuditCategory, AuditLogEntry, AuditSeverity } from '../models/host.models';
 import { AuthRbacService } from './auth-rbac.service';
 
 @Injectable({ providedIn: 'root' })

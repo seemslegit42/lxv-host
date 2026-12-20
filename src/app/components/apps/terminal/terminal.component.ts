@@ -21,7 +21,7 @@ interface TerminalLog {
         <div>
           <h2 class="font-display text-lg font-bold text-white flex items-center space-x-2">
             <app-tabler-icon name="terminal" size="16" class="text-[#FF2A9D]" />
-            <span>WebOS Terminal & AI Copilot</span>
+            <span>lxvOS Terminal & AI Copilot</span>
           </h2>
           <p class="text-xs text-[#8C94A8]">Direct shell execution and Gemini AI-powered autonomous agent diagnostics.</p>
         </div>
@@ -79,7 +79,7 @@ export class TerminalComponent {
     {
       time: new Date().toLocaleTimeString(),
       prefix: 'sys>',
-      text: 'Verdigris Cloud OS Terminal initialized (VIP v2.4 Magenta Augmented).',
+      text: 'lxvOS Terminal initialized (VIP v2.4 Magenta Augmented).',
       type: 'system',
     },
     {

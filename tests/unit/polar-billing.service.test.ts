@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { PolarIngestEvent } from '../../src/app/models/webos.models';
+import { PolarIngestEvent } from '../../src/app/models/host.models';
 import { PolarBillingService } from '../../src/app/services/polar-billing.service';
 
 describe('PolarBillingService', () => {
@@ -95,8 +95,8 @@ describe('PolarBillingService', () => {
     const checkout = service.createCheckoutSession({
       products: ['prod_core_kernel'],
       externalCustomerId: 'usr_operator_7842',
-      customerEmail: 'operator@verdigris.cloud',
-      successUrl: 'https://verdigris.cloud/success?checkout_id={CHECKOUT_ID}',
+      customerEmail: 'operator@lxvos.cloud',
+      successUrl: 'https://lxvos.cloud/success?checkout_id={CHECKOUT_ID}',
     });
 
     expect(checkout.checkoutId).toContain('chk_');

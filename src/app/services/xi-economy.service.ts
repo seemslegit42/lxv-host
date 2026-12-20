@@ -10,7 +10,7 @@ import {
   XiFloorData,
   XiLedgerState,
   XiSankeyFlow,
-} from '../models/webos.models';
+} from '../models/host.models';
 import { AppwriteBackendApiService } from './appwrite-backend-api.service';
 import { AuditService } from './audit.service';
 import { NotificationService } from './notification.service';

@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { WopiDocument } from '../models/webos.models';
+import { WopiDocument } from '../models/host.models';
 
 @Injectable({ providedIn: 'root' })
 export class WopiService {

@@ -1,4 +1,4 @@
-# AGENTS.md — Verdigris WebOS (`magenta-ki`)
+# AGENTS.md — Host (`magenta-ki`)
 
 Compact instruction file for OpenCode sessions. Only repo-specific, non-obvious guidance is included.
 
@@ -32,7 +32,7 @@ Angular v22 standalone-component desktop shell (`src/`) + Node.js/Express SSR ga
 - `src/main.server.ts` / `src/app/app.ts` — server bootstrap, standalone `App` component.
 - `go/cmd/server/main.go` — Go backend used by `dev.ts`, CI, and Docker (:8080, stdlib mux). Routes: `/items`, `/projects`, `/storage`, `/messaging`, `/console`, `/api/xi/*`, `/api/telemetry/sse`, `/health`. Module `go-appwrite/main` (go 1.26.5).
 - `go/app.go` — separate Gin + Blades AI server with its own `main()`. **NOT** wired into `scripts/dev.ts`, CI, or Docker; do not treat it as the dev backend.
-- `contracts/openapi/webos.v1.yaml` — canonical API spec. `contracts/scripts/codegen-ts.sh` → `src/generated/api.types.ts` (openapi-typescript); `codegen-go.sh` → `go/pkg/contracts` (oapi-codegen + sqlc). Run manually; no npm script. Generated code: do not hand-edit.
+- `contracts/openapi/host.v1.yaml` — canonical API spec. `contracts/scripts/codegen-ts.sh` → `src/generated/api.types.ts` (openapi-typescript); `codegen-go.sh` → `go/pkg/contracts` (oapi-codegen + sqlc). Run manually; no npm script. Generated code: do not hand-edit.
 - `src/generated/` — excluded from Biome, listed in `tsconfig.app.json` — do not hand-edit.
 - `dist/`, `out-tsc/`, `bin/` — build artifacts, gitignored.
 

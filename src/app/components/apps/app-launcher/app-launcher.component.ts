@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, Input, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ProcessDescriptor } from '../../../models/webos.models';
+import { ProcessDescriptor } from '../../../models/host.models';
 import { NativeFederationService, RemoteDefinition } from '../../../services/native-federation.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
@@ -145,7 +145,7 @@ export interface AppLauncherItem {
         <div class="flex items-center space-x-3">
           <span class="flex items-center space-x-1">
             <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
-            <span>Verdigris Desktop • Ready</span>
+            <span>Host Desktop • Ready</span>
           </span>
           <span class="hidden sm:inline-block">•</span>
           <span class="hidden sm:inline-block font-mono">Port 3000</span>

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Verdigris Cloud OS Gateway API & Contracts (VIP v2.4 Magenta Augmented)
+  title: lxvOS Host Gateway API & Contracts (VIP v2.4 Magenta Augmented)
   version: 2.4.0
   description: |
-    Comprehensive OpenAPI 3.1 specification for Verdigris Cloud OS, defining the unified boundaries
+    Comprehensive OpenAPI 3.1 specification for the lxvOS Host gateway, defining the unified boundaries
     across system preferences, active processes, AI copilot inference endpoints, Polar billing & metering,
     and the Ξ (Xi) Economy & CogniOps subsystem.
 servers:

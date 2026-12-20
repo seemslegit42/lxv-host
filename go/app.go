@@ -188,13 +188,13 @@ func setupBladesAgent() {
 	}
 
 	bladesAgent = blades.NewAgent(
-		"Verdigris-Sovereign-Agent",
+		"lxvOS-Sovereign-Agent",
 		blades.WithInstruction("You are the model-agnostic Sovereign Copilot executing multi-tenant operations, task synthesis, and cognitive database queries."),
 	)
 	log.Printf("Blades Agent initialized model-agnostically: %s [Model: %s]", bladesAgent.Name(), modelName)
 }
 
-// CORSMiddleware enables cross-origin requests from the WebOS desktop shell
+// CORSMiddleware enables cross-origin requests from the lxvOS desktop shell
 func CORSMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")

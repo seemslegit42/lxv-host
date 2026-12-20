@@ -19,8 +19,8 @@ export class CicdPipelineService {
   public readonly activeRunId = signal<string | null>(null);
 
   public readonly stagingTarget = signal<StagingTargetStatus>({
-    targetName: 'WebOS Staging Target (GitLab Runner)',
-    url: 'https://staging.verdigris-webos.internal',
+    targetName: 'Host Staging Target (GitLab Runner)',
+    url: 'https://staging.host.lxvos.internal',
     environment: 'staging',
     status: 'online',
     activeVersion: 'v2.5.0',
@@ -28,7 +28,7 @@ export class CicdPipelineService {
     lastDeployedAt: Date.now() - 1800000,
     healthCheckStatus: 'passing',
     latencyMs: 12,
-    containerId: 'webos-staging-ssr',
+    containerId: 'host-staging-ssr',
     memoryUsageMb: 128,
     cpuPercent: 2.8,
     replicas: 2,
@@ -130,7 +130,7 @@ export class CicdPipelineService {
         startedAt: Date.now() - 1900000,
         completedAt: Date.now() - 1860000,
         durationMs: 38400,
-        stagingDeployedUrl: 'https://staging.verdigris-webos.internal',
+        stagingDeployedUrl: 'https://staging.host.lxvos.internal',
         steps: [
           {
             name: 'quality_biome',
@@ -173,7 +173,7 @@ export class CicdPipelineService {
             logs: ['All end-to-end user & system journeys passed without Playwright bloat.'],
           },
           {
-            name: 'build_webos',
+            name: 'build_host',
             label: 'Angular SSR Production Build',
             status: 'success',
             durationMs: 12100,
@@ -209,7 +209,7 @@ export class CicdPipelineService {
         startedAt: Date.now() - 3600000 * 3,
         completedAt: Date.now() - 3600000 * 2.95,
         durationMs: 35200,
-        stagingDeployedUrl: 'https://staging.verdigris-webos.internal',
+        stagingDeployedUrl: 'https://staging.host.lxvos.internal',
         steps: [
           {
             name: 'quality_biome',
@@ -252,7 +252,7 @@ export class CicdPipelineService {
             logs: ['Passed'],
           },
           {
-            name: 'build_webos',
+            name: 'build_host',
             label: 'Angular SSR Production Build',
             status: 'success',
             durationMs: 11200,
@@ -336,7 +336,7 @@ export class CicdPipelineService {
         logs: [],
       },
       {
-        name: 'build_webos',
+        name: 'build_host',
         label: 'Angular SSR Production Build',
         status: 'queued',
         durationMs: 0,
@@ -439,7 +439,7 @@ export class CicdPipelineService {
 
   private finishRun(runId: string, finalStatus: PipelineStatus, startTime: number): void {
     const totalDuration = Date.now() - startTime;
-    const deployedUrl = 'https://staging.verdigris-webos.internal';
+    const deployedUrl = 'https://staging.host.lxvos.internal';
 
     this.pipelineRuns.update((prev) =>
       prev.map((r) =>

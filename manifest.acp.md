@@ -62,7 +62,7 @@
 ### 8. Neutral Cross-Language Contracts Subsystem (`/contracts/`)
 - **Canonical SQLite / libSQL DDL (`contracts/sql/schema.sql`)**: Single source of truth for database state including system preferences, active processes, window hydration, RBAC profiles, tenant routing, and Xi ledger.
 - **Query Contracts (`contracts/sql/queries/system.sql`)**: Canonical sqlc-compatible query definitions for deterministic code generation.
-- **OpenAPI 3.1 Contract (`contracts/openapi/webos.v1.yaml`)**: Neutral REST/RPC interface definitions decoupling the Go gateway from the Angular host shell.
+- **OpenAPI 3.1 Contract (`contracts/openapi/host.v1.yaml`)**: Neutral REST/RPC interface definitions decoupling the Go gateway from the Angular host shell.
 - **Downstream Generation Pipelines (`contracts/scripts/`)**: Automated `codegen-ts.sh` and `codegen-go.sh` producing zero-drift TypeScript contracts (`src/generated/api.types.ts`) and Go struct models (`go/pkg/contracts/`).
 
 ### 9. The Aetheric Sigils Icon System (Crystalline Canon)

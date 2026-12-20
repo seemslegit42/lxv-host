@@ -22,7 +22,7 @@ function env(key: string, fallback = ''): string {
 }
 
 const ENDPOINT = env('APPWRITE_ENDPOINT', 'https://cloud.appwrite.io/v1');
-const PROJECT_ID = env('APPWRITE_PROJECT_ID', 'verdigris-cloud-os');
+const PROJECT_ID = env('APPWRITE_PROJECT_ID', 'lxvos-cloud-os');
 const API_KEY = env('APPWRITE_API_KEY', '');
 const DATABASE_ID = env('APPWRITE_DATABASE_ID', 'verdigris_webos_db');
 
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
     () =>
       tablesDB.create({
         databaseId: DATABASE_ID,
-        name: 'Verdigris WebOS Core DB',
+        name: 'Host Core DB',
         enabled: true,
       }),
     `database ${DATABASE_ID}`,

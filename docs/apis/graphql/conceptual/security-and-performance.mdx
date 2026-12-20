@@ -11,7 +11,7 @@ tags: ["security", "authentication", "csp", "xss", "ssr", "performance", "benchm
 
 # Security Hardening, Authentication & Performance Benchmarks
 
-Operating GraphQL in enterprise environments like **Verdigris WebOS** requires strict boundaries around authentication scopes, query complexity, Content Security Policy (CSP) enforcement, and SSR request isolation.
+Operating GraphQL in enterprise environments like **Host** requires strict boundaries around authentication scopes, query complexity, Content Security Policy (CSP) enforcement, and SSR request isolation.
 
 ---
 
@@ -28,7 +28,7 @@ Accounts and sessions can be provisioned directly via GraphQL mutations:
 
 > **Critical Boundary (OAuth Exclusion)**: OAuth2 authorization flows require browser HTTP 302 redirects and provider callback exchanges. OAuth endpoints are **excluded** from GraphQL and must invoke the [REST API](/docs/apis/rest) or [Authentication Guide](/docs/products/auth).
 
-### Zero-Browser-Secret Gateway Rule (Verdigris WebOS)
+### Zero-Browser-Secret Gateway Rule (Host)
 In server-to-server or admin operations, `APPWRITE_API_KEY` must **never** be exposed to browser bundles or client GraphQL headers. Elevated queries must traverse the Express/Go gateway (`src/server.ts` -> `go/cmd/server/main.go`), which attaches `X-Appwrite-Key` server-side after validating the user's bearer JWT.
 
 ---
@@ -47,7 +47,7 @@ In server-to-server or admin operations, `APPWRITE_API_KEY` must **never** be ex
 
 ## 3. Content Security Policy (CSP) Integration
 
-When serving GraphQL-hydrated Angular/WebOS applications or interactive GraphQL documentation playgrounds:
+When serving GraphQL-hydrated Angular/lxvOS applications or interactive GraphQL documentation playgrounds:
 
 ```http
 Content-Security-Policy:

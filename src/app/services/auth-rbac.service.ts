@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { Permission, UserProfile, UserRole } from '../models/webos.models';
+import { Permission, UserProfile, UserRole } from '../models/host.models';
 
 const ADMIN_PERMISSIONS: Permission[] = [
   'audit:read',
@@ -42,7 +42,7 @@ export class AuthRbacService {
     {
       id: 'usr_admin_01',
       name: 'Elena Rostova',
-      email: 'elena.rostova@verdigris.cloud',
+      email: 'elena.rostova@lxvos.cloud',
       role: 'administrator',
       avatar: 'shield',
       department: 'Platform Engineering & SecOps',
@@ -51,7 +51,7 @@ export class AuthRbacService {
     {
       id: 'usr_creator_02',
       name: 'Marcus Vance',
-      email: 'marcus.vance@verdigris.cloud',
+      email: 'marcus.vance@lxvos.cloud',
       role: 'content_creator',
       avatar: 'palette',
       department: 'Digital Strategy & Content Ops',
@@ -60,7 +60,7 @@ export class AuthRbacService {
     {
       id: 'usr_user_03',
       name: 'Sarah Chen',
-      email: 'sarah.chen@verdigris.cloud',
+      email: 'sarah.chen@lxvos.cloud',
       role: 'general_user',
       avatar: 'person',
       department: 'Business Analytics & Audit',

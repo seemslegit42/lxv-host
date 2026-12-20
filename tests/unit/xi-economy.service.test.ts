@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { CogniOpsCogsBreakdown, PoAContributionParams } from '../../src/app/models/webos.models';
+import { CogniOpsCogsBreakdown, PoAContributionParams } from '../../src/app/models/host.models';
 import { XiEconomyService } from '../../src/app/services/xi-economy.service';
 
 describe('XiEconomyService', () => {

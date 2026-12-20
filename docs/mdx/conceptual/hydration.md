@@ -9,7 +9,7 @@ tags: ["hydration", "ssr", "ssg", "memory-leak", "performance", "benchmarks"]
 
 # Conceptual Architecture: State Hydration & SSR Performance
 
-This specification defines the runtime memory management, client-side state hydration, and rendering performance benchmarks for the Verdigris WebOS MDX rendering engine in Server-Side Rendering (SSR), Static Site Generation (SSG), and Client-Side Single Page Application (SPA) modes.
+This specification defines the runtime memory management, client-side state hydration, and rendering performance benchmarks for the Host MDX rendering engine in Server-Side Rendering (SSR), Static Site Generation (SSG), and Client-Side Single Page Application (SPA) modes.
 
 ---
 

@@ -1,4 +1,4 @@
-export interface WebOsEnvironment {
+export interface HostEnvironment {
   production: boolean;
   apiBaseUrl: string;
   appwrite: {
@@ -9,12 +9,12 @@ export interface WebOsEnvironment {
   };
 }
 
-export const environment: WebOsEnvironment = {
+export const environment: HostEnvironment = {
   production: false,
   apiBaseUrl: '/api/v1',
   appwrite: {
     endpoint: 'https://cloud.appwrite.io/v1',
-    projectId: 'verdigris-cloud-os',
+    projectId: 'lxvos-cloud-os',
     databaseId: 'verdigris_webos_db',
     bucketId: 'verdigris_storage_bucket',
   },

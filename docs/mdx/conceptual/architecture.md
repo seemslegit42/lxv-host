@@ -1,6 +1,6 @@
 ---
 title: "Conceptual Architecture: AST Pipelines & Plugin Lifecycles"
-description: "Detailed specification of the Verdigris WebOS MDX parsing, Abstract Syntax Tree transformation, plugin lifecycles, and runtime execution contexts."
+description: "Detailed specification of the Host MDX parsing, Abstract Syntax Tree transformation, plugin lifecycles, and runtime execution contexts."
 version: "2.4.0"
 status: "Production"
 category: "Conceptual Architecture"
@@ -9,7 +9,7 @@ tags: ["ast", "unified", "remark", "rehype", "plugin-lifecycle", "parser"]
 
 # Conceptual Architecture: AST Pipelines & Plugin Lifecycles
 
-This document details the architectural mechanics of the Verdigris WebOS MDX compilation engine. The engine transforms raw Markdown + JSX source strings into highly optimized, executable JavaScript render functions and structured Abstract Syntax Trees (ASTs).
+This document details the architectural mechanics of the Host MDX compilation engine. The engine transforms raw Markdown + JSX source strings into highly optimized, executable JavaScript render functions and structured Abstract Syntax Trees (ASTs).
 
 ---
 
@@ -48,7 +48,7 @@ The pipeline operates across five sequential, immutable transformation stages:
 
 ## 2. Plugin Lifecycle & Execution Hooks
 
-Plugins in the Verdigris WebOS MDX engine hook into three distinct lifecycle phases:
+Plugins in the Host MDX engine hook into three distinct lifecycle phases:
 
 ```typescript
 export interface MDXPluginLifecycle {
@@ -68,5 +68,5 @@ export interface MDXPluginLifecycle {
 
 During runtime rendering, MDX components execute within one of two isolated contexts depending on trust tier:
 
-1. **Trusted Host Context**: Executes server-side (SSR) or within the core WebOS bundle with full access to framework bindings.
+1. **Trusted Host Context**: Executes server-side (SSR) or within the core lxvOS bundle with full access to framework bindings.
 2. **Sandboxed Worker Context**: Executes inside a locked-down iframe or Web Worker utilizing a structured message-passing protocol (`postMessage`) for untrusted user-submitted documentation plugins.

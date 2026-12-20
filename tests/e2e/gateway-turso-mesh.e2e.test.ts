@@ -12,7 +12,7 @@ describe('E2E: Control Plane Gateway & Turso Edge DB Mesh Flow', () => {
     expect(tenantCtx).toBeDefined();
     expect(tenantCtx.tenantId).toBe('default_enterprise_corp');
     expect(tenantCtx.roles).toContain('workspace:admin');
-    expect(tenantCtx.tursoConnUrl).toContain('default_enterprise_corp-verdigris.turso.io');
+    expect(tenantCtx.tursoConnUrl).toContain('default_enterprise_corp-lxvos.turso.io');
 
     // 2. Query Routing: Desktop state preferences query
     const desktopStateResult = gateway.queryEdgeDatabase(

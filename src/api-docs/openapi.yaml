@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Verdigris WebOS API
+  title: Host API
   version: 1.0.0
-  description: API documentation for the Verdigris WebOS backend services.
+  description: API documentation for the Host backend services.
 servers:
   - url: http://localhost:3000
     description: Development server

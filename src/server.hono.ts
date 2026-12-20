@@ -137,7 +137,7 @@ app.get('/health', async (c) => {
   const usersHealth = await appwriteSdkService.verifyUsersHealth();
   return c.json({
     status: 'healthy',
-    service: 'verdigris-gateway',
+    service: 'lxvos-gateway',
     engine: 'hono+node-appwrite',
     appwriteMode: usersHealth.mode,
     timestamp: new Date().toISOString(),
@@ -147,7 +147,7 @@ app.get('/health', async (c) => {
 app.get('/api/health', (c) => {
   return c.json({
     status: 'ok',
-    service: 'verdigris-webos-ssr',
+    service: 'lxvos-host-ssr',
     environment: nodeEnv,
     version: cicdState.activeVersion,
     uptime: process.uptime(),
@@ -544,7 +544,7 @@ const cicdRunsStore: ServerPipelineRun[] = [
     startedAt: Date.now() - 1900000,
     completedAt: Date.now() - 1860000,
     durationMs: 38400,
-    stagingDeployedUrl: 'https://staging.verdigris-webos.internal',
+    stagingDeployedUrl: 'https://staging.host.lxvos.internal',
     steps: [
       {
         name: 'quality_biome',
@@ -579,7 +579,7 @@ const cicdRunsStore: ServerPipelineRun[] = [
         logs: ['All REST API contract assertions passed.'],
       },
       {
-        name: 'build_webos',
+        name: 'build_host',
         label: 'Angular SSR Production Build',
         status: 'success',
         durationMs: 12100,
@@ -594,8 +594,8 @@ app.get('/api/cicd/staging-health', (c): Response => {
   return c.json({
     status: cicdState.status === 'online' ? 'healthy' : cicdState.status,
     target: 'staging',
-    url: 'https://staging.verdigris-webos.internal',
-    dockerContainer: 'webos-staging-ssr',
+    url: 'https://staging.host.lxvos.internal',
+    dockerContainer: 'host-staging-ssr',
     memoryUsageMb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
     activeConnections: 1,
     lastDeployment: cicdState.lastDeployedAt,
@@ -655,7 +655,7 @@ app.post('/api/cicd/runs', async (c) => {
       logs: ['All unit test suites passed.'],
     },
     {
-      name: 'build_webos',
+      name: 'build_host',
       label: 'Angular SSR Production Build',
       status: 'success',
       durationMs: 9800,
@@ -676,7 +676,7 @@ app.post('/api/cicd/runs', async (c) => {
     startedAt,
     completedAt: startedAt + durationMs,
     durationMs,
-    stagingDeployedUrl: 'https://staging.verdigris-webos.internal',
+    stagingDeployedUrl: 'https://staging.host.lxvos.internal',
     steps,
   };
 
@@ -1278,8 +1278,8 @@ const federationOrchestrator = new FederationOrchestratorImpl([
   'http://127.0.0.1:3000',
 ]);
 const gatewayEngine = new GatewaySecurityEngineImpl({
-  issuerAllowlist: ['https://auth.example.com', 'https://verdigris.internal'],
-  audienceAllowlist: ['api.example.com', 'verdigris-webos-api'],
+  issuerAllowlist: ['https://auth.example.com', 'https://lxvos.internal'],
+  audienceAllowlist: ['api.example.com', 'lxvos-host-api'],
 });
 
 const dddGatewayApp = createGatewayRoutes({
@@ -1318,10 +1318,10 @@ const fallbackHtml = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Λ Ξ V O S - Enterprise WebOS</title>
+  <title>Λ Ξ V O S - Host</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Enterprise WebOS Desktop Shell">
+  <meta name="description" content="lxvOS Host - Native Federation host for micro-SaaS remotes">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body class="bg-[#0E1015] text-[#F5FFFA] select-none">

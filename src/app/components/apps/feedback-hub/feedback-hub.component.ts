@@ -751,7 +751,7 @@ export class FeedbackHubComponent {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'verdigris-feedback-insights.json';
+    link.download = 'lxvos-feedback-insights.json';
     link.click();
     URL.revokeObjectURL(url);
   }

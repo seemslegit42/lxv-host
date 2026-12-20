@@ -15,7 +15,7 @@ class MockProjectRepository {
   private projects: Project[] = [
     {
       $id: 'proj_alpha',
-      name: 'Verdigris Mesh Orchestration Hub',
+      name: 'lxvOS Mesh Orchestration Hub',
       description: 'Distributed micro-kernel service mesh',
       createdBy: 'usr_operator_7842',
       teamId: 'team_enterprise_alpha',
@@ -169,7 +169,7 @@ describe('Projects Repository Ownership Enforcement & Immutability', () => {
 
   it('enforces ownership or team membership on retrieval', () => {
     const proj = repo.getWithOwnership('proj_alpha', 'usr_operator_7842', ['team_enterprise_alpha']);
-    expect(proj.name).toBe('Verdigris Mesh Orchestration Hub');
+    expect(proj.name).toBe('lxvOS Mesh Orchestration Hub');
 
     // Another user in the same team can access team project
     const teamAccess = repo.getWithOwnership('proj_alpha', 'usr_coworker', ['team_enterprise_alpha']);

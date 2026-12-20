@@ -1,5 +1,5 @@
 import { Component, computed, Input, inject, signal } from '@angular/core';
-import { ProcessDescriptor, WindowBounds } from '../../models/webos.models';
+import { ProcessDescriptor, WindowBounds } from '../../models/host.models';
 import { WindowManagerService } from '../../services/window-manager.service';
 import { AgentFsExplorerComponent } from '../apps/agentfs-explorer/agentfs-explorer.component';
 import { AgenticValueFrameworkComponent } from '../apps/agentic-value-framework/agentic-value-framework.component';

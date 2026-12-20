@@ -4,6 +4,6 @@
     file_server
 
     # Routing rules for staging backend
-    reverse_proxy /api/* webos-staging-api:8081
-    reverse_proxy /* webos-staging-ssr:3002
+    reverse_proxy /api/* host-staging-api:8081
+    reverse_proxy /* host-staging-ssr:3002
 }

@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
+import { AuditCategory, AuditSeverity, UserRole } from '../../../models/host.models';
 import { AuditService } from '../../../services/audit.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -435,7 +435,7 @@ export class SecurityAuditComponent {
 
   public exportJson(): void {
     const data = this.auditService.exportAuditLogsJson();
-    this.downloadFile(data, 'verdigris-audit-trail.json', 'application/json');
+    this.downloadFile(data, 'lxvos-audit-trail.json', 'application/json');
     this.auditService.logEvent({
       action: 'AUDIT_EXPORT_JSON',
       category: AuditCategory.RBAC,
@@ -452,7 +452,7 @@ export class SecurityAuditComponent {
 
   public exportCsv(): void {
     const data = this.auditService.exportAuditLogsCsv();
-    this.downloadFile(data, 'verdigris-audit-trail.csv', 'text/csv');
+    this.downloadFile(data, 'lxvos-audit-trail.csv', 'text/csv');
     this.auditService.logEvent({
       action: 'AUDIT_EXPORT_CSV',
       category: AuditCategory.RBAC,

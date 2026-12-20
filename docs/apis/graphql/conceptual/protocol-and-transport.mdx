@@ -158,9 +158,9 @@ To upload binary files through GraphQL mutations (such as `storageCreateFile`), 
 POST /v1/graphql HTTP/1.1
 Host: nyc.cloud.appwrite.io
 X-Appwrite-Project: verdigris_prod_01
-Content-Type: multipart/form-data; boundary=----VerdigrisBoundary7MA4YWxkTrZu0gW
+Content-Type: multipart/form-data; boundary=----LxvBoundary7MA4YWxkTrZu0gW
 
-------VerdigrisBoundary7MA4YWxkTrZu0gW
+------LxvBoundary7MA4YWxkTrZu0gW
 Content-Disposition: form-data; name="operations"
 
 {
@@ -172,16 +172,16 @@ Content-Disposition: form-data; name="operations"
     "file": null
   }
 }
-------VerdigrisBoundary7MA4YWxkTrZu0gW
+------LxvBoundary7MA4YWxkTrZu0gW
 Content-Disposition: form-data; name="map"
 
 {
   "0": ["variables.file"]
 }
-------VerdigrisBoundary7MA4YWxkTrZu0gW
+------LxvBoundary7MA4YWxkTrZu0gW
 Content-Disposition: form-data; name="0"; filename="architecture-diagram.png"
 Content-Type: image/png
 
 <binary-png-stream>
-------VerdigrisBoundary7MA4YWxkTrZu0gW--
+------LxvBoundary7MA4YWxkTrZu0gW--
 ```

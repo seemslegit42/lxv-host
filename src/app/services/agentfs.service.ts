@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { ToolCallRecord, VfsInode } from '../models/webos.models';
+import { ToolCallRecord, VfsInode } from '../models/host.models';
 
 @Injectable({ providedIn: 'root' })
 export class AgentFSService {
@@ -13,7 +13,7 @@ export class AgentFSService {
           mode: 33188,
           size: 1024,
           mtime: Date.now(),
-          data: '# Verdigris WebOS Workspace\nAutonomous Agent workspace initialized via AgentFS v2.',
+          data: '# Host Workspace\nAutonomous Agent workspace initialized via AgentFS v2.',
         },
       ],
       [

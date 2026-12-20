@@ -1,4 +1,4 @@
-# Verdigris Cloud OS — Comprehensive API Integration Strategy
+# lxvOS Host — Comprehensive API Integration Strategy
 
 > **Scope:** Authoritative architectural specification for all external service integrations, transport protocols, payload schemas, resilience controls, and security boundaries across the Angular SSR/Express edge layer and Go microservice gateway.
 
@@ -6,7 +6,7 @@
 
 ## 1. Executive Architecture
 
-Verdigris Cloud OS enforces a **Zero-Browser-Secret / Centralized Gateway Pattern**:
+lxvOS Host enforces a **Zero-Browser-Secret / Centralized Gateway Pattern**:
 
 ```text
 Angular Client (Browser)
@@ -45,7 +45,7 @@ Go Microservice Gateway (go/cmd/server/main.go)
 ## 3. Data Format & Contract Governance
 
 1. **Canonical Contract First**:
-   - Control-plane routes and payloads are specified in `/contracts/openapi/webos.v1.yaml` (OpenAPI 3.1) and `/contracts/sql/schema.sql`.
+   - Control-plane routes and payloads are specified in `/contracts/openapi/host.v1.yaml` (OpenAPI 3.1) and `/contracts/sql/schema.sql`.
    - Generated TypeScript types flow downstream to `/src/generated/api.types.ts`.
 2. **Normalized Error Envelope (`ApiErrorEnvelope`)**:
    - Every server route and integration adapter translates upstream vendor errors into a predictable, sanitized structure:

@@ -7,9 +7,9 @@
 
 **ΛΞVOS** (Lambda Xi Von Operating System, or **lxvOS** when restricted to ASCII) is an enterprise-grade cloud operating system and native federation host. It bridges deterministic computation with stochastic intelligence through three foundational pillars:
 
-1. **Lambda (λ) — The Function:** Pure, reactive, stateless computation built on Angular v21+ Signals and immutable state transitions. Every UI mutation and process lifecycle event is modeled as a pure mathematical transformation.
+1. **Lambda (λ) — The Function:** Pure, reactive, stateless computation built on Angular v22 Signals and immutable state transitions. Every UI mutation and process lifecycle event is modeled as a pure mathematical transformation.
 2. **Xi (Ξ) — The Unknown:** Stochastic intelligence and emergent agent workflows powered by Google Gemini APIs, decentralized telemetry meters, and the **Ξ (Xi) Economy** (cogniops pricing, proof-of-attribution rewards, and elastic feature gating).
-3. **Von (V) — The Machine:** The Von Neumann architectural homage. Sandboxed process memory spaces, Copy-on-Write AgentFS virtual filesystems, isolated virtual window stack management, and a robust Express/Node.js gateway control plane.
+3. **Von (V) — The Machine:** The Von Neumann architectural homage. Sandboxed process memory spaces, Copy-on-Write AgentFS virtual filesystems, isolated virtual window stack management, and a robust Hono/Node.js gateway control plane.
 
 ---
 
@@ -18,7 +18,7 @@
 ```text
 /
 ├── contracts/               # Single source of truth for cross-language schemas & specs
-│   ├── openapi/             # REST & Gateway API specifications (webos.v1.yaml)
+│   ├── openapi/             # REST & Gateway API specifications (host.v1.yaml)
 │   └── sql/                 # Canonical SQLite DDL & migration state
 ├── data/                    # Local runtime state, scratchpads, and SQLite DB files (gitignored)
 ├── src/
@@ -26,7 +26,7 @@
 │   │   ├── components/      # Desktop apps (App Store, AgentFS, WOPI Office, Terminal, Gateway, Security)
 │   │   ├── models/          # Enterprise TypeScript interfaces & schemas
 │   │   └── services/        # Window Manager, Gateway, Billing, RBAC, and Audit services
-│   ├── server.ts            # Express Gateway & SSR entry point (AI, Polar billing, Ξ Economy API)
+│   ├── server.hono.ts       # Hono API gateway (:4201) (AI, Polar billing, Ξ Economy API)
 │   └── main.ts / main.server.ts # Client & Server bootstrap modules
 ├── tests/
 │   ├── e2e/                 # End-to-end orchestrator flows (Window management, AgentFS, Gateway mesh)
@@ -38,8 +38,8 @@
 
 ## ⚡ Core Subsystems
 
-### 1. Control Plane & Gateway (`src/server.ts`)
-The Node.js/Express gateway running on Vite middleware handles:
+### 1. Control Plane & Gateway (`src/server.hono.ts`)
+The Hono API gateway handles:
 - **Server-Side Rendering (SSR)** via Angular Node App Engine with trusted proxy validation (`trustProxyHeaders: true`, `allowedHosts: ['*']`).
 - **Google Gemini AI Inference** (`/api/ai/chat`) with automatic token estimation and cost insight telemetry (`_cost` in decimal cents).
 - **Polar Billing & Metering** (`/api/polar/*`) for usage-based billing events, checkout sessions, customer state hydration, and webhook signature verification.
@@ -83,7 +83,7 @@ npm run build
 
 ## 📐 API & Contract Standards
 
-All API boundaries are formally defined in `contracts/openapi/webos.v1.yaml`. Neither the Go/Rust microservices nor the Angular host define ad-hoc endpoints; all payload contracts are strictly governed by the canonical specification.
+All API boundaries are formally defined in `contracts/openapi/host.v1.yaml`. Neither the Go/Rust microservices nor the Angular host define ad-hoc endpoints; all payload contracts are strictly governed by the canonical specification.
 
 ---
 

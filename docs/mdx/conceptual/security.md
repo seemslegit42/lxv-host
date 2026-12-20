@@ -25,7 +25,7 @@ MDX permits embedded JSX and raw JavaScript expressions within documentation fil
 
 ## 2. Content Security Policy (CSP) Integration
 
-All MDX documents served by Verdigris WebOS adhere to a strict Content Security Policy header:
+All MDX documents served by Host adhere to a strict Content Security Policy header:
 
 ```http
 Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{NONCE}'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none';

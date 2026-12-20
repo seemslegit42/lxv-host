@@ -171,7 +171,7 @@ async function ensureGo(): Promise<string> {
 
 async function ensureHono(goUrl: string): Promise<void> {
   const health = await jsonGet(`${HONO_URL}/api/health`);
-  if (health.ok && health.body.includes('verdigris-webos-ssr')) {
+  if (health.ok && health.body.includes('lxvos-host-ssr')) {
     log(`hono  ${HONO_URL}/api/health  (already running)`);
     return;
   }
@@ -186,7 +186,7 @@ async function ensureHono(goUrl: string): Promise<void> {
   await waitFor(
     'hono',
     `${HONO_URL}/api/health`,
-    ({ ok, body }) => ok && body.includes('verdigris-webos-ssr'),
+    ({ ok, body }) => ok && body.includes('lxvos-host-ssr'),
     20_000,
   );
   log(`hono  ${HONO_URL}/api/health`);

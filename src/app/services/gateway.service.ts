@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { TenantContext } from '../models/webos.models';
+import { TenantContext } from '../models/host.models';
 
 @Injectable({ providedIn: 'root' })
 export class GatewayService {
@@ -7,7 +7,7 @@ export class GatewayService {
     userId: 'usr_operator_7842',
     tenantId: 'default_enterprise_corp',
     roles: ['workspace:admin', 'editor', 'analyst'],
-    tursoConnUrl: 'libsql://default_enterprise_corp-verdigris.turso.io?authToken=eyJhbGci...',
+    tursoConnUrl: 'libsql://default_enterprise_corp-lxvos.turso.io?authToken=eyJhbGci...',
   };
 
   private gatewayLogs = signal<

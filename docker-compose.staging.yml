@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-  webos-staging-ssr:
+  host-staging-ssr:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: webos-staging-ssr
+    container_name: host-staging-ssr
     environment:
       - PORT=3002
       - NODE_ENV=staging
@@ -20,11 +20,11 @@ services:
     networks:
       - staging-network
 
-  webos-staging-api:
+  host-staging-api:
     build:
       context: ./go
       dockerfile: Dockerfile
-    container_name: webos-staging-api
+    container_name: host-staging-api
     environment:
       - PORT=8081
       - ENVIRONMENT=staging
@@ -34,20 +34,20 @@ services:
     networks:
       - staging-network
 
-  webos-staging-proxy:
+  host-staging-proxy:
     image: caddy:latest
-    container_name: webos-staging-proxy
+    container_name: host-staging-proxy
     ports:
       - "3080:3080"
     volumes:
       - ./Caddyfile.staging:/etc/caddy/Caddyfile
     depends_on:
-      - webos-staging-ssr
-      - webos-staging-api
+      - host-staging-ssr
+      - host-staging-api
     restart: unless-stopped
     networks:
       - staging-network
 
 networks:
   staging-network:
-    name: webos-staging-network
+    name: host-staging-network

@@ -1,6 +1,6 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { AuditCategory, AuditSeverity, UserRole } from '../../models/webos.models';
+import { AuditCategory, AuditSeverity, UserRole } from '../../models/host.models';
 import { AuditService } from '../../services/audit.service';
 import { AuthRbacService } from '../../services/auth-rbac.service';
 import { GatewayService } from '../../services/gateway.service';
@@ -18,7 +18,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
       <div class="flex items-center space-x-4">
         <div class="flex items-center space-x-2 text-[#F5FFFA] font-display font-semibold">
           <span class="w-2.5 h-2.5 rounded-full bg-[#E0218A] shadow-[0_0_10px_#E0218A]"></span>
-          <span>Verdigris WebOS</span>
+          <span>Host</span>
           <span class="text-[10px] text-[#20B2AA] bg-[#20B2AA]/10 px-1.5 py-0.5 rounded border border-[#20B2AA]/20 font-mono">VIP v2.4</span>
         </div>
         

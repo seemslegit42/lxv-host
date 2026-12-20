@@ -29,7 +29,7 @@ export interface ModelProvider {
   providedIn: 'root',
 })
 export class BladesService implements Agent {
-  private agentName = signal<string>('Blades-WebOS-Agent');
+  private agentName = signal<string>('Blades-Host-Agent');
   private agentDescription = signal<string>(
     'Multimodal AI Agent framework wrapper for Λ Ξ V O S executing chain-of-thought reasoning.',
   );
@@ -67,7 +67,7 @@ export class BladesService implements Agent {
           prompt: invocation.prompt,
           context: {
             ...invocation.context,
-            sessionId: invocation.sessionId || 'session_webos_default',
+            sessionId: invocation.sessionId || 'session_host_default',
             framework: 'blades-go-client-wrapper',
           },
         }),

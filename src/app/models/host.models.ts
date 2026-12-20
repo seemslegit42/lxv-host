@@ -1,14 +1,14 @@
-// Re-export canonical downstream contract types generated from /contracts/openapi/webos.v1.yaml
+// Re-export canonical downstream contract types generated from /contracts/openapi/host.v1.yaml
 export type {
   CogniOpsCogsBreakdownContract,
-  components as WebOsApiComponents,
+  components as HostApiComponents,
   PoAContributionParamsContract,
   PoARewardResultContract,
   PolarCheckoutSessionContract,
   PolarCustomerStateContract,
   PolarIngestEventContract,
   ProcessContract,
-  paths as WebOsApiPaths,
+  paths as HostApiPaths,
   SystemPreferencesContract,
   TenantContextContract,
   UserProfileContract,
@@ -219,7 +219,7 @@ export type NotificationCategory =
   'task' | 'update' | 'security' | 'message' | 'database' | 'system' | 'audit' | string;
 export type NotificationPriority = 'low' | 'normal' | 'high' | 'critical' | string;
 
-export interface WebOsNotification {
+export interface HostNotification {
   id: string;
   timestamp: number;
   title: string;

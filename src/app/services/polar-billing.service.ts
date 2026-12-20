@@ -8,7 +8,7 @@ import {
   PolarLicenseKey,
   PolarMeter,
   PolarProduct,
-} from '../models/webos.models';
+} from '../models/host.models';
 import { AuditService } from './audit.service';
 import { NotificationService } from './notification.service';
 
@@ -82,7 +82,7 @@ export class PolarBillingService {
   private productsState = signal<PolarProduct[]>([
     {
       id: 'prod_core_kernel',
-      name: 'Verdigris Cloud OS Core',
+      name: 'lxvOS Core',
       description:
         'Zoneless Angular 22 enterprise microkernel with native federation and WOPI editor access.',
       isRecurring: true,
@@ -126,7 +126,7 @@ export class PolarBillingService {
         {
           id: 'ben_repo_access',
           type: 'github_repository',
-          description: 'Automated collaborator access to private Verdigris kernel repo',
+          description: 'Automated collaborator access to private lxvOS kernel repo',
           isGranted: true,
         },
         {
@@ -159,13 +159,13 @@ export class PolarBillingService {
     usr_operator_7842: {
       customerId: 'cus_verdigris_operator',
       externalCustomerId: 'usr_operator_7842',
-      email: 'operator@verdigris.cloud',
+      email: 'operator@lxvos.cloud',
       name: 'Elena Rostova (Lead Architect)',
       subscriptions: [
         {
           id: 'sub_active_core_01',
           productId: 'prod_core_kernel',
-          productName: 'Verdigris Cloud OS Core',
+          productName: 'lxvOS Core',
           status: 'active',
           currentPeriodStart: Date.now() - 86400000 * 14,
           currentPeriodEnd: Date.now() + 86400000 * 16,

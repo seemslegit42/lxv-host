@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "VerdigrisMDXConfig",
-  "description": "JSON Schema for Verdigris WebOS MDX compiler and runner configuration.",
+  "title": "LxvMDXConfig",
+  "description": "JSON Schema for Host MDX compiler and runner configuration.",
   "type": "object",
   "properties": {
     "development": {

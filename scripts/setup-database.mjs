@@ -9,7 +9,7 @@
  */
 
 const endpoint = process.env.APPWRITE_ENDPOINT || 'http://localhost/v1';
-const project = process.env.APPWRITE_PROJECT_ID || 'verdigris-os';
+const project = process.env.APPWRITE_PROJECT_ID || 'lxvos-os';
 const _apiKey = process.env.APPWRITE_API_KEY || '';
 const databaseId = process.env.APPWRITE_DATABASE_ID || 'verdigris_main';
 

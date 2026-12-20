@@ -12,7 +12,7 @@ describe('AppwriteServerSdkService', () => {
   it('resolves actor via x-actor-id and Bearer JWT headers', async () => {
     const sdk = new AppwriteServerSdkService({
       endpoint: 'https://cloud.appwrite.io/v1',
-      projectId: 'verdigris-test',
+      projectId: 'lxvos-test',
       apiKey: '',
     });
 
@@ -23,12 +23,12 @@ describe('AppwriteServerSdkService', () => {
 
     const jwtToken = encodeUnsignedJwt({
       sub: 'usr_elena_rostova',
-      email: 'elena@verdigris.io',
+      email: 'elena@lxvos.io',
       name: 'Elena Rostova',
     });
     const jwtActor = await sdk.resolveActor({ authorization: `Bearer ${jwtToken}` });
     expect(jwtActor.userId).toBe('usr_elena_rostova');
-    expect(jwtActor.email).toBe('elena@verdigris.io');
+    expect(jwtActor.email).toBe('elena@lxvos.io');
     expect(jwtActor.authMethod).toBe('bearer_jwt');
     expect(jwtActor.teamIds).toContain('team_enterprise_alpha');
   });
@@ -146,7 +146,7 @@ describe('AppwriteServerSdkService', () => {
 
   it('creates and invalidates SSR sessions via session cookies', async () => {
     const sdk = new AppwriteServerSdkService({
-      projectId: 'verdigris-unit',
+      projectId: 'lxvos-unit',
       apiKey: '',
     });
 

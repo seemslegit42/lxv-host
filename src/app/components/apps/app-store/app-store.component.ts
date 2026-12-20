@@ -29,7 +29,7 @@ export interface StoreItem {
         <div>
           <h2 class="font-['Comfortaa'] text-2xl font-bold text-[#F5FFFA] flex items-center space-x-2.5">
             <app-tabler-icon name="store" size="24" class="text-[#20B2AA]" />
-            <span>Verdigris Enterprise Marketplace</span>
+            <span>lxvOS Enterprise Marketplace</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1 font-light">
             Acquire certified plugins, neural AI model weights, quantum cloud connectors, and executive themes.
@@ -194,14 +194,14 @@ export class AppStoreComponent {
       installed: false,
     },
     {
-      id: 'verdigris-obsidian-theme',
+      id: 'host-obsidian-theme',
       name: 'Obsidian Magenta VIP Theme',
       category: 'theme',
       icon: 'palette',
       description:
         'Ultra-dark Vantablack glassmorphism aesthetic with high-intensity #E0218A magenta chromatic glows.',
       version: '2.4.0',
-      publisher: 'Verdigris UX',
+      publisher: 'lxvOS UX',
       price: 'Free',
       downloads: '89.5k',
       rating: 4.9,

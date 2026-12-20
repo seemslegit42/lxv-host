@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PoAContributionParams, PoARewardResult } from '../../../models/webos.models';
+import { PoAContributionParams, PoARewardResult } from '../../../models/host.models';
 import { GatewayService } from '../../../services/gateway.service';
 import { LicenseValidationResult, PolarBillingService } from '../../../services/polar-billing.service';
 import { XiEconomyService } from '../../../services/xi-economy.service';
@@ -589,8 +589,8 @@ export class GatewayConsoleComponent {
     const session = this.polar.createCheckoutSession({
       products: ['prod_core_kernel'],
       externalCustomerId: 'usr_operator_7842',
-      customerEmail: 'operator@verdigris.cloud',
-      successUrl: 'https://verdigris.cloud/confirmation?checkout_id={CHECKOUT_ID}',
+      customerEmail: 'operator@lxvos.cloud',
+      successUrl: 'https://lxvos.cloud/confirmation?checkout_id={CHECKOUT_ID}',
     });
     this.latestCheckoutUrl.set(session.url);
   }

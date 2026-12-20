@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuditCategory, VfsInode, WopiDocument } from '../../../models/webos.models';
+import { AuditCategory, VfsInode, WopiDocument } from '../../../models/host.models';
 import { AgentFSService } from '../../../services/agentfs.service';
 import { AuditService } from '../../../services/audit.service';
 import { NotificationService } from '../../../services/notification.service';

@@ -1,4 +1,4 @@
-// Global declarations for Verdigris WebOS & Native Federation
+// Global declarations for Host & Native Federation
 export {};
 
 declare global {

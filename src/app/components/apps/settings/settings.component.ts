@@ -6,7 +6,7 @@ import {
   DIGITAL_RAIN_GRADIENTS,
   GlyphSetId,
 } from '../../../models/digital-rain.models';
-import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
+import { AuditCategory, AuditSeverity, UserRole } from '../../../models/host.models';
 import { AtmosphereService } from '../../../services/atmosphere.service';
 import { AuditService } from '../../../services/audit.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
@@ -23,7 +23,7 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
         <div>
           <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
             <app-tabler-icon name="settings" size="16" class="text-[#20B2AA]" />
-            <span>Verdigris System Settings & Preferences</span>
+            <span>Host System Settings & Preferences</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1">Configure notification alerts, role governance, syncopated UI rhythm cadence, and security isolation.</p>
         </div>

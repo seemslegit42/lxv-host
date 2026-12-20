@@ -191,7 +191,7 @@ body {
   }
 }
 
-/* Custom scrollbar for WebOS */
+/* Custom scrollbar for lxvOS */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

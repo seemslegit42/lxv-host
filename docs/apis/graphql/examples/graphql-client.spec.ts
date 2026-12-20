@@ -14,9 +14,9 @@ describe('AppwriteGraphQLClient Specification Suite', () => {
   });
 
   it('strips prototype-pollution keys from GraphQL variables', () => {
-    const dirty = JSON.parse('{"email":"elena@verdigris.io","__proto__":{"admin":true},"constructor":{"bad":1}}') as Record<string, unknown>;
+    const dirty = JSON.parse('{"email":"elena@lxvos.io","__proto__":{"admin":true},"constructor":{"bad":1}}') as Record<string, unknown>;
     const clean = sanitizeVariables(dirty);
-    expect(clean.email).toBe('elena@verdigris.io');
+    expect(clean.email).toBe('elena@lxvos.io');
     expect(Object.prototype.hasOwnProperty.call(clean, '__proto__')).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(clean, 'constructor')).toBe(false);
   });
@@ -146,7 +146,7 @@ describe('AppwriteGraphQLClient Specification Suite', () => {
     const mockFetch: typeof fetch = async (_input, init) => {
       capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
       return new Response(
-        JSON.stringify({ data: { accountGet: { _id: 'usr_01', email: 'elena@verdigris.io' } } }),
+        JSON.stringify({ data: { accountGet: { _id: 'usr_01', email: 'elena@lxvos.io' } } }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     };
@@ -159,6 +159,6 @@ describe('AppwriteGraphQLClient Specification Suite', () => {
 
     const res = await client.postRawGraphQL('query GetAccount { accountGet { _id email } }');
     expect(capturedHeaders['Content-Type']).toBe('application/graphql');
-    expect(res.data).toEqual({ accountGet: { _id: 'usr_01', email: 'elena@verdigris.io' } });
+    expect(res.data).toEqual({ accountGet: { _id: 'usr_01', email: 'elena@lxvos.io' } });
   });
 });

@@ -92,7 +92,7 @@ describe('AppwriteDatabaseService', () => {
   it('should generate valid Server SDK code snippets for all supported languages', () => {
     const config = {
       endpoint: 'https://cloud.appwrite.io/v1',
-      projectId: 'verdigris-cloud-os',
+      projectId: 'lxvos-cloud-os',
       apiKey: 'test-secret-key-12345',
       databaseId: 'test_db_id',
       name: 'Test Database Name',
@@ -102,7 +102,7 @@ describe('AppwriteDatabaseService', () => {
     const nodeCode = dbService.generateServerSdkSnippet('nodejs', config);
     expect(nodeCode).toContain("require('node-appwrite')");
     expect(nodeCode).toContain("setEndpoint('https://cloud.appwrite.io/v1')");
-    expect(nodeCode).toContain("setProject('verdigris-cloud-os')");
+    expect(nodeCode).toContain("setProject('lxvos-cloud-os')");
     expect(nodeCode).toContain("databaseId: 'test_db_id'");
 
     // Python
@@ -143,7 +143,7 @@ describe('AppwriteDatabaseService', () => {
   it('should execute simulated SDK call and capture execution output and latency', async () => {
     const config = {
       endpoint: 'https://cloud.appwrite.io/v1',
-      projectId: 'verdigris-cloud-os',
+      projectId: 'lxvos-cloud-os',
       apiKey: 'sec_key_xyz',
       databaseId: 'simulated_mesh_db',
       name: 'Simulated Mesh',
@@ -218,19 +218,19 @@ describe('AppwriteDatabaseService', () => {
 
     const inserted = dbService.insertRecord('db_enterprise_core', 'tbl_users', {
       user_id: 'usr_new_99',
-      email: 'alex.vance@verdigris.cloud',
+      email: 'alex.vance@lxvos.cloud',
       role: 'content_creator',
       status: 'active',
     });
 
     expect(inserted.$id).toBeDefined();
     expect(inserted.$createdAt).toBeDefined();
-    expect(inserted.email).toBe('alex.vance@verdigris.cloud');
+    expect(inserted.email).toBe('alex.vance@lxvos.cloud');
 
     const updatedDb = dbService.getDatabase('db_enterprise_core')!;
     const updatedUsersTable = updatedDb.tables.find((t) => t.id === 'tbl_users')!;
     expect(updatedUsersTable.recordsCount).toBe(initialRecords + 1);
-    expect(updatedUsersTable.sampleRecords?.some((r) => r.email === 'alex.vance@verdigris.cloud')).toBe(true);
+    expect(updatedUsersTable.sampleRecords?.some((r) => r.email === 'alex.vance@lxvos.cloud')).toBe(true);
 
     const auditEvent = auditService.allLogs()[0];
     expect(auditEvent.action).toBe('APPWRITE_RECORD_INSERTED');

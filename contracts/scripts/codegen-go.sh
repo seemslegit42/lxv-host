@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Verdigris Cloud OS - Go Contract Generator
+# lxvOS Host - Go Contract Generator
 # Location: /contracts/scripts/codegen-go.sh
 # Generates Go types and Chi router contracts from /contracts/
 # ==============================================================================
@@ -10,7 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-OPENAPI_SPEC="${ROOT_DIR}/contracts/openapi/webos.v1.yaml"
+OPENAPI_SPEC="${ROOT_DIR}/contracts/openapi/host.v1.yaml"
 SQL_SCHEMA="${ROOT_DIR}/contracts/sql/schema.sql"
 GO_OUT_DIR="${ROOT_DIR}/go/pkg/contracts"
 

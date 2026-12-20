@@ -1,9 +1,9 @@
 ---
 title: "MDX System Documentation Suite: Master Index"
-description: "Enterprise-grade, dual-purpose specification for the Verdigris WebOS MDX compilation, transformation, sandboxing, and execution engine."
+description: "Enterprise-grade, dual-purpose specification for the Host MDX compilation, transformation, sandboxing, and execution engine."
 version: "2.4.0"
 status: "Production"
-author: "Verdigris WebOS Architecture Board"
+author: "Host Architecture Board"
 last_updated: "2026-12-17"
 schema_version: "https://json-schema.org/draft/2020-12/schema"
 tags: ["mdx", "ast", "compiler", "specification", "architecture", "security", "ssr"]
@@ -11,7 +11,7 @@ tags: ["mdx", "ast", "compiler", "specification", "architecture", "security", "s
 
 # MDX System Documentation Suite
 
-Welcome to the canonical specification and architectural reference for the **Verdigris WebOS MDX Engine**. This documentation suite is engineered dual-purpose: optimized for senior engineering human cognition through rigorous progressive disclosure, and structured for deterministic machine ingestion (RAG pipelines, vector databases, automated AST validators, and CI/CD policy enforcers).
+Welcome to the canonical specification and architectural reference for the **Host MDX Engine**. This documentation suite is engineered dual-purpose: optimized for senior engineering human cognition through rigorous progressive disclosure, and structured for deterministic machine ingestion (RAG pipelines, vector databases, automated AST validators, and CI/CD policy enforcers).
 
 ---
 

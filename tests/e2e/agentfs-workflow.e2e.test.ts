@@ -9,7 +9,7 @@ describe('E2E: AgentFS Sandboxed VFS & Tool Execution Flow', () => {
     const initialInodes = vfs.allInodes()();
     expect(initialInodes.has(2)).toBe(true);
     const initialConfig = initialInodes.get(2)!.data!;
-    expect(initialConfig).toContain('Verdigris WebOS Workspace');
+    expect(initialConfig).toContain('Host Workspace');
 
     // 2. CoW Isolation: Snapshot created before executing mutations
     const snapshotId = vfs.createCowSnapshot('agent_code_refactoring');

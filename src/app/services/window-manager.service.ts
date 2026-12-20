@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { ProcessDescriptor, WindowBounds } from '../models/webos.models';
+import { ProcessDescriptor, WindowBounds } from '../models/host.models';
 
 @Injectable({ providedIn: 'root' })
 export class WindowManagerService {

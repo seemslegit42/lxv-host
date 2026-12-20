@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://verdigris.io/schemas/appwrite-graphql-transport.v2.5.0.schema.json",
+  "$id": "https://lxvos.io/schemas/appwrite-graphql-transport.v2.5.0.schema.json",
   "title": "AppwriteGraphQLTransport",
   "description": "Machine-readable JSON Schema (Draft 2020-12) for Appwrite /v1/graphql single requests, batch array requests, multipart uploads, and response envelopes.",
   "oneOf": [

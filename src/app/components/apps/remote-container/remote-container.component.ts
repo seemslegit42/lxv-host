@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, inject, OnInit, signal } from '@angular/core';
-import { ProcessDescriptor, RemoteDefinition } from '../../../models/webos.models';
+import { ProcessDescriptor, RemoteDefinition } from '../../../models/host.models';
 import { NativeFederationService } from '../../../services/native-federation.service';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
 

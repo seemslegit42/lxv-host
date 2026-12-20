@@ -6,17 +6,17 @@
 
 import { Injectable, inject, signal } from '@angular/core';
 import { loadRemoteModule } from '@angular-architects/native-federation';
-import { RemoteDefinition } from '../models/webos.models';
+import { RemoteDefinition } from '../models/host.models';
 import { BunFederationSSRService, type SSRRemoteConfig } from './bun-federation-ssr.service';
 import { DependencyPoolManager } from './dependency-pool-manager.service';
 import { NFEventRegistryService } from './nf-event-registry.service';
 import { SRIValidatorService } from './sri-validator.service';
 import { VersionResolverService } from './version-resolver.service';
 
-export type { RemoteDefinition } from '../models/webos.models';
+export type { RemoteDefinition } from '../models/host.models';
 
-const STORAGE_KEY_MANIFEST = 'webos_federation_manifest_cache';
-const STORAGE_KEY_REMOTE_CONFIGS = 'webos_federation_remote_configs';
+const STORAGE_KEY_MANIFEST = 'host_federation_manifest_cache';
+const STORAGE_KEY_REMOTE_CONFIGS = 'host_federation_remote_configs';
 
 @Injectable({
   providedIn: 'root',

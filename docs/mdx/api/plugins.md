@@ -9,7 +9,7 @@ tags: ["plugins", "remark", "rehype", "error-handling", "hooks"]
 
 # API Reference: Remark/Rehype Plugins & Error-Handling Matrix
 
-This specification defines the extension points and error-handling protocols for custom transformation plugins in the Verdigris WebOS MDX pipeline.
+This specification defines the extension points and error-handling protocols for custom transformation plugins in the Host MDX pipeline.
 
 ---
 
@@ -24,7 +24,7 @@ export interface CustomPluginOptions {
   prefix?: string;
 }
 
-export const webosRemarkPlugin: Plugin<[CustomPluginOptions?], MDASTRoot> = (options = {}) => {
+export const hostRemarkPlugin: Plugin<[CustomPluginOptions?], MDASTRoot> = (options = {}) => {
   return (tree, file) => {
     // AST traversal and transformation logic
   };

@@ -113,11 +113,11 @@ export class AtmosphereService {
         customSecondaryColor: hc.secondaryColor,
       });
     } else {
-      const def = DIGITAL_RAIN_GRADIENTS['verdigris-neon'];
+      const def = DIGITAL_RAIN_GRADIENTS['lxvos-neon'];
       const wasHighContrastPreset = this.configState().gradientPreset === 'high-contrast';
       this.updateRainConfig({
         highContrast: false,
-        gradientPreset: wasHighContrastPreset ? 'verdigris-neon' : this.configState().gradientPreset,
+        gradientPreset: wasHighContrastPreset ? 'lxvos-neon' : this.configState().gradientPreset,
         customHeadColor: wasHighContrastPreset ? def.headColor : this.configState().customHeadColor,
         customPrimaryColor: wasHighContrastPreset ? def.primaryColor : this.configState().customPrimaryColor,
         customSecondaryColor: wasHighContrastPreset

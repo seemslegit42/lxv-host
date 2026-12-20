@@ -1,7 +1,7 @@
 ---
 layout: article
 title: "ADR 0001: Protocol Selection — GraphQL Selection Sets & Batching vs REST & Realtime"
-description: "Architecture Decision Record governing when Verdigris WebOS subsystems select Appwrite GraphQL over REST or Realtime endpoints."
+description: "Architecture Decision Record governing when Host subsystems select Appwrite GraphQL over REST or Realtime endpoints."
 version: "2.5.0"
 status: "Accepted"
 category: "Architecture Decision Record"
@@ -15,7 +15,7 @@ tags: ["adr", "graphql", "rest", "realtime", "architecture"]
 Accepted (2026-12-17)
 
 ## Context
-Appwrite exposes identical platform capabilities across [REST](/docs/apis/rest), [GraphQL](/docs/apis/graphql), and [Realtime](/docs/apis/realtime), with two key boundaries: OAuth2 flows are exclusive to REST, and live WebSocket event streaming is exclusive to Realtime. Verdigris WebOS clients frequently hydrate composite desktop views (account identity + locale + project list) across mobile and constrained networks.
+Appwrite exposes identical platform capabilities across [REST](/docs/apis/rest), [GraphQL](/docs/apis/graphql), and [Realtime](/docs/apis/realtime), with two key boundaries: OAuth2 flows are exclusive to REST, and live WebSocket event streaming is exclusive to Realtime. Host clients frequently hydrate composite desktop views (account identity + locale + project list) across mobile and constrained networks.
 
 ## Decision
 1. **Use GraphQL (`/v1/graphql`)** when composite screens require multiple resources in one round-trip (single-operation or array batching) or when strict field selection sets reduce payload size by >50%.

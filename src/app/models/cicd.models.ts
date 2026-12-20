@@ -7,7 +7,7 @@ export type PipelineStepName =
   | 'test_integration'
   | 'test_e2e'
   | 'test_go'
-  | 'build_webos'
+  | 'build_host'
   | 'build_go'
   | 'docker_build'
   | 'deploy_staging';

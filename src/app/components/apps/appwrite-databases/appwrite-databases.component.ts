@@ -2,7 +2,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, Input, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AppwriteColumn, AppwriteDatabase, AppwriteTable } from '../../../models/webos.models';
+import { AppwriteColumn, AppwriteDatabase, AppwriteTable } from '../../../models/host.models';
 import { ConsoleInfo, ItemRecord, ProjectRecord } from '../../../services/appwrite-backend-api.service';
 import {
   AppwriteDatabaseService,
@@ -1230,7 +1230,7 @@ import { NotificationService } from '../../../services/notification.service';
               <div class="bg-black/30 border border-white/5 rounded-xl p-3">
                 <div class="text-[#8C94A8] text-[10px] uppercase font-mono">Tenant / Project</div>
                 <div class="text-[#20B2AA] font-mono font-bold text-sm mt-1 truncate">
-                  {{ liveConsoleInfo()?.projectId || 'verdigris-os' }}
+                  {{ liveConsoleInfo()?.projectId || 'lxvos-os' }}
                 </div>
                 <div class="text-[10px] text-[#8C94A8] mt-0.5 font-mono">Self-Hosted Cluster</div>
               </div>
@@ -2135,7 +2135,7 @@ export class AppwriteDatabasesComponent implements OnInit {
 
   protected sdkConfig: SdkCodeConfig = {
     endpoint: 'https://cloud.appwrite.io/v1',
-    projectId: 'verdigris-cloud-os',
+    projectId: 'lxvos-cloud-os',
     apiKey: '919c2d18fb5d4...a2ae413da83346ad2',
     databaseId: 'prod_core_db',
     name: 'Production Core Store',

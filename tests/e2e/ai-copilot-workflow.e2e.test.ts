@@ -13,7 +13,7 @@ class TerminalSessionSimulator {
 
   constructor(public pid: string) {
     this.logs.push(
-      { time: '12:00:00', prefix: 'sys>', text: 'Verdigris Cloud OS Terminal initialized.', type: 'system' },
+      { time: '12:00:00', prefix: 'sys>', text: 'lxvOS Terminal initialized.', type: 'system' },
       { time: '12:00:00', prefix: 'sys>', text: 'Type "help" or ask "ai [prompt]".', type: 'system' },
     );
   }
@@ -84,7 +84,7 @@ class TerminalSessionSimulator {
   }
 }
 
-describe('E2E: AI Copilot & WebOS Terminal Flow', () => {
+describe('E2E: AI Copilot & lxvOS Terminal Flow', () => {
   it('should process system diagnostics commands and execute autonomous AI prompt sessions', async () => {
     const session = new TerminalSessionSimulator('proc_term_01');
     expect(session.logs.length).toBe(2);

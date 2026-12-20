@@ -1,10 +1,10 @@
 # Go Design Patterns Integration Reference
 
-This catalog contains idiomatic Go implementations of standard Gang of Four (GoF) and architectural design patterns, integrated into the **Verdigris Cloud OS** Go backend and gateway architecture.
+This catalog contains idiomatic Go implementations of standard Gang of Four (GoF) and architectural design patterns, integrated into the **lxvOS Host** Go backend and gateway architecture.
 
-## Architectural Mapping to Verdigris Cloud OS
+## Architectural Mapping to lxvOS Host
 
-| Design Pattern | Category | Verdigris Cloud OS Application |
+| Design Pattern | Category | lxvOS Host Application |
 |----------------|----------|--------------------------------|
 | **Abstract Factory** | Creational | Instantiating multi-tenant database adapters (Appwrite TablesDB vs. Turso libSQL). |
 | **Factory Method** | Creational | Generating specific AI Model providers (OpenAI, Gemini, Anthropic) within the Blades framework. |

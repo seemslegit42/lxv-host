@@ -179,7 +179,7 @@ export class AppwriteServerSdkService {
   constructor(config?: Partial<AppwriteSdkConfig>) {
     this.config = {
       endpoint: config?.endpoint ?? readEnv('APPWRITE_ENDPOINT', 'https://cloud.appwrite.io/v1'),
-      projectId: config?.projectId ?? readEnv('APPWRITE_PROJECT_ID', 'verdigris-cloud-os'),
+      projectId: config?.projectId ?? readEnv('APPWRITE_PROJECT_ID', 'lxvos-cloud-os'),
       apiKey: config?.apiKey ?? readEnv('APPWRITE_API_KEY', ''),
       databaseId: config?.databaseId ?? readEnv('APPWRITE_DATABASE_ID', 'verdigris_webos_db'),
       bucketId: config?.bucketId ?? readEnv('APPWRITE_BUCKET_ID', 'verdigris_storage_bucket'),
@@ -317,7 +317,7 @@ export class AppwriteServerSdkService {
     });
 
     const sampleBytes = Buffer.from(
-      JSON.stringify({ cluster: 'verdigris-us-west1', spec: 'TablesDB v29', status: 'verified' }, null, 2),
+      JSON.stringify({ cluster: 'lxvos-us-west1', spec: 'TablesDB v29', status: 'verified' }, null, 2),
       'utf8',
     );
     this.filesStore.set('file_sample_spec', {
@@ -381,7 +381,7 @@ export class AppwriteServerSdkService {
         const actorTeams = this.getMemberTeamsForUser(sub);
         return {
           userId: sub,
-          email: typeof claims['email'] === 'string' ? claims['email'] : `${sub}@verdigris.internal`,
+          email: typeof claims['email'] === 'string' ? claims['email'] : `${sub}@lxvos.internal`,
           name: typeof claims['name'] === 'string' ? claims['name'] : sub,
           role: 'member',
           teamIds: actorTeams.map((t) => t.$id),
@@ -395,7 +395,7 @@ export class AppwriteServerSdkService {
       const actorTeams = this.getMemberTeamsForUser(explicitActorId);
       return {
         userId: explicitActorId,
-        email: `${explicitActorId}@verdigris.internal`,
+        email: `${explicitActorId}@lxvos.internal`,
         name: explicitActorId,
         role: 'member',
         teamIds: actorTeams.map((t) => t.$id),
@@ -562,7 +562,7 @@ export class AppwriteServerSdkService {
       } catch {
         await tablesDB.create({
           databaseId: dbId,
-          name: 'Verdigris WebOS Core DB',
+          name: 'Host Core DB',
           enabled: true,
         });
       }
@@ -1231,7 +1231,7 @@ export class AppwriteServerSdkService {
         { id: 'inflow', label: 'Enterprise Usage & Billing' },
         { id: 'burn', label: 'Inference & IOPS Burn' },
         { id: 'poa', label: 'PoA Attribution Pool' },
-        { id: 'reserve', label: 'Verdigris Treasury Reserve' },
+        { id: 'reserve', label: 'lxvOS Treasury Reserve' },
       ],
       links: [
         { source: 'inflow', target: 'burn', value: 64 },

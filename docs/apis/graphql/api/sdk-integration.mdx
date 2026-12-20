@@ -1,7 +1,7 @@
 ---
 layout: article
 title: "Multi-Platform SDK Integration Guide"
-description: "Production-ready Appwrite GraphQL SDK implementations for Web TypeScript, Verdigris WebOS Gateway, Flutter (Dart), Apple (Swift), and Android (Kotlin) with zero placeholders."
+description: "Production-ready Appwrite GraphQL SDK implementations for Web TypeScript, Host Gateway, Flutter (Dart), Apple (Swift), and Android (Kotlin) with zero placeholders."
 version: "2.5.0"
 status: "Production"
 category: "API Reference"
@@ -191,7 +191,7 @@ func createAppwriteAccount(
 ## 4. Android / Kotlin (`io.appwrite.services.Graphql`)
 
 ```kotlin
-package io.verdigris.appwrite.graphql
+package io.lxvos.appwrite.graphql
 
 import android.content.Context
 import android.util.Log
@@ -250,8 +250,8 @@ suspend fun createAppwriteAccount(
 
 ---
 
-## 5. Verdigris WebOS Gateway Pattern (Server-Side Guard)
+## 5. Host Gateway Pattern (Server-Side Guard)
 
-When browser components inside **Verdigris WebOS** require elevated data access (such as administrative project listing or service-key-scoped queries), **do not** instantiate a client SDK with an API key in Angular. Instead, forward the user's scoped JWT to the Express/Go gateway (`/api/*`), which enforces `createdBy` / `teamId` ownership checks before querying Appwrite.
+When browser components inside **Host** require elevated data access (such as administrative project listing or service-key-scoped queries), **do not** instantiate a client SDK with an API key in Angular. Instead, forward the user's scoped JWT to the Express/Go gateway (`/api/*`), which enforces `createdBy` / `teamId` ownership checks before querying Appwrite.
 
 For a self-contained, zero-dependency TypeScript GraphQL + Multipart client with built-in `$` -> `_` parameter normalization and batching support, see [examples/graphql-client.ts](../examples/graphql-client.ts).

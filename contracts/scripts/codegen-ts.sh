@@ -2,15 +2,15 @@
 set -euo pipefail
 
 # ==============================================================================
-# Verdigris Cloud OS - TypeScript Contract Generator
+# lxvOS Host - TypeScript Contract Generator
 # Location: /contracts/scripts/codegen-ts.sh
-# Generates immutable TypeScript types from /contracts/openapi/webos.v1.yaml
+# Generates immutable TypeScript types from /contracts/openapi/host.v1.yaml
 # ==============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-OPENAPI_SPEC="${ROOT_DIR}/contracts/openapi/webos.v1.yaml"
+OPENAPI_SPEC="${ROOT_DIR}/contracts/openapi/host.v1.yaml"
 OUTPUT_DIR="${ROOT_DIR}/src/generated"
 OUTPUT_FILE="${OUTPUT_DIR}/api.types.ts"
 

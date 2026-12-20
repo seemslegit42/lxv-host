@@ -205,7 +205,7 @@ export const EXTERNAL_SERVICE_CONTRACTS: Omit<
     authScheme: 'Scoped WOPI access_token + X-WOPI-Lock pessimistic concurrency header',
     timeoutMs: 4000,
     maxRetries: 1,
-    allowedHosts: ['localhost', 'wopi.verdigris-webos.internal'],
+    allowedHosts: ['localhost', 'wopi.host.lxvos.internal'],
     rateLimitPolicy: 'No blind retries on 409 Conflict lock mismatches; surface lock holder cleanly',
     securityControls: [
       'Per-document TTL lock tokens + RBAC document permission checks',
@@ -221,7 +221,7 @@ export const EXTERNAL_SERVICE_CONTRACTS: Omit<
     authScheme: 'X-Gitlab-Token (crypto.timingSafeEqual) + CSP script-src allowlist',
     timeoutMs: 3000,
     maxRetries: 2,
-    allowedHosts: ['gitlab.com', 'staging.verdigris-webos.internal', 'localhost'],
+    allowedHosts: ['gitlab.com', 'staging.host.lxvos.internal', 'localhost'],
     rateLimitPolicy: 'Cooldown circuit breaker on staging probes (30s open window)',
     securityControls: [
       'Strict host allowlist blocking private metadata IPs (SSRF guard)',

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "VerdigrisASTNode",
+  "title": "LxvASTNode",
   "description": "JSON Schema for MDX Abstract Syntax Tree node metadata and plugin traversal descriptors.",
   "type": "object",
   "properties": {

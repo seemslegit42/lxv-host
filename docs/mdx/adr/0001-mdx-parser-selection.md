@@ -10,7 +10,7 @@ tags: ["adr", "unified", "remark", "rehype", "ast"]
 # ADR 0001: Selection of Unified, Remark, and Rehype Compilation Stack
 
 ## Context & Problem Statement
-Verdigris WebOS requires an extensible, high-performance MDX compilation engine capable of transforming rich system documentation into executable UI components. We needed to choose between custom regex-based parsers, legacy markdown libraries, or a standardized AST ecosystem.
+Host requires an extensible, high-performance MDX compilation engine capable of transforming rich system documentation into executable UI components. We needed to choose between custom regex-based parsers, legacy markdown libraries, or a standardized AST ecosystem.
 
 ## Considered Options
 1. **Custom Regex & String Replacement**: Lightweight but brittle, highly susceptible to edge-case parsing failures and XSS vulnerabilities.

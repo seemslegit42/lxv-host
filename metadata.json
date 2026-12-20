@@ -1,6 +1,6 @@
 {
-  "name": "Verdigris WebOS v2.4 - Native Federation",
-  "description": "Enterprise WebOS Desktop Shell with Dynamic Micro-Frontend Native Federation (Angular v22, Zoneless, Signals, VIP v2.4)",
+  "name": "Host v2.4 - Native Federation",
+  "description": "Native Federation host shell for lxvOS micro-SaaS remotes (Angular v22, Zoneless, Signals, VIP v2.4)",
   "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"],
   "permissions": []
 }

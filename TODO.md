@@ -1,4 +1,4 @@
-# Verdigris Cloud OS - Engineering Roadmap & TODO
+# lxvOS Host - Engineering Roadmap & TODO
 
 ## Active Tasks
 - [x] Integrate Native Federation with Angular 22 ApplicationBuilder
@@ -10,7 +10,7 @@
 
 - [x] Refactor `go/app.go` with Gin web framework and Appwrite Go SDK best practices (multi-tenancy, team isolation, TablesDB CRUD, Blades AI agent)
 - [ ] Implement drag-and-drop custom desktop icon rearrangement
-- [ ] Expand WOPI protocol mock server with real-time WebDAV file locks
+- [ ] ~~Expand WOPI protocol mock server with real-time WebDAV file locks~~ (belayed - GenOffice is the office integration)
 - [ ] Add offline PWA service worker caching for Native Federation manifests
 - [ ] Connect Turso edge database replicas to live gateway proxy
 - [x] Create placeholder docker-compose.yml for Appwrite self-hosting (on standby)
@@ -32,9 +32,9 @@
 - [x] Complete Phase 1: Establish Neutral `/contracts/` Subtree (Zero Schema Drift)
   - [x] Canonical SQLite / libSQL DDL (`contracts/sql/schema.sql`) covering System, Processes, Windows, RBAC, Appwrite, Polar & Xi Economy
   - [x] Canonical sqlc queries (`contracts/sql/queries/system.sql`)
-  - [x] Canonical OpenAPI 3.1 REST/RPC specification (`contracts/openapi/webos.v1.yaml`)
+  - [x] Canonical OpenAPI 3.1 REST/RPC specification (`contracts/openapi/host.v1.yaml`)
   - [x] Generation pipelines (`contracts/scripts/codegen-ts.sh`, `contracts/scripts/codegen-go.sh`)
-  - [x] Auto-generated TypeScript contract definitions (`src/generated/api.types.ts`) re-exported via `webos.models.ts`
+  - [x] Auto-generated TypeScript contract definitions (`src/generated/api.types.ts`) re-exported via `host.models.ts`
 - [ ] Phase 2: Scaffold `/go/gateway/` reverse proxy and peel off `/api/*` endpoints
 - [ ] Phase 3: Decouple `/ts/apps/host` to pure Angular Native Federation Host
 - [ ] Phase 4: Root Evacuation & Lefthook Execution Scoping

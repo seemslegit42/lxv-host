@@ -32,7 +32,7 @@ func NewModelAgnosticStrategy() *ModelAgnosticStrategy {
 	}
 
 	agent := blades.NewAgent(
-		"Verdigris-Sovereign-Agent",
+		"lxvOS-Sovereign-Agent",
 		blades.WithInstruction("You are the model-agnostic Sovereign Copilot executing multi-tenant operations, task synthesis, and cognitive database queries."),
 	)
 	return &ModelAgnosticStrategy{

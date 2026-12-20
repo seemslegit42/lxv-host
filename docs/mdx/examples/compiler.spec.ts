@@ -1,6 +1,6 @@
 /**
  * Production-ready TypeScript implementation and Vitest unit test suite
- * for the Verdigris WebOS MDX Compiler service.
+ * for the Host MDX Compiler service.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -11,7 +11,7 @@ export interface CompileResult {
   warnings: string[];
 }
 
-export class VerdigrisMDXCompiler {
+export class LxvMDXCompiler {
   public async compile(source: string): Promise<CompileResult> {
     if (!source || typeof source !== 'string') {
       throw new Error('ERR_INVALID_SOURCE: Source must be a non-empty string');
@@ -41,9 +41,9 @@ export class VerdigrisMDXCompiler {
   }
 }
 
-describe('VerdigrisMDXCompiler', () => {
+describe('LxvMDXCompiler', () => {
   it('should successfully compile valid MDX source with frontmatter', async () => {
-    const compiler = new VerdigrisMDXCompiler();
+    const compiler = new LxvMDXCompiler();
     const source = `---
 title: Test Document
 author: Architect
@@ -59,7 +59,7 @@ author: Architect
   });
 
   it('should throw an error for empty or invalid source', async () => {
-    const compiler = new VerdigrisMDXCompiler();
+    const compiler = new LxvMDXCompiler();
     await expect(compiler.compile('')).rejects.toThrow('ERR_INVALID_SOURCE');
   });
 });

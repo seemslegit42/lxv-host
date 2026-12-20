@@ -1,5 +1,5 @@
 -- ============================================================================
--- Verdigris Cloud OS - Canonical SQLite / libSQL DDL Specification
+-- lxvOS Host - Canonical SQLite / libSQL DDL Specification
 -- Location: /contracts/sql/schema.sql
 -- Single Source of Truth for Data Structures (Neutral Layer)
 -- ============================================================================
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS active_processes (
     started_at INTEGER NOT NULL
 );
 
--- 3. Virtual Window State (Hydration state for WebOS client)
+-- 3. Virtual Window State (Hydration state for lxvOS client)
 CREATE TABLE IF NOT EXISTS window_states (
     window_id TEXT PRIMARY KEY,
     pid TEXT NOT NULL REFERENCES active_processes(pid) ON DELETE CASCADE,

@@ -76,7 +76,7 @@ import { WindowComponent } from '../window/window.component';
               <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#E0218A]/20 border border-[#E0218A]/40 flex items-center justify-center mx-auto text-[#FF2A9D] shadow-[0_0_30px_rgba(224,33,138,0.3)]">
                 <app-tabler-icon name="hub" size="32" class="sm:" />
               </div>
-              <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Verdigris Cloud OS</h1>
+              <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Host</h1>
               <p class="text-xs text-[#8C94A8] leading-relaxed">
                 Federated Enterprise Web Operating System with Touch & Gesture Navigation, Zoneless Angular Signals, Immutable Audit Trails, AgentFS, and WOPI Document Federation.
               </p>
@@ -168,7 +168,7 @@ export class DesktopComponent {
   public launchTerminal(): void {
     this.windowMgr.spawnProcess(
       'terminal',
-      'WebOS Terminal & Shell',
+      'lxvOS Terminal & Shell',
       'terminal',
       'TerminalComponent',
       'developer',

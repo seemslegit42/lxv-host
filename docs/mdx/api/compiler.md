@@ -1,6 +1,6 @@
 ---
 title: "API Reference: MDX Compiler & TypeScript Interfaces"
-description: "Comprehensive API specification and TypeScript interface definitions for the Verdigris WebOS MDX compiler."
+description: "Comprehensive API specification and TypeScript interface definitions for the Host MDX compiler."
 version: "2.4.0"
 status: "Production"
 category: "API Reference"
@@ -9,7 +9,7 @@ tags: ["api", "compiler", "typescript", "interfaces", "functions"]
 
 # API Reference: MDX Compiler & TypeScript Interfaces
 
-This document outlines the programmatic API and TypeScript type definitions for the `VerdigrisMDXCompiler` service.
+This document outlines the programmatic API and TypeScript type definitions for the `LxvMDXCompiler` service.
 
 ---
 

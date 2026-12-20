@@ -1,7 +1,7 @@
 export type GlyphSetId = 'letters' | 'greek' | 'binary' | 'katakana';
 
 export type ColorGradientPresetId =
-  'verdigris-neon' | 'cyber-magenta' | 'emerald-core' | 'amber-terminal' | 'high-contrast';
+  'lxvos-neon' | 'cyber-magenta' | 'emerald-core' | 'amber-terminal' | 'high-contrast';
 
 export type RainRendererMode = 'webgl2' | 'webgl1' | 'canvas2d-fallback' | 'reduced-motion';
 
@@ -69,8 +69,8 @@ export const DIGITAL_RAIN_GLYPH_SETS: Record<GlyphSetId, GlyphSetDefinition> = {
 };
 
 export const DIGITAL_RAIN_GRADIENTS: Record<ColorGradientPresetId, GradientPresetDefinition> = {
-  'verdigris-neon': {
-    id: 'verdigris-neon',
+  'lxvos-neon': {
+    id: 'lxvos-neon',
     label: 'Verdigris Neon',
     headColor: '#F5FFFA',
     primaryColor: '#3EB991',
@@ -112,10 +112,10 @@ export const DEFAULT_DIGITAL_RAIN_CONFIG: DigitalRainConfig = {
   velocity: 0.55,
   decayRate: 0.8,
   glyphSet: 'binary',
-  gradientPreset: 'verdigris-neon',
-  customHeadColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].headColor,
-  customPrimaryColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].primaryColor,
-  customSecondaryColor: DIGITAL_RAIN_GRADIENTS['verdigris-neon'].secondaryColor,
+  gradientPreset: 'lxvos-neon',
+  customHeadColor: DIGITAL_RAIN_GRADIENTS['lxvos-neon'].headColor,
+  customPrimaryColor: DIGITAL_RAIN_GRADIENTS['lxvos-neon'].primaryColor,
+  customSecondaryColor: DIGITAL_RAIN_GRADIENTS['lxvos-neon'].secondaryColor,
   parallaxStrength: 0.45,
   targetFps: 60,
   adaptiveThrottling: true,

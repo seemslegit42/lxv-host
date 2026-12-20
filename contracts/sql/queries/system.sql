@@ -1,5 +1,5 @@
 -- ============================================================================
--- Verdigris Cloud OS - Canonical Query Contracts (sqlc compliant)
+-- lxvOS Host - Canonical Query Contracts (sqlc compliant)
 -- Location: /contracts/sql/queries/system.sql
 -- ============================================================================
 

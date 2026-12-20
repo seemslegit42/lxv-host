@@ -1,7 +1,7 @@
 # Developer Guide
 
 ## Architecture Overview
-Verdigris Cloud OS is a microkernel-based WebOS. It partitions responsibilities into:
+lxvOS Host is the Native Federation host shell of lxvOS. It partitions responsibilities into:
 1. **Desktop Kernel (Angular Signals)**: Manages windows, state, reactive signals, and UI.
 2. **Gateway (Go & Appwrite IAM)**: Auth, WOPI host, and Turso Edge DB routing.
 3. **Appwrite Databases (TablesDB)**: Multi-database management with shared/dedicated infrastructure and server SDK code generation for 11 programming languages.

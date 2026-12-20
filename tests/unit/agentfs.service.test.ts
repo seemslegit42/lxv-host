@@ -18,7 +18,7 @@ describe('AgentFSService', () => {
     expect(root.mode).toBe(16877); // directory mode
 
     const workspaceMd = inodes.get(2)!;
-    expect(workspaceMd.data).toContain('Verdigris WebOS Workspace');
+    expect(workspaceMd.data).toContain('Host Workspace');
   });
 
   it('should write data to an existing inode and update its size and mtime', () => {

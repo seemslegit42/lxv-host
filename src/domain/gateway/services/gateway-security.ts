@@ -49,7 +49,7 @@ export class GatewaySecurityEngineImpl implements GatewaySecurityEngine {
       tokenCacheTtlSeconds: config.tokenCacheTtlSeconds ?? 300,
       jwksCacheTtlSeconds: config.jwksCacheTtlSeconds ?? 3600,
       maxRedirects: config.maxRedirects ?? 5,
-      hs256Secret: config.hs256Secret ?? process.env['GATEWAY_JWT_SECRET'] ?? 'verdigris-dev-gateway-secret',
+      hs256Secret: config.hs256Secret ?? process.env['GATEWAY_JWT_SECRET'] ?? 'lxvos-dev-gateway-secret',
     };
 
     this.blockedCidrs = this.config.ssrfBlockedCidrs

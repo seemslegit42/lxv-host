@@ -5,7 +5,7 @@ import {
   AppwriteTable,
   AuditCategory,
   AuditSeverity,
-} from '../models/webos.models';
+} from '../models/host.models';
 import { AppwriteBackendApiService, ItemRecord, ProjectRecord } from './appwrite-backend-api.service';
 import { AuditService } from './audit.service';
 import { AuthRbacService } from './auth-rbac.service';
@@ -121,21 +121,21 @@ export class AppwriteDatabaseService {
           sampleRecords: [
             {
               user_id: 'usr_admin_01',
-              email: 'elena.rostova@verdigris.cloud',
+              email: 'elena.rostova@lxvos.cloud',
               role: 'administrator',
               status: 'active',
               two_factor_enabled: true,
             },
             {
               user_id: 'usr_creator_02',
-              email: 'marcus.vance@verdigris.cloud',
+              email: 'marcus.vance@lxvos.cloud',
               role: 'content_creator',
               status: 'active',
               two_factor_enabled: true,
             },
             {
               user_id: 'usr_user_03',
-              email: 'sarah.chen@verdigris.cloud',
+              email: 'sarah.chen@lxvos.cloud',
               role: 'general_user',
               status: 'active',
               two_factor_enabled: false,
@@ -425,7 +425,7 @@ export class AppwriteDatabaseService {
       createdAt,
       tables,
       description:
-        params.description || `Appwrite ${infrastructure} database managed under Verdigris Cloud OS.`,
+        params.description || `Appwrite ${infrastructure} database managed under lxvOS Host.`,
       region: infrastructure === 'dedicated' ? 'us-east-dedicated-01' : 'us-central-shared',
       totalRecords: 0,
     };
@@ -896,7 +896,7 @@ export class AppwriteDatabaseService {
         }
         if (col.type === 'string') {
           if (key.includes('email')) {
-            row[key] = `user${i}@verdigris.cloud`;
+            row[key] = `user${i}@lxvos.cloud`;
           } else if (key.includes('role')) {
             row[key] = i === 1 ? 'administrator' : i === 2 ? 'developer' : 'analyst';
           } else if (key.includes('status')) {
@@ -944,7 +944,7 @@ export class AppwriteDatabaseService {
 
   public generateServerSdkSnippet(language: string, config: SdkCodeConfig): string {
     const ep = config.endpoint || 'https://cloud.appwrite.io/v1';
-    const proj = config.projectId || 'verdigris-cloud-os';
+    const proj = config.projectId || 'lxvos-cloud-os';
     const key = config.apiKey || '919c2d18fb5d4...a2ae413da83346ad2';
     const dbId = config.databaseId || 'prod_core_db';
     const dbName = config.name || 'Production Database';
@@ -1246,7 +1246,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     const stdoutLogs = [
       `[${language.toUpperCase()}_SDK] Initializing client -> ${config.endpoint || 'https://cloud.appwrite.io/v1'}`,
-      `[AUTH] API Key verified against project ${config.projectId || 'verdigris-cloud-os'}`,
+      `[AUTH] API Key verified against project ${config.projectId || 'lxvos-cloud-os'}`,
       `[POST /v1/databases] Payload: { databaseId: "${dbId}", name: "${name}" }`,
       `[HTTP 201 Created] Latency: ${latency}ms | Edge cluster response verified.`,
       `[OUTPUT] Created Database ID: ${dbId}`,
