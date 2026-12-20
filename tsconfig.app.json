@@ -2,7 +2,18 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@genoffice/*": ["./third-party/genoffice/src/*"],
+      "@genoffice/shell": ["./third-party/genoffice/src/shell/Shell.ts"],
+      "@genoffice/apps/docs": ["./third-party/genoffice/src/apps/docs/DocsRemoteEntry.ts"],
+      "@genoffice/apps/sheets": ["./third-party/genoffice/src/apps/sheets/SheetsRemoteEntry.ts"],
+      "@genoffice/apps/slides": ["./third-party/genoffice/src/apps/slides/SlidesRemoteEntry.ts"],
+      "@genoffice/apps/pdf": ["./third-party/genoffice/src/apps/pdf/PdfRemoteEntry.ts"],
+      "@genoffice/apps/markdown": ["./third-party/genoffice/src/apps/markdown/MarkdownRemoteEntry.ts"],
+      "@genoffice/apps/html": ["./third-party/genoffice/src/apps/html/HtmlRemoteEntry.ts"],
+      "@genoffice/apps/whiteboard": ["./third-party/genoffice/src/apps/whiteboard/WhiteboardRemoteEntry.ts"]
+    }
   },
   "files": [
     "src/main.ts",

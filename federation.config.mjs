@@ -17,6 +17,45 @@ export default withNativeFederation({
     // Add further packages you don't need at runtime
   ],
 
+  // Known remote micro-frontends registered with the host.
+  // GenOffice remote applications are consumed via dynamic remote loading
+  // through loadRemoteModule and the federation manifest (public/federation.manifest.json).
+  remotes: {
+    // GenOffice remote applications (served by the Hono gateway at :4201 in dev,
+    // Caddy-proxied in production). Runtime entry URLs are injected via federation.manifest.json.
+    'remote-genoffice-shell': {
+      entry: '/api/genoffice/remoteEntry.json',
+      exposedModules: {
+        './Shell': './Shell',
+        './Apps/Docs': './Apps/Docs',
+        './Apps/Sheets': './Apps/Sheets',
+        './Apps/Slides': './Apps/Slides',
+        './Apps/Pdf': './Apps/Pdf',
+        './Apps/Markdown': './Apps/Markdown',
+        './Apps/Html': './Apps/Html',
+        './Apps/Whiteboard': './Apps/Whiteboard',
+      },
+    },
+    'remote-analytics': {
+      entry: 'http://localhost:3001/remoteEntry.json',
+      exposedModules: {
+        './Component': './Component',
+      },
+    },
+    'remote-copilot': {
+      entry: 'http://localhost:3002/remoteEntry.json',
+      exposedModules: {
+        './Component': './Component',
+      },
+    },
+    'remote-wopi-editor': {
+      entry: 'http://localhost:3003/remoteEntry.json',
+      exposedModules: {
+        './Component': './Component',
+      },
+    },
+  },
+
   // Please read our FAQ about sharing libs:
   // https://shorturl.at/jmzH0
 

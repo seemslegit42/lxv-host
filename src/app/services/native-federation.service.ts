@@ -57,6 +57,14 @@ export class NativeFederationService {
       version: 'v2026.1',
       exposedModule: './Component',
     },
+    {
+      name: 'remote-genoffice-shell',
+      url: '/api/genoffice/remoteEntry.json',
+      status: 'STANDBY',
+      description: 'GenOffice remote office suite (docs, sheets, slides, pdf, markdown, html, whiteboard)',
+      version: '0.1.0',
+      exposedModule: './Shell',
+    },
   ]);
 
   public readonly isInitialized = signal<boolean>(true);

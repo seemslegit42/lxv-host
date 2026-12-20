@@ -7,12 +7,13 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { NativeFederationService } from './services/native-federation.service';
 import { BunFederationSSRService } from './services/bun-federation-ssr.service';
+import { DependencyPoolManager } from './services/dependency-pool-manager.service';
+import { GenOfficeEventBusService } from './services/genoffice-event-bus.service';
+import { NativeFederationService } from './services/native-federation.service';
 import { NFEventRegistryService } from './services/nf-event-registry.service';
 import { SRIValidatorService } from './services/sri-validator.service';
 import { VersionResolverService } from './services/version-resolver.service';
-import { DependencyPoolManager } from './services/dependency-pool-manager.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,6 +26,8 @@ export const appConfig: ApplicationConfig = {
     SRIValidatorService,
     VersionResolverService,
     DependencyPoolManager,
+    // GenOffice cross-application event bus
+    GenOfficeEventBusService,
     // Initialize federation on app startup
     provideAppInitializer(async (): Promise<unknown> => {
       const federationService = inject(NativeFederationService);
@@ -59,6 +62,23 @@ export const appConfig: ApplicationConfig = {
                 exposedModules: { './Component': './Component' },
                 sharedDependencies: {},
               },
+              {
+                name: 'remote-genoffice-shell',
+                version: '0.1.0',
+                url: '/api/genoffice/remoteEntry.json',
+                integrity: '',
+                exposedModules: {
+                  './Shell': './Shell',
+                  './Apps/Docs': './Apps/Docs',
+                  './Apps/Sheets': './Apps/Sheets',
+                  './Apps/Slides': './Apps/Slides',
+                  './Apps/Pdf': './Apps/Pdf',
+                  './Apps/Markdown': './Apps/Markdown',
+                  './Apps/Html': './Apps/Html',
+                  './Apps/Whiteboard': './Apps/Whiteboard',
+                },
+                sharedDependencies: {},
+              },
             ],
             sharedDependencies: {
               '@angular/core': { version: '22.2.0', singleton: true },
@@ -71,6 +91,7 @@ export const appConfig: ApplicationConfig = {
               'http://localhost:3001',
               'http://localhost:3002',
               'http://localhost:3003',
+              'http://localhost:4201',
               'http://localhost:8080',
             ],
             sriValidation: true,
