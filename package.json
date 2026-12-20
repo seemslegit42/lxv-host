@@ -10,7 +10,8 @@
     "test:unit": "bun test tests/unit",
     "test:integration": "bun test tests/integration",
     "test:e2e": "bun test tests/e2e",
-    "lint": "ng lint",
+    "test:vitest": "vitest run --config vitest.config.mts",
+    "lint": "biome lint .",
     "lint:biome": "biome lint . && biome ci biome.json package.json src/server.hono.ts src/app/app.ts src/app/app.routes.ts src/app/models/cicd.models.ts src/app/services/uat.service.ts src/app/services/cicd-pipeline.service.ts src/app/components/apps/uat-portal src/app/components/apps/cicd-pipeline tests/unit/uat.service.test.ts tests/unit/cicd-pipeline.service.test.ts tests/integration tests/e2e/release-and-uat-workflow.e2e.test.ts",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
@@ -63,6 +64,7 @@
     "eslint": "^9.39.5",
     "jsdom": "^27.4.0",
     "lefthook": "^2.2.4",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
@@ -77,5 +79,8 @@
     "lmdb",
     "msgpackr-extract",
     "protobufjs"
-  ]
+  ],
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
 }

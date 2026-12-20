@@ -18,11 +18,13 @@ mkdir -p "${OUTPUT_DIR}"
 
 echo "[codegen-ts] Generating TypeScript contracts from ${OPENAPI_SPEC}..."
 
-# If openapi-typescript is available, invoke it; otherwise generate standard schema declarations
-if command -v npx >/dev/null 2>&1; then
-  npx --yes openapi-typescript "${OPENAPI_SPEC}" -o "${OUTPUT_FILE}" || {
-    echo "[codegen-ts] Warning: npx openapi-typescript invocation failed, falling back to local generator."
+# Generate with the Bun toolchain (npm/npx is not used in this repo)
+if command -v bunx >/dev/null 2>&1; then
+  bunx openapi-typescript "${OPENAPI_SPEC}" -o "${OUTPUT_FILE}" || {
+    echo "[codegen-ts] Warning: bunx openapi-typescript invocation failed, leaving ${OUTPUT_FILE} unchanged."
   }
+else
+  echo "[codegen-ts] Warning: bunx not found, leaving ${OUTPUT_FILE} unchanged."
 fi
 
 echo "[codegen-ts] Generated contracts ready at: ${OUTPUT_FILE}"
