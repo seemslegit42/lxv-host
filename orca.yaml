@@ -1,0 +1,11 @@
+scripts:
+  setup: ./scripts/orca-vm/setup.sh
+
+environmentRecipes:
+  - id: docker-ssh
+    name: Local Docker (SSH)
+    create: ./scripts/orca-vm/docker-ssh-create.sh
+    destroy: ./scripts/orca-vm/docker-ssh-destroy.sh
+    timeoutSeconds:
+      create: 1200
+      destroy: 120

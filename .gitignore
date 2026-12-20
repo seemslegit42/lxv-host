@@ -49,3 +49,5 @@ Thumbs.db
 .go-cache/
 /bin/
 
+# Orca per-workspace environment SSH keys (repo-local, never committed)
+scripts/orca-vm/ssh/
