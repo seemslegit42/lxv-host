@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
 
@@ -71,6 +71,17 @@ interface TerminalLog {
 export class TerminalComponent {
   @Input({ required: true }) pid!: string;
   private http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
+  private typeInterval?: ReturnType<typeof setInterval>;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.typeInterval !== undefined) {
+        clearInterval(this.typeInterval);
+        this.typeInterval = undefined;
+      }
+    });
+  }
 
   protected commandInput = '';
   protected isLoading = signal(false);
@@ -144,15 +155,16 @@ export class TerminalComponent {
         this.logs.update((list) => [...list, { time, prefix: 'ai>', text: '', type: 'ai' }]);
 
         let charIndex = 0;
-        const typeInterval = setInterval(() => {
+        this.typeInterval = setInterval(() => {
           if (charIndex < fullReply.length) {
             charIndex = Math.min(charIndex + 2, fullReply.length);
             const partial = fullReply.slice(0, charIndex);
             this.logs.update((list) =>
               list.map((item, idx) => (idx === logIndex ? { ...item, text: partial } : item)),
             );
-          } else {
-            clearInterval(typeInterval);
+          } else if (this.typeInterval !== undefined) {
+            clearInterval(this.typeInterval);
+            this.typeInterval = undefined;
           }
         }, 12);
       } catch (err: unknown) {

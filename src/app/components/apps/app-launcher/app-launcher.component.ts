@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, Input, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  Input,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ProcessDescriptor } from '../../../models/host.models';
 import { NativeFederationService, RemoteDefinition } from '../../../services/native-federation.service';
@@ -164,8 +173,10 @@ export class AppLauncherComponent {
   public readonly searchControl = new FormControl<string>('', { nonNullable: true });
   public readonly selectedCategory = signal<string>('all');
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
-    this.searchControl.valueChanges.subscribe((val) => {
+    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val) => {
       this.searchQuery.set(val || '');
     });
   }

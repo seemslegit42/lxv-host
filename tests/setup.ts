@@ -6,6 +6,11 @@ import {
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
 
+// Tests must stay hermetic: Bun auto-loads .env, and a real APPWRITE_API_KEY
+// flips the Appwrite SDK into live mode, making auth tests machine-dependent.
+// CI has no .env and always exercises the local fallback, so drop the key here.
+delete process.env.APPWRITE_API_KEY;
+
 try {
   TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
 } catch {

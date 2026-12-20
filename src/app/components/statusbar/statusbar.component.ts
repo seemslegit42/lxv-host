@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { afterNextRender, Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
 import { AppwriteBackendApiService } from '../../services/appwrite-backend-api.service';
 import { WindowManagerService } from '../../services/window-manager.service';
 import { TablerIconComponent } from '../common/tabler-icon.component';
@@ -66,18 +66,31 @@ export class StatusbarComponent {
   readonly backendApi = inject(AppwriteBackendApiService);
   readonly currentTime = signal<string>('');
 
+  private readonly destroyRef = inject(DestroyRef);
+  private clockTimer?: ReturnType<typeof setInterval>;
+  private probeTimer?: ReturnType<typeof setTimeout>;
+  private destroyed = false;
+
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      if (this.clockTimer !== undefined) clearInterval(this.clockTimer);
+      if (this.probeTimer !== undefined) clearTimeout(this.probeTimer);
+    });
+
     afterNextRender(() => {
       this.updateTime();
-      setInterval(() => this.updateTime(), 1000);
+      this.clockTimer = setInterval(() => this.updateTime(), 1000);
       void this.probeLoop();
     });
   }
 
   private async probeLoop(): Promise<void> {
+    if (this.destroyed) return;
     await this.checkBackend();
+    if (this.destroyed) return;
     const delay = this.backendApi.isConnected() ? 15000 : 2000;
-    setTimeout(() => void this.probeLoop(), delay);
+    this.probeTimer = setTimeout(() => void this.probeLoop(), delay);
   }
 
   private async checkBackend(): Promise<void> {

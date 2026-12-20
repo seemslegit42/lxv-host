@@ -40,11 +40,90 @@ import {
   ResilientHttpClient,
 } from './server/resilient-http-client';
 
-const browserDistFolder = join(import.meta.dirname, '../browser');
+// Resolve the Angular browser bundle once. Production runs from dist/app/server
+// (../browser); dev and tests run from src/ (../dist/app/browser). When no bundle
+// exists, static serving is skipped instead of emitting serveStatic warnings.
+function resolveBrowserDistFolder(): string | null {
+  const candidates = [
+    process.env['BROWSER_DIST_FOLDER'],
+    join(import.meta.dirname, '../browser'),
+    join(import.meta.dirname, '../dist/app/browser'),
+  ];
+  for (const candidate of candidates) {
+    if (candidate && existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+const browserDistFolder = resolveBrowserDistFolder();
 
 const app = new Hono();
 
 app.use('*', cors());
+
+// Baseline security headers. CSP allows federated remote entries served through
+// the Hono gateway (/api/genoffice/*) plus same-origin scripts, while keeping
+// frame-ancestors 'none' to prevent clickjacking. script-src is deliberately
+// limited to 'self' and the federation gateway origin; inline styles are
+// required by Angular and are covered by 'unsafe-inline' only in dev.
+app.use('*', async (c, next) => {
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.header('X-Frame-Options', 'DENY');
+
+  const isDev = process.env['NODE_ENV'] !== 'production';
+  const scriptSrc = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval' http://localhost:4201"
+    : "'self' https://cdn.jsdelivr.net";
+  const connectSrc = isDev
+    ? "'self' http://localhost:3001 http://localhost:3002 http://localhost:3003 http://localhost:4201 ws://localhost:*"
+    : "'self'";
+  const csp = [
+    `default-src 'self'`,
+    `script-src ${scriptSrc}`,
+    `style-src 'self' 'unsafe-inline'`,
+    `connect-src ${connectSrc}`,
+    `img-src 'self' data: https:`,
+    `font-src 'self'`,
+    `frame-ancestors 'none'`,
+    `base-uri 'self'`,
+    `form-action 'self'`,
+  ].join('; ');
+
+  c.header('Content-Security-Policy', csp);
+  await next();
+});
+
+// CORS for GenOffice remote entry endpoints — allows the host to fetch
+// remoteEntry.json and GenOffice chunks cross-origin during federation.
+app.use(
+  '/api/genoffice/*',
+  cors({
+    origin: ['http://localhost:3000', 'http://localhost:4201'],
+    allowMethods: ['GET', 'OPTIONS'],
+    allowHeaders: ['content-type', 'x-requested-with'],
+    exposeHeaders: ['etag'],
+    maxAge: 86400,
+  }),
+);
+
+// Normalize framework-level errors: malformed JSON bodies are client errors (400),
+// not internal failures (500). Applied once here instead of at every c.req.json() site.
+app.onError((err, c) => {
+  if (err instanceof SyntaxError) {
+    return c.json(
+      { success: false, error: { code: 'BAD_REQUEST', message: 'Malformed JSON request body' } },
+      400,
+    );
+  }
+  console.error(`[hono] Unhandled error on ${c.req.method} ${c.req.path}:`, err);
+  return c.json(
+    { success: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred' } },
+    500,
+  );
+});
 
 let angularApp: AngularNodeAppEngine | null = null;
 function getAngularApp(): AngularNodeAppEngine {
@@ -157,8 +236,13 @@ app.get('/api/health', (c) => {
 
 app.post('/api/auth/login', async (c) => {
   try {
-    const body = (await c.req.json()) as { email?: string; password?: string };
-    const session = await appwriteSdkService.createSsrSession(body.email || '', body.password || '');
+    const body = (await c.req.json()) as { email?: unknown; password?: unknown };
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!email || !password) {
+      return c.json({ success: false, error: 'Email and password are required.' }, 400);
+    }
+    const session = await appwriteSdkService.createSsrSession(email, password);
     const cookieName = appwriteSdkService.getSessionCookieName();
     const secureFlag = nodeEnv === 'production' ? '; Secure' : '';
     const expires = new Date(session.expire).toUTCString();
@@ -1219,8 +1303,14 @@ app.post('/api/ai/chat', async (c) => {
     if (!currentGeminiKey) {
       return c.json({ reply: 'GEMINI_API_KEY is not configured in server environment.' }, 503);
     }
-    const body = (await c.req.json()) as { prompt?: string };
-    const prompt = body?.prompt || 'Hello';
+    const body = (await c.req.json()) as { prompt?: unknown };
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (!prompt) {
+      return c.json({ reply: 'A non-empty "prompt" string is required.' }, 400);
+    }
+    if (prompt.length > 8000) {
+      return c.json({ reply: 'Prompt exceeds the 8000 character limit.' }, 413);
+    }
     const aiClient = new GoogleGenAI({ apiKey: currentGeminiKey });
     const response = await aiClient.models.generateContent({
       model: 'gemini-2.5-flash',
@@ -1234,9 +1324,21 @@ app.post('/api/ai/chat', async (c) => {
 });
 
 app.get('/api/telemetry/sse', () => {
-  const stream = new ReadableStream({
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let closed = false;
+
+  const stop = () => {
+    closed = true;
+    if (timer !== undefined) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  };
+
+  const stream = new ReadableStream<string>({
     start(controller) {
       const sendMetrics = () => {
+        if (closed) return;
         const data = {
           cpu: Math.round(18 + Math.random() * 22),
           gpu: Math.round(28 + Math.random() * 30),
@@ -1244,12 +1346,20 @@ app.get('/api/telemetry/sse', () => {
           iops: Math.round(1200 + Math.random() * 800),
           security_events: Math.floor(Math.random() * 3),
         };
-        controller.enqueue(`data: ${JSON.stringify(data)}\n\n`);
+        try {
+          controller.enqueue(`data: ${JSON.stringify(data)}\n\n`);
+        } catch {
+          // Consumer is gone; stop producing instead of leaking the interval.
+          stop();
+        }
       };
 
       sendMetrics();
-      const timer = setInterval(sendMetrics, 3000);
-      return () => clearInterval(timer);
+      timer = setInterval(sendMetrics, 3000);
+    },
+    // start()'s return value is ignored by the stream spec; cleanup belongs here.
+    cancel() {
+      stop();
     },
   });
 
@@ -1293,6 +1403,70 @@ const dddGatewayApp = createGatewayRoutes({
 
 app.route('/api/v1', dddGatewayApp);
 
+// GenOffice remote entry endpoint — serves the Native Federation remote entry
+// manifest for the remote-genoffice-shell remote. The host fetches this to
+// discover exposed modules and their chunk URLs for dynamic loading.
+app.get('/api/genoffice/remoteEntry.json', (c) => {
+  const entry = {
+    name: 'remote-genoffice-shell',
+    version: '0.1.0',
+    remotes: {},
+    shared: {
+      '@angular/core': { singleton: true, requiredVersion: '22.3.0' },
+      '@angular/common': { singleton: true, requiredVersion: '22.3.0' },
+      '@angular/router': { singleton: true, requiredVersion: '22.3.0' },
+      rxjs: { singleton: true, requiredVersion: '7.8.0' },
+    },
+    exposes: {
+      './Shell': {
+        url: '/api/genoffice/chunks/Shell.js',
+        global: 'Shell',
+      },
+      './Apps/Docs': {
+        url: '/api/genoffice/chunks/Docs.js',
+        global: 'Docs',
+      },
+      './Apps/Sheets': {
+        url: '/api/genoffice/chunks/Sheets.js',
+        global: 'Sheets',
+      },
+      './Apps/Slides': {
+        url: '/api/genoffice/chunks/Slides.js',
+        global: 'Slides',
+      },
+      './Apps/Pdf': {
+        url: '/api/genoffice/chunks/Pdf.js',
+        global: 'Pdf',
+      },
+      './Apps/Markdown': {
+        url: '/api/genoffice/chunks/Markdown.js',
+        global: 'Markdown',
+      },
+      './Apps/Html': {
+        url: '/api/genoffice/chunks/Html.js',
+        global: 'Html',
+      },
+      './Apps/Whiteboard': {
+        url: '/api/genoffice/chunks/Whiteboard.js',
+        global: 'Whiteboard',
+      },
+    },
+  };
+  c.header('Content-Type', 'application/json');
+  c.header('ETag', '"genoffice-remote-entry-v1"');
+  c.header('Cache-Control', 'public, max-age=3600');
+  return c.json(entry);
+});
+
+// GenOffice chunk placeholder — returns 204 so the host can gracefully degrade
+// when GenOffice remote chunks are not yet built (GenOffice is a separate npm
+// Electron repo; its Angular MFE chunks are built independently).
+app.get('/api/genoffice/chunks/*', (c) => {
+  c.header('Content-Type', 'application/javascript');
+  c.status(204);
+  return c.body('');
+});
+
 // Catch-all for any custom Go route when Go is running
 app.all('/api/*', async (c) => {
   const goRes = await tryProxyToGo(c, c.req.path);
@@ -1304,15 +1478,17 @@ app.all('/api/*', async (c) => {
 // STATIC FILES + ANGULAR SSR / SPA FALLBACK
 // ============================================
 
-app.use('/assets/*', serveStatic({ root: browserDistFolder }));
-app.use('/*.ico', serveStatic({ root: browserDistFolder }));
-app.use('/*.png', serveStatic({ root: browserDistFolder }));
-app.use('/*.jpg', serveStatic({ root: browserDistFolder }));
-app.use('/*.svg', serveStatic({ root: browserDistFolder }));
-app.use('/*.webp', serveStatic({ root: browserDistFolder }));
-app.use('/*.json', serveStatic({ root: browserDistFolder }));
-app.use('/*.txt', serveStatic({ root: browserDistFolder }));
-app.use('/*.xml', serveStatic({ root: browserDistFolder }));
+if (browserDistFolder) {
+  app.use('/assets/*', serveStatic({ root: browserDistFolder }));
+  app.use('/*.ico', serveStatic({ root: browserDistFolder }));
+  app.use('/*.png', serveStatic({ root: browserDistFolder }));
+  app.use('/*.jpg', serveStatic({ root: browserDistFolder }));
+  app.use('/*.svg', serveStatic({ root: browserDistFolder }));
+  app.use('/*.webp', serveStatic({ root: browserDistFolder }));
+  app.use('/*.json', serveStatic({ root: browserDistFolder }));
+  app.use('/*.txt', serveStatic({ root: browserDistFolder }));
+  app.use('/*.xml', serveStatic({ root: browserDistFolder }));
+}
 
 const fallbackHtml = `<!doctype html>
 <html lang="en">
@@ -1332,8 +1508,8 @@ const fallbackHtml = `<!doctype html>
 app.all('*', async (c) => {
   const path = c.req.path;
   if (c.req.method === 'GET' && !path.includes('.')) {
-    const distIndex = join(browserDistFolder, 'index.html');
-    if (existsSync(distIndex)) {
+    const distIndex = browserDistFolder ? join(browserDistFolder, 'index.html') : null;
+    if (distIndex && existsSync(distIndex)) {
       return c.html(readFileSync(distIndex, 'utf8'));
     }
     try {

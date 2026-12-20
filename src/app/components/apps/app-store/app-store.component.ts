@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, Input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  Input,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TablerIconComponent } from '../../common/tabler-icon.component';
 
@@ -136,8 +145,10 @@ export class AppStoreComponent {
   protected readonly searchQuery = signal<string>('');
   protected readonly selectedCategory = signal<string>('all');
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
-    this.searchControl.valueChanges.subscribe((val) => {
+    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val) => {
       this.searchQuery.set(val || '');
     });
   }

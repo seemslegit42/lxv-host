@@ -79,6 +79,20 @@ export function createErrorMiddleware() {
         );
       }
 
+      // Malformed JSON request bodies surface as SyntaxError from c.req.json()
+      if (error instanceof SyntaxError) {
+        return c.json(
+          createErrorResponse({
+            code: 'BAD_REQUEST',
+            message: 'Malformed JSON request body',
+            statusCode: 400,
+            timestamp: new Date().toISOString(),
+            traceId,
+          }),
+          400,
+        );
+      }
+
       // Handle unknown errors
       return c.json(
         createErrorResponse({
