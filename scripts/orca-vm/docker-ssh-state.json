@@ -1,6 +1,6 @@
 {
   "baseImage": "orca-docker-ssh-base:local",
-  "authImage": "",
+  "authImage": "orca-docker-ssh-auth:local",
   "sshUsername": "orca",
   "sshPort": 22,
   "projectRoot": "/home/orca/magenta-ki",
