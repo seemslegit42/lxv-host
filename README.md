@@ -57,26 +57,29 @@ The Hono API gateway handles:
 ## 🛠️ Development & Operations
 
 ### Prerequisites & Runtime
-- **Node.js**: v22+ (Strict type checking & ESM support)
-- **Package Manager**: `npm` / `bun`
+- **Node.js**: Angular 22 supports `^20.19`, `^22.12` or `^24` (this machine runs v24)
+- **Package Manager**: `bun` (npm is banned on this machine)
 
 ### Essential Commands
 
 ```bash
 # Install dependencies
-npm install
+bun install
 
 # Start development server on port 3000
-npm run start
+bun run start
 
-# Run unit and end-to-end test suites
+# Run the Bun unit, integration and e2e suites
 bun test
 
-# Run Vitest unit tests
-npm run test:unit
+# Run the Vitest unit specs (src/**/*.spec.ts)
+bun run test:vitest
+
+# Lint with Biome
+bun run lint
 
 # Compile and verify production build
-npm run build
+bun run build
 ```
 
 ---

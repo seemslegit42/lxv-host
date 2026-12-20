@@ -1,0 +1,249 @@
+{
+  "generated_at": "2026-12-20T15:18:29Z",
+  "worktree": "/home/titan/orca/workspaces/magenta-ki/shell-remediation",
+  "branch": "seemslegit42/shell-remediation",
+  "findings": [
+    {
+      "id": "H1",
+      "severity": "high",
+      "status": "fixed",
+      "evidence": "bun run lint mapped to 'biome lint .' and the dead angular-eslint lint target removed from angular.json; bun run lint exits 0 (15 warnings, 120 infos). The ESLint/angular-eslint path is broken upstream (meta.defaultOptions vs RuleCreator) and needs a coordinated upgrade."
+    },
+    {
+      "id": "H2",
+      "severity": "high",
+      "status": "fixed",
+      "evidence": "github.com/go-kratos/blades v0.6.0 added to go/go.mod/go.sum and NewAgent's error return handled; cd go && go build ./... && go vet ./... && go test ./... exits 0."
+    },
+    {
+      "id": "H3",
+      "severity": "high",
+      "status": "fixed",
+      "evidence": "appwrite_facade.go aligned with the pinned SDK v7.0.0 (rowToMap helper, service-scoped options, explicit role.Users status, WithUpdateRowData); go test ./... exits 0."
+    },
+    {
+      "id": "H4",
+      "severity": "high",
+      "status": "fixed",
+      "evidence": "go/Dockerfile builder bumped to golang:1.26-alpine and go.sum copied before go mod download; static verification only, image build not executed."
+    },
+    {
+      "id": "M1",
+      "severity": "medium",
+      "status": "deferred",
+      "evidence": "codegen-ts.sh now uses bunx openapi-typescript (devDependency added); regeneration withheld because host.v1.yaml no longer defines 10 schemas imported by host.models.ts, so it would break typecheck - a product decision. go/pkg/contracts is absent and oapi-codegen/sqlc are not installed."
+    },
+    {
+      "id": "M2",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": ".gitlab-ci.yml restored from history (164 lines, 5 stages) with Go images bumped to 1.26; not executed locally (GitLab-only)."
+    },
+    {
+      "id": "M3",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "lefthook.yml restored (Biome + tsc pre-commit, Conventional Commits commit-msg, Bun and Go pre-push); bunx lefthook validate prints 'all good'."
+    },
+    {
+      "id": "M4",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "test:vitest script added; bun run test:vitest passes 3 files / 14 tests."
+    },
+    {
+      "id": "M5",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "Root Dockerfile copies package.json + bun.lock and installs with --frozen-lockfile (--production in the runtime stage); image build not executed."
+    },
+    {
+      "id": "M6",
+      "severity": "medium",
+      "status": "deferred",
+      "evidence": "CORS allowlist needs the real deployment origins, which are not documented in the repo; a guessed list could break the shell and remotes."
+    },
+    {
+      "id": "M7",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "Hardcoded HS256 fallback removed: without config or GATEWAY_JWT_SECRET, HS256 tokens are rejected (fail closed). Regression test signs with the former default and expects invalid_signature; 4 tests pass. A constructor throw was rejected because Angular prerender imports the bundle without a secret."
+    },
+    {
+      "id": "M8",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "minimatch overridden to ^11.0.1; bun audit reports 'No vulnerabilities found' (exit 0)."
+    },
+    {
+      "id": "M9",
+      "severity": "medium",
+      "status": "fixed",
+      "evidence": "auth_test.go rewritten against the current middleware API (TeamRoles, HasTeam/HasTeamRole, RequireAuth/RequireTeamRole); go test ./... exits 0."
+    },
+    {
+      "id": "L1",
+      "severity": "low",
+      "status": "fixed",
+      "evidence": "angular.json cli.packageManager set to 'bun' (accepted by the Angular 22 schema; build passes)."
+    },
+    {
+      "id": "L2",
+      "severity": "low",
+      "status": "deferred",
+      "evidence": "@types/node major alignment is part of the excluded dependency-major-upgrade work; typecheck is green."
+    },
+    {
+      "id": "L3",
+      "severity": "low",
+      "status": "fixed",
+      "evidence": "src/server.hono.ts resolves ../browser when built and dist/app/browser from source, with serveStatic guarded by existsSync; the serveStatic warnings are gone and the build passes."
+    },
+    {
+      "id": "L4",
+      "severity": "low",
+      "status": "fixed",
+      "evidence": "README (Bun commands), AGENTS.md (Biome lint row, src/server.ts entry removed, go/pkg/contracts marked absent), MIGRATION_PLAN.md (migration marked executed, Express claims removed), TODO.md (ESLint claim replaced) and CHANGELOG.md (remediation entry) reconciled with the repo."
+    },
+    {
+      "id": "L5",
+      "severity": "low",
+      "status": "fixed",
+      "evidence": "scripts/orca-vm/docker-ssh-state.json gitignored and removed from the index (kept on disk); scripts/orca-vm/README.md documents it as runtime-generated."
+    },
+    {
+      "id": "L6",
+      "severity": "low",
+      "status": "not_applicable",
+      "evidence": "Major dependency upgrades are explicitly excluded by the task; this also covers the ESLint/angular-eslint mismatch behind H1's remaining path."
+    },
+    {
+      "id": "L7",
+      "severity": "low",
+      "status": "deferred",
+      "evidence": "Renaming appwrite.env or rotating defaults changes the self-hosted deployment contract; no real secret was found and credential-related changes were out of scope."
+    },
+    {
+      "id": "L8",
+      "severity": "low",
+      "status": "fixed",
+      "evidence": "Obsolete 'version' key removed and the env-file invocation documented; docker compose config exits 0 when a .env exists (cp .env.example .env). The literal --env-file .env.example invocation exits 1 because services declare env_file: .env."
+    },
+    {
+      "id": "I1",
+      "severity": "info",
+      "status": "deferred",
+      "evidence": "The 5 infos are useLiteralKeys on process.env['...'] in src/server.hono.ts. Biome marks the fix unsafe and dot access fails tsc with TS4111 under noPropertyAccessFromIndexSignature, so the fix was applied, verified failing, and reverted; no file changed."
+    },
+    {
+      "id": "I2",
+      "severity": "info",
+      "status": "not_applicable",
+      "evidence": "lefthook.yml is now the real tracked config (M3) and node_modules/ remains gitignored."
+    }
+  ],
+  "validations": [
+    {
+      "command": "bun run typecheck",
+      "result": "pass",
+      "detail": "exit 0 (tsc --noEmit -p tsconfig.app.json)"
+    },
+    {
+      "command": "bun run lint:biome",
+      "result": "pass",
+      "detail": "exit 0; 5 info diagnostics (I1)"
+    },
+    {
+      "command": "bun run lint",
+      "result": "pass",
+      "detail": "exit 0; 15 warnings, 120 infos, non-blocking"
+    },
+    {
+      "command": "bun test",
+      "result": "pass",
+      "detail": "143 pass / 0 fail across 33 files, 796 expect() calls"
+    },
+    {
+      "command": "bun run build",
+      "result": "pass",
+      "detail": "exit 0; 'Application bundle generation complete' (~5.6 s), output dist/app"
+    },
+    {
+      "command": "bun run test:vitest",
+      "result": "pass",
+      "detail": "3 test files / 14 tests passed"
+    },
+    {
+      "command": "bun audit",
+      "result": "pass",
+      "detail": "'No vulnerabilities found' (exit 0)"
+    },
+    {
+      "command": "cd go && go build ./... && go vet ./... && go test ./...",
+      "result": "pass",
+      "detail": "exit 0; internal/handlers and internal/middleware ok"
+    },
+    {
+      "command": "bunx lefthook validate",
+      "result": "pass",
+      "detail": "'all good'"
+    },
+    {
+      "command": "docker compose --env-file .env.example config --quiet",
+      "result": "fail",
+      "detail": "exit 1: 'env file .../.env not found' because the services declare env_file: .env; --env-file only sets interpolation"
+    },
+    {
+      "command": "cp .env.example .env && docker compose --env-file .env config --quiet",
+      "result": "pass",
+      "detail": "exit 0 (documented equivalent); temporary .env removed afterwards"
+    }
+  ],
+  "commits": [
+    {
+      "sha": "f20e78e",
+      "subject": "fix(go): restore module build, vet and tests"
+    },
+    {
+      "sha": "161b0d8",
+      "subject": "build(docker): use the bun lockfile and Go 1.26 in image builds"
+    },
+    {
+      "sha": "42c23f6",
+      "subject": "fix(gateway): fail closed when the JWT secret is missing"
+    },
+    {
+      "sha": "92d217e",
+      "subject": "fix(gateway): resolve the browser static root at runtime"
+    },
+    {
+      "sha": "3283bf4",
+      "subject": "chore(ci): restore the GitLab CI pipeline"
+    },
+    {
+      "sha": "107376e",
+      "subject": "chore(hooks): restore the lefthook configuration"
+    },
+    {
+      "sha": "cd1d62f",
+      "subject": "chore(tooling): consolidate lint on Biome and repair dev tooling"
+    },
+    {
+      "sha": "1458ee4",
+      "subject": "chore(vcs): stop tracking the Orca VM runtime state"
+    },
+    {
+      "sha": "d66471c",
+      "subject": "fix(compose): drop the obsolete version key and document the env file"
+    }
+  ],
+  "blockers": [
+    "M1: needs a product decision on the 10 schemas missing from host.v1.yaml (or from host.models.ts) before regenerating contract types; the Go codegen target go/pkg/contracts and its tools are absent.",
+    "M6: needs the real deployment origins allowlist for CORS.",
+    "L2: @types/node major alignment belongs to the excluded dependency-upgrade work.",
+    "L7: appwrite.env rename/rotation changes the self-hosted deployment contract; no real secret found.",
+    "I1: the Biome literal-key fixes conflict with noPropertyAccessFromIndexSignature (TS4111).",
+    "docker compose --env-file .env.example config --quiet exits 1 by design because services declare env_file: .env; a .env (copy of .env.example) is required, as documented in docker-compose.yml."
+  ],
+  "removed_artifacts": ["dist/ (7.2 MB gitignored build output; regenerated by bun run build)"]
+}

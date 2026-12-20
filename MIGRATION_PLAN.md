@@ -1,11 +1,14 @@
 # Express → Bun + Hono Migration Plan
 
+> **Status: executed.** The Express gateway was replaced by `src/server.hono.ts`, now the Angular SSR server entry in `angular.json` (commit `62083ab`). The sections below are kept as the historical migration record.
+
 ## Current Architecture
-- **Angular 22 SSR** via `@angular/ssr` (uses Express internally)
-- **`src/server.ts`** — Express gateway on port 3000/3001 that:
-  - Proxies `/api/*` → Go Gin backend (`GO_BACKEND_URL`, default `http://localhost:8080`)
-  - Serves Angular static files from `dist/browser`
-  - Defines 30+ inline API routes (health, CI/CD, UAT, feedback, storage, messaging, Xi economy, items, projects, console, telemetry SSE)
+- **Angular 22 SSR** served through the Hono gateway (`src/server.hono.ts`)
+- **`src/server.hono.ts`** — Hono gateway (dev sidecar :4201; SSR entry) that:
+  - Proxies `/api/*` and `/health` → Go backend (`GO_BACKEND_URL`, default `http://127.0.0.1:8080`), falling back to in-process `node-appwrite`
+  - Serves Angular static files from `dist/app/browser` and falls back to Angular SSR
+  - Hosts the AI chat, Polar billing, Ξ economy, feedback, UAT, CI/CD and telemetry routes
+- **`src/server.ts` (Express gateway)** — removed
 
 ## Target Architecture
 - **Bun + Hono** as the API gateway
