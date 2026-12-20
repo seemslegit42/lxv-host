@@ -3,6 +3,7 @@
 # Env variables
 .env*
 !.env.example
+appwrite.env
 
 # Compiled output
 /dist
@@ -49,5 +50,3 @@ Thumbs.db
 .go-cache/
 /bin/
 
-# Orca per-workspace environment SSH keys (repo-local, never committed)
-scripts/orca-vm/ssh/
