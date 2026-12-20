@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"log"
 	"net/http"
 	"os"
@@ -14,7 +13,6 @@ import (
 
 	"github.com/appwrite/sdk-for-go/v7/appwrite"
 	"github.com/appwrite/sdk-for-go/v7/client"
-	"github.com/appwrite/sdk-for-go/v7/id"
 	"github.com/appwrite/sdk-for-go/v7/models"
 	"github.com/appwrite/sdk-for-go/v7/permission"
 	"github.com/appwrite/sdk-for-go/v7/query"
@@ -94,6 +92,27 @@ func getEnv(key, fallback string) string {
 	return fallback
 }
 
+// rowToMap decodes a row into its full payload, falling back to the SDK
+// metadata fields when the row carries no decodable data.
+func rowToMap(row *models.Row) map[string]interface{} {
+	if row == nil {
+		return map[string]interface{}{}
+	}
+	out := map[string]interface{}{}
+	if err := row.Decode(&out); err == nil && len(out) > 0 {
+		return out
+	}
+	return map[string]interface{}{
+		"$id":          row.Id,
+		"$sequence":    row.Sequence,
+		"$tableId":     row.TableId,
+		"$databaseId":  row.DatabaseId,
+		"$createdAt":   row.CreatedAt,
+		"$updatedAt":   row.UpdatedAt,
+		"$permissions": row.Permissions,
+	}
+}
+
 // initConfig loads centralized environment variables following Appwrite Go SDK rules
 func initConfig() {
 	once.Do(func() {
@@ -160,8 +179,8 @@ func ensureDatabaseSchema() error {
 			cfg.TableID,
 			"Todos",
 			tablesDB.WithCreateTablePermissions([]string{
-				permission.Read(role.Users()),
-				permission.Write(role.Users()),
+				permission.Read(role.Users("")),
+				permission.Write(role.Users("")),
 			}),
 		)
 		if err != nil && !strings.Contains(err.Error(), "already exists") {
@@ -187,10 +206,15 @@ func setupBladesAgent() {
 		modelName = "gemini-2.5-flash"
 	}
 
-	bladesAgent = blades.NewAgent(
+	agent, err := blades.NewAgent(
 		"lxvOS-Sovereign-Agent",
 		blades.WithInstruction("You are the model-agnostic Sovereign Copilot executing multi-tenant operations, task synthesis, and cognitive database queries."),
 	)
+	if err != nil {
+		log.Printf("Blades Agent unavailable: %v [Model: %s]", err, modelName)
+		return
+	}
+	bladesAgent = agent
 	log.Printf("Blades Agent initialized model-agnostically: %s [Model: %s]", bladesAgent.Name(), modelName)
 }
 
@@ -259,7 +283,7 @@ func ListTodosHandler(c *gin.Context) {
 
 	opts := []tablesdb.ListRowsOption{}
 	if len(queries) > 0 {
-		opts = append(opts, tablesdb.WithListRowsQueries(queries))
+		opts = append(opts, tablesDB.WithListRowsQueries(queries))
 	}
 
 	result, err := tablesDB.ListRows(cfg.DatabaseID, cfg.TableID, opts...)
@@ -276,7 +300,7 @@ func ListTodosHandler(c *gin.Context) {
 		// Fallback to row map decoding
 		rows := make([]map[string]interface{}, len(result.Rows))
 		for i, r := range result.Rows {
-			rows[i] = r.ToMap()
+			rows[i] = rowToMap(&r)
 		}
 		c.JSON(http.StatusOK, gin.H{
 			"total": result.Total,
@@ -305,7 +329,7 @@ func GetTodoHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, doc.ToMap())
+	c.JSON(http.StatusOK, rowToMap(doc))
 }
 
 // CreateTodoHandler creates a new todo ensuring team-based permissions and ownership
@@ -339,14 +363,13 @@ func CreateTodoHandler(c *gin.Context) {
 	createOpts := []tablesdb.CreateRowOption{}
 	if input.TeamID != nil && *input.TeamID != "" {
 		team := *input.TeamID
-		createOpts = append(createOpts, tablesdb.WithCreateRowPermissions([]string{
+		createOpts = append(createOpts, tablesDB.WithCreateRowPermissions([]string{
 			permission.Read(role.Team(team, "member")),
 			permission.Update(role.Team(team, "admin")),
 			permission.Delete(role.Team(team, "owner")),
 		}))
 	}
 
-	rowID := id.Unique()
 	itemMap, err := appFacade.CreateRow(payload, createOpts...)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -401,7 +424,7 @@ func UpdateTodoHandler(c *gin.Context) {
 	delete(data, "createdBy")
 	delete(data, "teamId")
 
-	doc, err := tablesDB.UpdateRow(cfg.DatabaseID, cfg.TableID, rowID, data)
+	doc, err := tablesDB.UpdateRow(cfg.DatabaseID, cfg.TableID, rowID, tablesDB.WithUpdateRowData(data))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error":   "Failed to update todo item",
@@ -410,7 +433,7 @@ func UpdateTodoHandler(c *gin.Context) {
 		return
 	}
 
-	itemMap := doc.ToMap()
+	itemMap := rowToMap(doc)
 	eventDispatcher.NotifyAll(observer.Event{
 		Type:      "TODO_UPDATED",
 		Payload:   itemMap,
@@ -514,8 +537,8 @@ func AIAgentHandler(c *gin.Context) {
 	}
 
 	// Fetch current todo count for telemetry
-	var totalTodos int64 = 0
-	res, err := appFacade.ListRows(tablesdb.WithListRowsQueries([]string{query.Limit(1)}))
+	var totalTodos int = 0
+	res, err := appFacade.ListRows(tablesDB.WithListRowsQueries([]string{query.Limit(1)}))
 	if err == nil {
 		totalTodos = res.Total
 	}

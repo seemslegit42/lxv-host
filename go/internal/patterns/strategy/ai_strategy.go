@@ -31,10 +31,15 @@ func NewModelAgnosticStrategy() *ModelAgnosticStrategy {
 		endpointName = "https://generativelanguage.googleapis.com"
 	}
 
-	agent := blades.NewAgent(
+	agent, err := blades.NewAgent(
 		"lxvOS-Sovereign-Agent",
 		blades.WithInstruction("You are the model-agnostic Sovereign Copilot executing multi-tenant operations, task synthesis, and cognitive database queries."),
 	)
+	if err != nil {
+		// Blades requires a model provider; this strategy answers locally without
+		// invoking the agent, so keep it nil rather than failing construction.
+		agent = nil
+	}
 	return &ModelAgnosticStrategy{
 		agent:        agent,
 		modelName:    modelName,

@@ -7,8 +7,30 @@ import (
 	"github.com/appwrite/sdk-for-go/v7/appwrite"
 	"github.com/appwrite/sdk-for-go/v7/client"
 	"github.com/appwrite/sdk-for-go/v7/id"
+	"github.com/appwrite/sdk-for-go/v7/models"
 	"github.com/appwrite/sdk-for-go/v7/tablesdb"
 )
+
+// rowToMap decodes a row into its full payload, falling back to the SDK
+// metadata fields when the row carries no decodable data.
+func rowToMap(row *models.Row) map[string]interface{} {
+	if row == nil {
+		return map[string]interface{}{}
+	}
+	out := map[string]interface{}{}
+	if err := row.Decode(&out); err == nil && len(out) > 0 {
+		return out
+	}
+	return map[string]interface{}{
+		"$id":          row.Id,
+		"$sequence":    row.Sequence,
+		"$tableId":     row.TableId,
+		"$databaseId":  row.DatabaseId,
+		"$createdAt":   row.CreatedAt,
+		"$updatedAt":   row.UpdatedAt,
+		"$permissions": row.Permissions,
+	}
+}
 
 // AppwriteFacade provides a simplified interface to complex Appwrite TablesDB subsystem
 type AppwriteFacade struct {
@@ -58,10 +80,10 @@ func (f *AppwriteFacade) CreateRow(data map[string]interface{}, opts ...tablesdb
 		log.Printf("[Facade Error] Failed to create row: %v", err)
 		return nil, err
 	}
-	return doc.ToMap(), nil
+	return rowToMap(doc), nil
 }
 
-func (f *AppwriteFacade) ListRows(opts ...tablesdb.ListRowsOption) (*tablesdb.RowList, error) {
+func (f *AppwriteFacade) ListRows(opts ...tablesdb.ListRowsOption) (*models.RowList, error) {
 	return f.tablesDB.ListRows(f.databaseID, f.tableID, opts...)
 }
 
