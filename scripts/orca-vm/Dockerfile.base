@@ -1,0 +1,50 @@
+# Base image for the local Docker SSH environment recipe.
+# Build it with scripts/orca-vm/docker-ssh-base-image.sh
+# (the build context is scripts/orca-vm).
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      openssh-server openssh-client \
+      build-essential ca-certificates curl gh git jq less procps python3 \
+      ripgrep sudo tar unzip xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+# Unprivileged agent user with passwordless sudo for local tooling.
+RUN useradd --create-home --shell /bin/bash --uid 1000 orca \
+ && printf 'orca ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/orca \
+ && chmod 0440 /etc/sudoers.d/orca \
+ && mkdir -p /home/orca/.ssh \
+ && chmod 700 /home/orca/.ssh \
+ && chown -R orca:orca /home/orca/.ssh
+
+# Bun: this repo's install/test/runtime toolchain.
+ENV BUN_INSTALL=/usr/local
+RUN curl -fsSL https://bun.sh/install | bash
+
+# OpenCode: the coding agent CLI for this environment.
+RUN curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path \
+ && install -m 755 /root/.opencode/bin/opencode /usr/local/bin/opencode
+
+# sshd: key-only login for the orca user. Host keys are generated per
+# container on first start, never baked into an image.
+RUN mkdir -p /run/sshd /etc/ssh/sshd_config.d \
+ && printf '%s\n' \
+      'PermitRootLogin no' \
+      'PasswordAuthentication no' \
+      'KbdInteractiveAuthentication no' \
+      'PubkeyAuthentication yes' \
+      'AllowUsers orca' \
+      'X11Forwarding no' \
+      'PrintMotd no' \
+    > /etc/ssh/sshd_config.d/10-orca.conf \
+ && rm -f /etc/ssh/ssh_host_*
+
+COPY docker-ssh-entrypoint.sh /usr/local/bin/orca-docker-ssh-entrypoint
+RUN chmod 755 /usr/local/bin/orca-docker-ssh-entrypoint
+
+WORKDIR /home/orca
+EXPOSE 22
+ENTRYPOINT ["/usr/local/bin/orca-docker-ssh-entrypoint"]
