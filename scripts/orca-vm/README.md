@@ -13,7 +13,7 @@ reached over SSH, so Orca treats it like a remote machine.
 | `docker-ssh-auth.sh` | Interactive one-time sign-in; commits the authenticated image |
 | `docker-ssh-create.sh` | Recipe `create`: boots a container and emits the SSH connection JSON |
 | `docker-ssh-destroy.sh` | Recipe `destroy`: removes the container and its known_hosts entry |
-| `docker-ssh-state.json` | Non-secret state (image tags, repo URL/ref, project root) |
+| `docker-ssh-state.json` | Non-secret per-machine state (image tags, repo URL/ref, project root); generated at runtime and gitignored |
 | `setup.sh` | `scripts.setup` hook: runs `bun install` in the checkout |
 
 ## One-time setup

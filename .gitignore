@@ -51,3 +51,5 @@ Thumbs.db
 
 # Orca per-workspace environment SSH keys (repo-local, never committed)
 scripts/orca-vm/ssh/
+# Orca per-workspace VM state, regenerated at runtime
+scripts/orca-vm/docker-ssh-state.json

@@ -1,9 +1,0 @@
-{
-  "baseImage": "orca-docker-ssh-base:local",
-  "authImage": "orca-docker-ssh-auth:local",
-  "sshUsername": "orca",
-  "sshPort": 22,
-  "projectRoot": "/home/orca/magenta-ki",
-  "repoUrl": "https://github.com/seemslegit42/magenta-ki.git",
-  "repoRef": "main"
-}
