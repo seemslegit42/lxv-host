@@ -18,10 +18,21 @@ mkdir -p "${OUTPUT_DIR}"
 
 echo "[codegen-ts] Generating TypeScript contracts from ${OPENAPI_SPEC}..."
 
-# If openapi-typescript is available, invoke it; otherwise generate standard schema declarations
-if command -v npx >/dev/null 2>&1; then
-  npx --yes openapi-typescript "${OPENAPI_SPEC}" -o "${OUTPUT_FILE}" || {
-    echo "[codegen-ts] Warning: npx openapi-typescript invocation failed, falling back to local generator."
+# Prefer bunx (Bun is this repo's toolchain and npx may be banned on the host);
+# fall back to pnpm dlx or a local openapi-typescript binary.
+if command -v bunx >/dev/null 2>&1; then
+  GEN_CMD=(bunx openapi-typescript)
+elif command -v pnpm >/dev/null 2>&1; then
+  GEN_CMD=(pnpm dlx openapi-typescript)
+elif [ -x "${ROOT_DIR}/node_modules/.bin/openapi-typescript" ]; then
+  GEN_CMD=("${ROOT_DIR}/node_modules/.bin/openapi-typescript")
+else
+  GEN_CMD=()
+fi
+
+if [ "${#GEN_CMD[@]}" -gt 0 ]; then
+  "${GEN_CMD[@]}" "${OPENAPI_SPEC}" -o "${OUTPUT_FILE}" || {
+    echo "[codegen-ts] Warning: openapi-typescript invocation failed, keeping existing ${OUTPUT_FILE}."
   }
 fi
 

@@ -1,21 +1,22 @@
-// Re-export canonical downstream contract types generated from /contracts/openapi/host.v1.yaml
+// Re-export canonical host contract types. The generated OpenAPI surface stays
+// pure codegen output; hand-maintained contracts live in ./host-contracts.
+
+export type { components as HostApiComponents, paths as HostApiPaths } from '../../generated/api.types';
 export type {
   CogniOpsCogsBreakdownContract,
-  components as HostApiComponents,
   PoAContributionParamsContract,
   PoARewardResultContract,
   PolarCheckoutSessionContract,
   PolarCustomerStateContract,
   PolarIngestEventContract,
   ProcessContract,
-  paths as HostApiPaths,
   SystemPreferencesContract,
   TenantContextContract,
   UserProfileContract,
   WindowStateContract,
   XiFloorDataContract,
   XiSankeyFlowContract,
-} from '../../generated/api.types';
+} from './host-contracts';
 
 export interface ProcessDescriptor {
   pid: string;
