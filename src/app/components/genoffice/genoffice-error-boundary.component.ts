@@ -29,14 +29,14 @@ import { ChangeDetectionStrategy, Component, Input, signal, TemplateRef } from '
       <ng-template #defaultFallback>
         <div class="genoffice-error-boundary">
           <div class="genoffice-error-boundary__icon">&#x26A0;</div>
-          <h3 class="genoffice-error-boundary__title">GenOffice app unavailable</h3>
-          <p class="genoffice-error-boundary__message">{{ error()?.message }}</p>
+          <h3 class="genoffice-error-boundary__title">We’re sorry — this GenOffice app isn’t available right now.</h3>
+          <p class="genoffice-error-boundary__message">Try again below, or check your connection and come back.</p>
           <button
             class="genoffice-error-boundary__retry"
             (click)="retry()"
             aria-label="Retry loading GenOffice app"
           >
-            Retry
+            Try again
           </button>
         </div>
       </ng-template>

@@ -19,7 +19,6 @@
         "@angular/ssr": "^22.3.0",
         "@google/genai": "^2.32.0",
         "@tabler/icons": "^3.53.0",
-        "@tabler/icons-angular": "^3.53.0",
         "@types/three": "^0.187.0",
         "appwrite": "^29.5.0",
         "es-module-shims": "^2.8.4",
@@ -28,7 +27,6 @@
         "motion": "^12.43.0",
         "node-appwrite": "^32.5.0",
         "rxjs": "~7.8.2",
-        "tabler-icons-react": "^1.56.0",
         "three": "^0.187.0",
         "tslib": "^2.9.1",
       },
@@ -50,7 +48,6 @@
         "postcss": "^8.5.34",
         "tailwindcss": "^4.3.5",
         "typescript": "~6.0.3",
-        "vitest": "^4.1.12",
       },
     },
   },
@@ -511,8 +508,6 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@tabler/icons": ["@tabler/icons@3.60.0", "", {}, "sha512-2oeGU2JMCYa8H4jBDmXYRywgKJokKq649wlYFK4M0u0yCYciPKNTujL8O+ENF/wIqviI3nECRvv9s5Yy7nrjhQ=="],
-
-    "@tabler/icons-angular": ["@tabler/icons-angular@3.60.0", "", { "peerDependencies": { "@angular/common": ">=21.0.0", "@angular/core": ">=21.0.0", "@tabler/icons": "3.60.0" } }, "sha512-8RI+5Ct0KXD1CBr9g8nzRaeTq+4G1A+1P6Yr1+OLKk2rRxabcXciQNRKpvDwR5aRLPjeY9PCsAd4PuMEalPg4w=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
@@ -1149,8 +1144,6 @@
     "sync-child-process": ["sync-child-process@1.1.1", "", { "dependencies": { "sync-message-port": "^1.0.0" } }, "sha512-54zMOnH5qgjdKW8SGpCx3daSP+v+TtTfOxgPdhUE3P0hytMMpknZfP67S4JeRcx5IQRWJERz6890yO4dkTywww=="],
 
     "sync-message-port": ["sync-message-port@1.2.0", "", {}, "sha512-gAQ9qrUN/UCypHtGFbbe7Rc/f9bzO88IwrG8TDo/aMKAApKyD6E3W4Cm0EfhfBb6Z6SKt59tTCTfD+n1xmAvMg=="],
-
-    "tabler-icons-react": ["tabler-icons-react@1.56.0", "", { "peerDependencies": { "react": ">= 16.8.0" } }, "sha512-FOme3w6PJIWDpeXqQ4xjArQqdxzrr9xNy7PSSgWpRzOUQ71RyZ7jt6WThsfyLBz5os78TPJRA8f/0NLjnKcx9A=="],
 
     "tailwindcss": ["tailwindcss@4.3.5", "", {}, "sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ=="],
 

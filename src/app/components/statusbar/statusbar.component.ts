@@ -48,7 +48,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
           [class.bg-[#FF4D6D]/15]="!backendApi.isConnected()"
           [class.border-[#FF4D6D]/40]="!backendApi.isConnected()"
           [class.text-[#FF4D6D]]="!backendApi.isConnected()"
-          [title]="backendApi.isConnected() ? 'Database Engine: Connected (' + backendApi.backendLatencyMs() + 'ms)' : 'Database Engine: Offline'">
+          [title]="backendApi.isConnected() ? 'Database Engine: Connected (' + backendApi.backendLatencyMs() + 'ms)' : 'Database engine is offline — check your network connection.'">
           <span class="w-1.5 h-1.5 rounded-full" [class.bg-[#3EB991]]="backendApi.isConnected()" [class.shadow-[0_0_6px_#3EB991]]="backendApi.isConnected()" [class.bg-[#FF4D6D]]="!backendApi.isConnected()"></span>
           <span>Database: {{ backendApi.isConnected() ? 'Online (' + backendApi.backendLatencyMs() + 'ms)' : 'Offline' }}</span>
         </button>

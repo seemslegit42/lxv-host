@@ -48,7 +48,7 @@ const GENOFFICE_EXPOSED_MODULES: Record<GenOfficeApp, string> = {
     <ng-container *ngIf="loading(); else loadedTpl">
       <div class="genoffice-skeleton">
         <div class="genoffice-skeleton__pulse"></div>
-        <span class="genoffice-skeleton__label">Loading GenOffice {{ remoteApp }}...</span>
+        <span class="genoffice-skeleton__label">Loading GenOffice {{ remoteApp }}</span>
       </div>
     </ng-container>
 
@@ -63,7 +63,7 @@ const GENOFFICE_EXPOSED_MODULES: Record<GenOfficeApp, string> = {
         <div class="genoffice-remote-error">
           <span class="genoffice-remote-error__icon">&#x26A0;</span>
           <span class="genoffice-remote-error__message">
-            {{ loadError() ?? 'GenOffice remote failed to load' }}
+            We couldn’t load this GenOffice app. Try again — or check your network connection.
           </span>
         </div>
       </ng-template>
@@ -93,7 +93,7 @@ const GENOFFICE_EXPOSED_MODULES: Record<GenOfficeApp, string> = {
         border: 3px solid #1a1c23;
         border-top-color: #20b2aa;
         border-radius: 50%;
-        animation: genofficeSpin 0.8s linear infinite;
+        animation: genofficeSpin 0.8s ease-in-out infinite;
         margin-bottom: 1rem;
       }
       @keyframes genofficeSpin {
