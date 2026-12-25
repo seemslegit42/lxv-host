@@ -39,6 +39,9 @@ import {
   IntegrationGatewayError,
   ResilientHttpClient,
 } from './server/resilient-http-client';
+import { type ErrorSeverity, type ErrorSource, observabilityService } from './server/sentry-observability';
+
+observabilityService.initBackendSentry();
 
 // Resolve the Angular browser bundle once. Production runs from dist/app/server
 // (../browser); dev and tests run from src/ (../dist/app/browser). When no bundle
@@ -78,8 +81,8 @@ app.use('*', async (c, next) => {
     ? "'self' 'unsafe-inline' 'unsafe-eval' http://localhost:4201"
     : "'self' https://cdn.jsdelivr.net";
   const connectSrc = isDev
-    ? "'self' http://localhost:3001 http://localhost:3002 http://localhost:3003 http://localhost:4201 ws://localhost:*"
-    : "'self'";
+    ? "'self' http://localhost:3001 http://localhost:3002 http://localhost:3003 http://localhost:4201 ws://localhost:* https://*.ingest.sentry.io https://*.ingest.us.sentry.io"
+    : "'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io";
   const csp = [
     `default-src 'self'`,
     `script-src ${scriptSrc}`,
@@ -118,9 +121,20 @@ app.onError((err, c) => {
       400,
     );
   }
-  console.error(`[hono] Unhandled error on ${c.req.method} ${c.req.path}:`, err);
+  const captured = observabilityService.captureException(err, {
+    source: 'hono-backend',
+    severity: 'error',
+    route: c.req.path,
+    method: c.req.method,
+    statusCode: 500,
+    userAgent: c.req.header('user-agent'),
+  });
   return c.json(
-    { success: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred' } },
+    {
+      success: false,
+      eventId: captured.eventId,
+      error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred' },
+    },
     500,
   );
 });
@@ -1373,6 +1387,157 @@ app.get('/api/telemetry/sse', () => {
 });
 
 // ============================================
+// SENTRY & REAL-TIME OBSERVABILITY ROUTES
+// ============================================
+
+app.get('/api/observability/config', (c) => {
+  return c.json(observabilityService.getPublicConfig());
+});
+
+app.get('/api/observability/errors', (c) => {
+  const sourceParam = c.req.query('source') as ErrorSource | undefined;
+  const validSources = new Set<ErrorSource>(['frontend', 'hono-backend', 'go-backend', 'ssr']);
+  const source = sourceParam && validSources.has(sourceParam) ? sourceParam : undefined;
+  const unresolvedOnly = c.req.query('unresolvedOnly') === 'true';
+  return c.json(observabilityService.listErrors({ source, unresolvedOnly }));
+});
+
+app.post('/api/observability/errors', async (c) => {
+  const body = (await c.req.json()) as {
+    message?: unknown;
+    name?: unknown;
+    stack?: unknown;
+    severity?: unknown;
+    source?: unknown;
+    route?: unknown;
+    tags?: unknown;
+  };
+
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message) {
+    return c.json({ error: 'A non-empty error message is required.' }, 400);
+  }
+
+  const allowedSeverities = new Set<ErrorSeverity>(['fatal', 'error', 'warning', 'info']);
+  const allowedSources = new Set<ErrorSource>(['frontend', 'hono-backend', 'go-backend', 'ssr']);
+  const severity: ErrorSeverity =
+    typeof body.severity === 'string' && allowedSeverities.has(body.severity as ErrorSeverity)
+      ? (body.severity as ErrorSeverity)
+      : 'error';
+  const source: ErrorSource =
+    typeof body.source === 'string' && allowedSources.has(body.source as ErrorSource)
+      ? (body.source as ErrorSource)
+      : 'frontend';
+
+  const sanitizedTags: Record<string, string> = {};
+  if (body.tags && typeof body.tags === 'object' && !Array.isArray(body.tags)) {
+    for (const [k, v] of Object.entries(body.tags as Record<string, unknown>).slice(0, 12)) {
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+        sanitizedTags[k.slice(0, 48)] = String(v).slice(0, 160);
+      }
+    }
+  }
+
+  const record = observabilityService.captureClientReport({
+    message,
+    name: typeof body.name === 'string' ? body.name.trim() : undefined,
+    stack: typeof body.stack === 'string' ? body.stack : undefined,
+    severity,
+    source,
+    route: typeof body.route === 'string' ? body.route.trim() : undefined,
+    userAgent: c.req.header('user-agent'),
+    tags: sanitizedTags,
+  });
+
+  return c.json({ captured: true, record }, 201);
+});
+
+app.post('/api/observability/errors/:id/resolve', (c) => {
+  const id = c.req.param('id').trim();
+  const updated = observabilityService.resolveError(id);
+  if (!updated) {
+    return c.json({ error: `Error record ${id} not found` }, 404);
+  }
+  return c.json({ resolved: true, record: updated });
+});
+
+app.post('/api/observability/test-alert', async (c) => {
+  let label = 'Observability Verification Alert';
+  try {
+    const body = (await c.req.json()) as { label?: unknown };
+    if (typeof body.label === 'string' && body.label.trim()) {
+      label = body.label.trim().slice(0, 120);
+    }
+  } catch {
+    // Optional body
+  }
+
+  const record = observabilityService.captureException(new Error(label), {
+    source: 'hono-backend',
+    severity: 'warning',
+    route: '/api/observability/test-alert',
+    method: 'POST',
+    tags: { verification: 'true' },
+  });
+
+  return c.json({ triggered: true, record }, 201);
+});
+
+app.get('/api/observability/stream', () => {
+  let unsubscribe: (() => void) | null = null;
+  let heartbeat: ReturnType<typeof setInterval> | null = null;
+  let closed = false;
+
+  const cleanup = () => {
+    closed = true;
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+    if (heartbeat) {
+      clearInterval(heartbeat);
+      heartbeat = null;
+    }
+  };
+
+  const stream = new ReadableStream<string>({
+    start(controller) {
+      const enqueueSafe = (payload: string) => {
+        if (closed) return;
+        try {
+          controller.enqueue(payload);
+        } catch {
+          cleanup();
+        }
+      };
+
+      enqueueSafe(
+        `event: connected\ndata: ${JSON.stringify({ timestamp: Date.now(), sentryConfigured: observabilityService.isBackendSentryConfigured() })}\n\n`,
+      );
+
+      unsubscribe = observabilityService.subscribe((evt) => {
+        enqueueSafe(`event: ${evt.type}\ndata: ${JSON.stringify(evt.record)}\n\n`);
+      });
+
+      heartbeat = setInterval(() => {
+        enqueueSafe(`: heartbeat ${Date.now()}\n\n`);
+      }, 15_000);
+    },
+    cancel() {
+      cleanup();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    },
+  });
+});
+
+// ============================================
 // CLEAN DDD /api/v1 GATEWAY ROUTES
 // ============================================
 
@@ -1537,6 +1702,7 @@ const isEntrypoint =
   Boolean((import.meta as { main?: boolean }).main) || isMainModule(import.meta.url) || Boolean(pmId);
 
 if (isEntrypoint) {
+  observabilityService.registerProcessExceptionHooks();
   const port = parseInt(portEnv, 10);
   const globalRuntime = globalThis as unknown as {
     Bun?: { serve: (opts: { fetch: typeof app.fetch; port: number; hostname: string }) => void };

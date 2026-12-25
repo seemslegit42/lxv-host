@@ -14,6 +14,7 @@ export default withNativeFederation({
     'rxjs/fetch',
     'rxjs/testing',
     'rxjs/webSocket',
+    '@sentry/bun',
     // Add further packages you don't need at runtime
   ],
 

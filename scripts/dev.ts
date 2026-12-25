@@ -14,9 +14,12 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const SSR_MODE = process.argv.includes('--ssr');
 
-const PREFERRED_GO_PORT = Number(process.env['GO_PORT'] || 8080);
+const NGINX_PORT = Number(process.env['NGINX_PORT'] || 0);
+const PREFERRED_GO_PORT = Number(process.env['GO_PORT'] || (NGINX_PORT === 8080 ? 8081 : 8080));
 const HONO_PORT = Number(process.env['HONO_PORT'] || 4201);
-const WEB_PORT_PREFERRED = Number(process.env['PORT'] || 3000);
+const ENV_PORT = Number(process.env['PORT'] || 0);
+const DEFAULT_APP_PORT = Number(process.env['DEFAULT_APP_PORT'] || 3000);
+const WEB_PORT_PREFERRED = ENV_PORT && ENV_PORT !== NGINX_PORT ? ENV_PORT : DEFAULT_APP_PORT;
 
 const HONO_URL = `http://127.0.0.1:${HONO_PORT}`;
 
@@ -200,11 +203,17 @@ async function ensureWeb(webPort: number, goUrl: string): Promise<void> {
     return;
   }
 
+  const rawNodeOptions = process.env['NODE_OPTIONS'] || '';
+  const boundedNodeOptions = rawNodeOptions.includes('--max-old-space-size=')
+    ? rawNodeOptions.replace(/--max-old-space-size=\d+/g, '--max-old-space-size=1536')
+    : `${rawNodeOptions} --max-old-space-size=1536`.trim();
+
   const env = {
     ...process.env,
     PORT: String(webPort),
     GO_BACKEND_URL: goUrl,
     HONO_GATEWAY_URL: HONO_URL,
+    NODE_OPTIONS: boundedNodeOptions,
   };
 
   if (SSR_MODE) {
@@ -225,7 +234,8 @@ async function ensureWeb(webPort: number, goUrl: string): Promise<void> {
   await waitFor(
     'web',
     `${origin}/`,
-    ({ ok, body }) => ok && (body.includes('Λ Ξ V O S') || body.includes('app-root') || body.includes('<html')),
+    ({ ok, body }) =>
+      ok && (body.includes('Λ Ξ V O S') || body.includes('app-root') || body.includes('<html')),
     120_000,
   );
   log(`web   ${origin}/`);

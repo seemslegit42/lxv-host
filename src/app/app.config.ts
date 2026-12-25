@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -12,12 +13,17 @@ import { DependencyPoolManager } from './services/dependency-pool-manager.servic
 import { GenOfficeEventBusService } from './services/genoffice-event-bus.service';
 import { NativeFederationService } from './services/native-federation.service';
 import { NFEventRegistryService } from './services/nf-event-registry.service';
+import {
+  SentryErrorTrackingService,
+  SentryGlobalErrorHandler,
+} from './services/sentry-error-tracking.service';
 import { SRIValidatorService } from './services/sri-validator.service';
 import { VersionResolverService } from './services/version-resolver.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: SentryGlobalErrorHandler },
     provideRouter(routes),
     // Federation services
     NativeFederationService,
@@ -107,6 +113,10 @@ export const appConfig: ApplicationConfig = {
       const federationService = inject(NativeFederationService);
       await federationService.refreshManifest();
       return undefined;
+    }),
+    provideAppInitializer((): void => {
+      const errorTracking = inject(SentryErrorTrackingService);
+      void errorTracking.initialize();
     }),
   ],
 };

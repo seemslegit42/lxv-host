@@ -1,74 +1,288 @@
-name: CI
+name: CI/CD Pipeline
 
 on:
   push:
     branches: [main, staging, production]
   pull_request:
+    branches: [main, staging]
   workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: "Deploy to staging environment after build"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+  deployments: write
 
 env:
-  BUN_VERSION: "1.3.14"
-  GO_VERSION: "1.27.x"
+  BUN_VERSION: "1.4.5"
+  GO_VERSION: "1.26.x"
+  SENTRY_RELEASE: lxvos-host@${{ github.sha }}
 
 jobs:
   quality:
-    name: Quality (Biome + typecheck)
+    name: Quality (Biome + Typecheck + Go Vet)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go/go.sum
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
       - name: Lint (Biome)
         run: bun run lint:biome
+
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Go vet
+        run: |
+          cd go
+          go vet ./...
+
   test:
-    name: Test (unit + integration + e2e)
+    name: Test (Unit + Integration + E2E)
     runs-on: ubuntu-latest
     needs: quality
     steps:
       - uses: actions/checkout@v4
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Unit and integration tests
-        run: bun test tests/unit tests/integration
+
+      - name: Unit tests
+        run: bun test tests/unit
+
+      - name: Integration tests
+        run: bun test tests/integration
+
       - name: End-to-end tests
         run: bun test tests/e2e
 
   go-test:
-    name: Test (Go backend)
+    name: Test (Go Backend)
     runs-on: ubuntu-latest
     needs: quality
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-      - name: Go backend tests
+          cache-dependency-path: go/go.sum
+
+      - name: Go backend unit tests
         run: |
           cd go
-          go test ./...
+          go test -v -race -coverprofile=coverage.out ./...
+
+      - name: Upload Go coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-coverage
+          path: go/coverage.out
+          retention-days: 7
 
   build:
-    name: Build (SSR)
+    name: Build (SSR + Go Binary + Containers)
     runs-on: ubuntu-latest
-    needs: [test]
+    needs: [test, go-test]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go/go.sum
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Build
+
+      - name: Build Angular SSR + Native Federation
         run: bun run build
+
+      - name: Build Go gateway binary
+        run: |
+          mkdir -p bin
+          cd go
+          CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o ../bin/gateway-server ./cmd/server/main.go
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lxvos-build-${{ github.sha }}
+          path: |
+            dist/
+            bin/gateway-server
+          retention-days: 14
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Verify SSR Docker image build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          tags: lxvos-ssr:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify Go Gateway Docker image build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./go
+          file: go/Dockerfile
+          push: false
+          tags: lxvos-go-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Create Sentry release (when SENTRY_AUTH_TOKEN is configured)
+        if: ${{ env.HAS_SENTRY_TOKEN == 'true' }}
+        env:
+          HAS_SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          curl -sL https://sentry.io/get-cli/ | bash
+          sentry-cli releases new "${SENTRY_RELEASE}"
+          sentry-cli releases set-commits "${SENTRY_RELEASE}" --auto || true
+          sentry-cli releases finalize "${SENTRY_RELEASE}"
+
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: >-
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_staging)
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL || 'https://staging.lxvos.internal' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lxvos-build-${{ github.sha }}
+
+      - name: Deploy via SSH + Docker Compose (when STAGING_HOST is configured)
+        if: ${{ secrets.STAGING_HOST != '' && secrets.STAGING_SSH_KEY != '' }}
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER || 'deploy' }}
+          STAGING_PORT: ${{ vars.STAGING_SSH_PORT || '22' }}
+          STAGING_PATH: ${{ vars.STAGING_APP_DIR || '/opt/lxvos' }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_PUBLIC_DSN: ${{ vars.SENTRY_PUBLIC_DSN }}
+          SENTRY_ALERT_WEBHOOK_URL: ${{ secrets.SENTRY_ALERT_WEBHOOK_URL }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$STAGING_SSH_KEY" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          ssh-keyscan -p "$STAGING_PORT" -H "$STAGING_HOST" >> ~/.ssh/known_hosts
+          rsync -az --delete -e "ssh -i ~/.ssh/staging_key -p $STAGING_PORT" \
+            --exclude='.git' --exclude='node_modules' \
+            ./ "${STAGING_USER}@${STAGING_HOST}:${STAGING_PATH}/"
+          ssh -i ~/.ssh/staging_key -p "$STAGING_PORT" "${STAGING_USER}@${STAGING_HOST}" "
+            cd ${STAGING_PATH} &&
+            SENTRY_ENVIRONMENT=staging \
+            SENTRY_RELEASE=${SENTRY_RELEASE} \
+            docker compose -f docker-compose.staging.yml up -d --build
+          "
+
+      - name: Trigger Staging Deploy Webhook (when STAGING_DEPLOY_WEBHOOK is configured)
+        if: ${{ secrets.STAGING_HOST == '' && secrets.STAGING_DEPLOY_WEBHOOK != '' }}
+        env:
+          STAGING_DEPLOY_WEBHOOK: ${{ secrets.STAGING_DEPLOY_WEBHOOK }}
+        run: |
+          curl --fail -sS -X POST "$STAGING_DEPLOY_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d "{\"sha\":\"${GITHUB_SHA}\",\"ref\":\"${GITHUB_REF_NAME}\",\"environment\":\"staging\"}"
+
+      - name: Staging Compose Smoke Deploy & Health Verification
+        if: ${{ secrets.STAGING_HOST == '' && secrets.STAGING_DEPLOY_WEBHOOK == '' }}
+        run: |
+          SENTRY_ENVIRONMENT=staging SENTRY_RELEASE="${SENTRY_RELEASE}" \
+            docker compose -f docker-compose.staging.yml up -d --build
+          trap 'docker compose -f docker-compose.staging.yml down --volumes --remove-orphans' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3080/api/health && curl -fsS http://127.0.0.1:3080/api/observability/config; then
+              echo "Staging health & Sentry observability endpoints verified."
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose -f docker-compose.staging.yml logs
+          exit 1
+
+      - name: Verify external staging health (when STAGING_URL is configured)
+        if: ${{ vars.STAGING_URL != '' }}
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          curl --fail --retry 5 --retry-delay 5 "${STAGING_URL}/api/health"
+          curl --fail --retry 3 --retry-delay 3 "${STAGING_URL}/api/observability/config"
+
+      - name: Record Sentry staging deployment
+        if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          curl -sL https://sentry.io/get-cli/ | bash
+          sentry-cli releases deploys "${SENTRY_RELEASE}" new -e staging

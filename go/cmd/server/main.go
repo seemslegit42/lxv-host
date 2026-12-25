@@ -65,7 +65,7 @@ func main() {
 
 	addr := fmt.Sprintf(":%s", port)
 	log.Printf("Appwrite Go Server listening on %s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, middleware.RecoverAndTrack(mux)); err != nil {
 		log.Fatalf("Server failed to start: %v", err)
 	}
 }

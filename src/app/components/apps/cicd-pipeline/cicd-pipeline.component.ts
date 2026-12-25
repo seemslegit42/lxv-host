@@ -157,8 +157,7 @@ import { TablerIconComponent } from '../../common/tabler-icon.component';
                           <span class="tabular-nums">{{ (run.durationMs / 1000).toFixed(1) }}s</span>
                         </div>
                       </button>
-                    }
-                    } @else {
+                    } @empty {
                       <div class="flex flex-col items-center justify-center py-10 text-center opacity-60">
                         <app-tabler-icon name="git-pull-request" size="32" class="text-[#8C94A8] mb-2" />
                         <p class="text-xs text-[#8C94A8] font-medium">No pipeline runs yet.</p>
