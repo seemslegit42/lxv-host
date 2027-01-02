@@ -85,6 +85,32 @@ export class SearchService {
           }),
       },
       {
+        id: 'architecture-diagram',
+        name: 'System Architecture Map',
+        type: 'app',
+        icon: 'account_tree',
+        action: () =>
+          this.wm.openApp({
+            id: 'architecture-diagram',
+            name: 'System Architecture Map',
+            icon: 'account_tree',
+            category: 'developer',
+          }),
+      },
+      {
+        id: 'monitoring-dashboard',
+        name: 'Post-Deployment Monitoring',
+        type: 'app',
+        icon: 'dashboard',
+        action: () =>
+          this.wm.openApp({
+            id: 'monitoring-dashboard',
+            name: 'Post-Deployment Monitoring',
+            icon: 'dashboard',
+            category: 'system',
+          }),
+      },
+      {
         id: 'settings',
         name: 'System Settings',
         type: 'app',

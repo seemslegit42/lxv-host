@@ -76,6 +76,8 @@ export class DockComponent {
     if (icon === 'chat' || icon === 'message') return 'message';
     if (icon === 'storefront' || icon === 'store' || icon === 'building-store') return 'building-store';
     if (icon === 'hub' || icon === 'network') return 'network';
+    if (icon === 'account_tree' || icon === 'binary-tree') return 'binary-tree';
+    if (icon === 'dashboard' || icon === 'layout-dashboard') return 'layout-dashboard';
     if (icon === 'alt_route' || icon === 'route') return 'git-branch';
     if (icon === 'clipboard-check' || icon === 'fact_check') return 'clipboard-check';
     if (icon === 'message-report' || icon === 'rate_review') return 'message-report';

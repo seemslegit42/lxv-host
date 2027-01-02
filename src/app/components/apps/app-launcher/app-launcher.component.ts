@@ -305,6 +305,26 @@ export class AppLauncherComponent {
       componentName: 'CicdPipelineComponent',
     },
     {
+      id: 'architecture-diagram',
+      name: 'System Architecture Map',
+      category: 'developer',
+      icon: 'account_tree',
+      description:
+        'Interactive service topology, integration boundaries, protocols, and live health probes across the stack.',
+      version: 'v1.0.0',
+      componentName: 'ArchitectureDiagramComponent',
+    },
+    {
+      id: 'monitoring-dashboard',
+      name: 'Post-Deployment Monitoring',
+      category: 'system',
+      icon: 'dashboard',
+      description:
+        'Track CI/CD pipeline runs, unit/integration/e2e test suites, latency percentiles, and live Sentry alerts.',
+      version: 'v1.0.0',
+      componentName: 'MonitoringDashboardComponent',
+    },
+    {
       id: 'uat-portal',
       name: 'Release Checklist',
       category: 'productivity',

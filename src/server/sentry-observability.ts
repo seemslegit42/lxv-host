@@ -109,9 +109,73 @@ export function validateAlertWebhookUrl(rawUrl: string): URL | null {
   }
 }
 
+export interface RoutePerformanceStat {
+  route: string;
+  count: number;
+  errorCount: number;
+  errorRatePercent: number;
+  avgMs: number;
+  p50Ms: number;
+  p95Ms: number;
+  p99Ms: number;
+  lastStatus: number;
+  lastSeenAt: number;
+}
+
+export interface LatencyTimeSeriesPoint {
+  timestamp: number;
+  requests: number;
+  errors: number;
+  avgLatencyMs: number;
+  p95LatencyMs: number;
+}
+
+export interface PerformanceMetricsSnapshot {
+  uptimeSeconds: number;
+  environment: string;
+  release: string;
+  totalRequests: number;
+  totalErrors: number;
+  errorRatePercent: number;
+  avgLatencyMs: number;
+  p50LatencyMs: number;
+  p95LatencyMs: number;
+  p99LatencyMs: number;
+  memoryRssMb: number;
+  heapUsedMb: number;
+  heapTotalMb: number;
+  routes: RoutePerformanceStat[];
+  series: LatencyTimeSeriesPoint[];
+  capturedAt: number;
+}
+
+interface RouteMetricInternal {
+  route: string;
+  samples: number[];
+  count: number;
+  errorCount: number;
+  lastStatus: number;
+  lastSeenAt: number;
+}
+
+const MAX_ROUTE_SAMPLES = 200;
+const MAX_ROUTES_TRACKED = 60;
+const MAX_SERIES_BUCKETS = 24;
+
+function percentile(sorted: number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
+  return Number(sorted[idx].toFixed(1));
+}
+
 export class SentryObservabilityService {
   private readonly records = new Map<string, CapturedErrorRecord>();
   private readonly listeners = new Set<ObservabilityListener>();
+  private readonly routeMetrics = new Map<string, RouteMetricInternal>();
+  private readonly allSamples: number[] = [];
+  private readonly seriesBuckets = new Map<number, { requests: number; errors: number; samples: number[] }>();
+  private totalRequests = 0;
+  private totalErrors = 0;
   private sentryInitialized = false;
   private processHooksRegistered = false;
 
@@ -384,6 +448,132 @@ export class SentryObservabilityService {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+    };
+  }
+
+  public recordRequestMetric(route: string, durationMs: number, statusCode: number): void {
+    const cleanRoute = route
+      .split('?')[0]
+      .replace(/\/[a-f0-9-]{8,}(?=\/|$)/gi, '/:id')
+      .slice(0, 120);
+    const boundedDuration = Math.max(0.1, Math.min(60_000, Number(durationMs.toFixed(2))));
+    const now = Date.now();
+    const isError = statusCode >= 500;
+
+    this.totalRequests += 1;
+    if (isError) this.totalErrors += 1;
+
+    this.allSamples.push(boundedDuration);
+    if (this.allSamples.length > 500) {
+      this.allSamples.shift();
+    }
+
+    let routeEntry = this.routeMetrics.get(cleanRoute);
+    if (!routeEntry) {
+      if (this.routeMetrics.size >= MAX_ROUTES_TRACKED) {
+        const oldestKey = this.routeMetrics.keys().next().value;
+        if (oldestKey) this.routeMetrics.delete(oldestKey);
+      }
+      routeEntry = {
+        route: cleanRoute,
+        samples: [],
+        count: 0,
+        errorCount: 0,
+        lastStatus: statusCode,
+        lastSeenAt: now,
+      };
+      this.routeMetrics.set(cleanRoute, routeEntry);
+    }
+
+    routeEntry.count += 1;
+    if (isError) routeEntry.errorCount += 1;
+    routeEntry.lastStatus = statusCode;
+    routeEntry.lastSeenAt = now;
+    routeEntry.samples.push(boundedDuration);
+    if (routeEntry.samples.length > MAX_ROUTE_SAMPLES) {
+      routeEntry.samples.shift();
+    }
+
+    // 1-minute bucket for latency/error time-series
+    const bucketKey = Math.floor(now / 60_000) * 60_000;
+    let bucket = this.seriesBuckets.get(bucketKey);
+    if (!bucket) {
+      bucket = { requests: 0, errors: 0, samples: [] };
+      this.seriesBuckets.set(bucketKey, bucket);
+      while (this.seriesBuckets.size > MAX_SERIES_BUCKETS) {
+        const oldestBucket = this.seriesBuckets.keys().next().value;
+        if (oldestBucket === undefined) break;
+        this.seriesBuckets.delete(oldestBucket);
+      }
+    }
+    bucket.requests += 1;
+    if (isError) bucket.errors += 1;
+    bucket.samples.push(boundedDuration);
+    if (bucket.samples.length > 200) bucket.samples.shift();
+  }
+
+  public getPerformanceMetrics(): PerformanceMetricsSnapshot {
+    const sortedAll = [...this.allSamples].sort((a, b) => a - b);
+    const avgAll =
+      sortedAll.length > 0
+        ? Number((sortedAll.reduce((sum, v) => sum + v, 0) / sortedAll.length).toFixed(1))
+        : 0;
+
+    const routes: RoutePerformanceStat[] = Array.from(this.routeMetrics.values())
+      .map((entry) => {
+        const sorted = [...entry.samples].sort((a, b) => a - b);
+        const avg =
+          sorted.length > 0 ? Number((sorted.reduce((sum, v) => sum + v, 0) / sorted.length).toFixed(1)) : 0;
+        return {
+          route: entry.route,
+          count: entry.count,
+          errorCount: entry.errorCount,
+          errorRatePercent: entry.count > 0 ? Number(((entry.errorCount / entry.count) * 100).toFixed(2)) : 0,
+          avgMs: avg,
+          p50Ms: percentile(sorted, 50),
+          p95Ms: percentile(sorted, 95),
+          p99Ms: percentile(sorted, 99),
+          lastStatus: entry.lastStatus,
+          lastSeenAt: entry.lastSeenAt,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 20);
+
+    const series: LatencyTimeSeriesPoint[] = Array.from(this.seriesBuckets.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([timestamp, bucket]) => {
+        const sorted = [...bucket.samples].sort((a, b) => a - b);
+        const avg =
+          sorted.length > 0 ? Number((sorted.reduce((sum, v) => sum + v, 0) / sorted.length).toFixed(1)) : 0;
+        return {
+          timestamp,
+          requests: bucket.requests,
+          errors: bucket.errors,
+          avgLatencyMs: avg,
+          p95LatencyMs: percentile(sorted, 95),
+        };
+      });
+
+    const mem = process.memoryUsage();
+    return {
+      uptimeSeconds: Math.round(process.uptime()),
+      environment: this.getEnvironment(),
+      release: this.getRelease(),
+      totalRequests: this.totalRequests,
+      totalErrors: this.totalErrors,
+      errorRatePercent:
+        this.totalRequests > 0 ? Number(((this.totalErrors / this.totalRequests) * 100).toFixed(2)) : 0,
+      avgLatencyMs: avgAll,
+      p50LatencyMs: percentile(sortedAll, 50),
+      p95LatencyMs: percentile(sortedAll, 95),
+      p99LatencyMs: percentile(sortedAll, 99),
+      memoryRssMb: Number((mem.rss / (1024 * 1024)).toFixed(1)),
+      heapUsedMb: Number((mem.heapUsed / (1024 * 1024)).toFixed(1)),
+      heapTotalMb: Number((mem.heapTotal / (1024 * 1024)).toFixed(1)),
+      routes,
+      series,
+      capturedAt: Date.now(),
     };
   }
 

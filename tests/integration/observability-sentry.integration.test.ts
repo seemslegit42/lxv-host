@@ -127,6 +127,46 @@ describe('Integration: Sentry Observability & Real-Time Error Tracking', () => {
     controller.abort();
   });
 
+  it('GET /api/observability/metrics records request timings and returns performance snapshot', async () => {
+    // Generate at least one timed request so route metrics are populated
+    await fetch(`${baseUrl}/api/observability/config`);
+
+    const res = await fetch(`${baseUrl}/api/observability/metrics`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      uptimeSeconds: number;
+      totalRequests: number;
+      totalErrors: number;
+      errorRatePercent: number;
+      avgLatencyMs: number;
+      p50LatencyMs: number;
+      p95LatencyMs: number;
+      p99LatencyMs: number;
+      memoryRssMb: number;
+      heapUsedMb: number;
+      heapTotalMb: number;
+      routes: Array<{ route: string; count: number; avgMs: number; p95Ms: number; errorCount: number }>;
+      series: Array<{ timestamp: number; avgLatencyMs: number; p95LatencyMs: number; requests: number }>;
+      capturedAt: number;
+    };
+    expect(body.uptimeSeconds).toBeGreaterThanOrEqual(0);
+    expect(body.totalRequests).toBeGreaterThanOrEqual(1);
+    expect(body.totalErrors).toBeGreaterThanOrEqual(0);
+    expect(body.memoryRssMb).toBeGreaterThan(0);
+    expect(body.heapUsedMb).toBeGreaterThan(0);
+    expect(body.heapTotalMb).toBeGreaterThan(0);
+    expect(Array.isArray(body.routes)).toBe(true);
+    expect(body.routes.length).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(body.series)).toBe(true);
+    expect(body.series.length).toBeGreaterThanOrEqual(1);
+    expect(typeof body.series[0].timestamp).toBe('number');
+    expect(body.series[0].requests).toBeGreaterThanOrEqual(1);
+    expect(typeof body.p95LatencyMs).toBe('number');
+    expect(typeof body.p50LatencyMs).toBe('number');
+    expect(typeof body.p99LatencyMs).toBe('number');
+    expect(body.capturedAt).toBeGreaterThan(0);
+  });
+
   it('validateAlertWebhookUrl enforces HTTPS and rejects internal/private targets (SSRF guard)', () => {
     expect(validateAlertWebhookUrl('https://hooks.slack.com/services/T000/B000/XXXX')).not.toBeNull();
     expect(validateAlertWebhookUrl('http://hooks.slack.com/services/insecure')).toBeNull();

@@ -6,10 +6,12 @@ import { AgenticValueFrameworkComponent } from '../apps/agentic-value-framework/
 import { AppLauncherComponent } from '../apps/app-launcher/app-launcher.component';
 import { AppStoreComponent } from '../apps/app-store/app-store.component';
 import { AppwriteDatabasesComponent } from '../apps/appwrite-databases/appwrite-databases.component';
+import { ArchitectureDiagramComponent } from '../apps/architecture-diagram/architecture-diagram.component';
 import { ChatWindowComponent } from '../apps/chat-window/chat-window.component';
 import { CicdPipelineComponent } from '../apps/cicd-pipeline/cicd-pipeline.component';
 import { FeedbackHubComponent } from '../apps/feedback-hub/feedback-hub.component';
 import { GatewayConsoleComponent } from '../apps/gateway-console/gateway-console.component';
+import { MonitoringDashboardComponent } from '../apps/monitoring-dashboard/monitoring-dashboard.component';
 import { ProjectsManagerComponent } from '../apps/projects-manager/projects-manager.component';
 import { RemoteContainerComponent } from '../apps/remote-container/remote-container.component';
 import { SecurityAuditComponent } from '../apps/security-audit/security-audit.component';
@@ -36,6 +38,8 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
     AgenticValueFrameworkComponent,
     ChatWindowComponent,
     CicdPipelineComponent,
+    ArchitectureDiagramComponent,
+    MonitoringDashboardComponent,
     ProjectsManagerComponent,
     UatPortalComponent,
     FeedbackHubComponent,
@@ -167,6 +171,12 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
           }
           @case ('CicdPipelineComponent') {
             <app-cicd-pipeline [pid]="descriptor.pid" />
+          }
+          @case ('ArchitectureDiagramComponent') {
+            <app-architecture-diagram [pid]="descriptor.pid" />
+          }
+          @case ('MonitoringDashboardComponent') {
+            <app-monitoring-dashboard [pid]="descriptor.pid" />
           }
           @case ('ProjectsManagerComponent') {
             <app-projects-manager [pid]="descriptor.pid" />

@@ -96,7 +96,16 @@ app.use('*', async (c, next) => {
   ].join('; ');
 
   c.header('Content-Security-Policy', csp);
+  const start = performance.now();
   await next();
+  const reqPath = c.req.path;
+  if (
+    reqPath !== '/api/observability/stream' &&
+    reqPath !== '/api/telemetry/sse' &&
+    reqPath !== '/api/observability/metrics'
+  ) {
+    observabilityService.recordRequestMetric(reqPath, performance.now() - start, c.res.status);
+  }
 });
 
 // CORS for GenOffice remote entry endpoints — allows the host to fetch
@@ -1392,6 +1401,10 @@ app.get('/api/telemetry/sse', () => {
 
 app.get('/api/observability/config', (c) => {
   return c.json(observabilityService.getPublicConfig());
+});
+
+app.get('/api/observability/metrics', (c) => {
+  return c.json(observabilityService.getPerformanceMetrics());
 });
 
 app.get('/api/observability/errors', (c) => {

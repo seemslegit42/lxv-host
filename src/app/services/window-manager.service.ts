@@ -123,6 +123,10 @@ export class WindowManagerService {
         component = 'ChatWindowComponent';
       else if (app.id === 'projects-manager' || app.id === 'projects') component = 'ProjectsManagerComponent';
       else if (app.id === 'cicd' || app.id === 'cicd-pipeline') component = 'CicdPipelineComponent';
+      else if (app.id === 'architecture' || app.id === 'architecture-diagram')
+        component = 'ArchitectureDiagramComponent';
+      else if (app.id === 'monitoring' || app.id === 'monitoring-dashboard')
+        component = 'MonitoringDashboardComponent';
       else if (app.id === 'uat' || app.id === 'uat-portal') component = 'UatPortalComponent';
       else if (app.id === 'feedback' || app.id === 'feedback-hub') component = 'FeedbackHubComponent';
       else component = 'RemoteContainerComponent';
