@@ -95,6 +95,8 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
+              "outputMode": "static",
+              "ssr": false,
               "externalDependencies": ["@google/genai"]
             }
           },

@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
 import { AngularNodeAppEngine, isMainModule } from '@angular/ssr/node';
 import { GoogleGenAI } from '@google/genai';
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -1739,4 +1740,6 @@ if (isEntrypoint) {
   }
 }
 
-export { app };
+const reqHandler = createRequestHandler((req) => app.fetch(req));
+
+export { AngularAppEngine, app, reqHandler };
